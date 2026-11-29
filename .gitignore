@@ -1,0 +1,10 @@
+/downloads/
+/open_src_fw/
+/buildtools_src/
+/ti/
+/wineprefix/
+/work/
+/out/
+/tools/
+__pycache__/
+/dist/

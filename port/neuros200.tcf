@@ -1,0 +1,549 @@
+environment["ti.bios.oldMemoryNames"] = true;
+
+/* loading the generic platform */
+var params = {};
+params.clockRate = 100.000000;
+params.deviceName = "5416";
+params.catalogName = "ti.catalog.c5400";
+var ext_mem = [];
+ext_mem[0] = {
+    comment: "This object defines space for the data off-chip memory",
+    name: "EDATA",
+    base: 0x8000,
+    len:  0x4000,
+    space: "data"
+};
+ext_mem[1] = {
+    comment: "This object defines space for the program off-chip memory",
+    name: "EPROG",
+    base: 0xc000,
+    len:  0x3f80,
+    space: "code"
+};
+params.mem = ext_mem;
+
+params.regs = {};
+params.regs.clkmd = 0x0;
+params.regs.pmst = 0x7fa8;
+params.regs.swwsr = 0x7038;
+params.regs.swcr = 0x0;
+params.regs.bscr = 0x2;
+utils.loadPlatform("ti.platforms.generic", params);
+
+
+/* enabling DSP/BIOS components */
+bios.GBL.ENABLEINST = true;
+bios.MEM.NOMEMORYHEAPS = false;
+bios.RTDX.ENABLERTDX = true;
+bios.HST.HOSTLINKTYPE = "RTDX";
+bios.TSK.ENABLETSK = true;
+bios.GBL.ENABLEALLTRC = true;
+
+bios.IDATA.createHeap = true;
+bios.IDATA.heapSize = 0x0400;
+
+bios.MEM.BIOSSEG = prog.get("IPROG");
+bios.MEM.SYSINITSEG = prog.get("IPROG");
+bios.MEM.HWISEG = prog.get("IPROG");
+bios.MEM.TEXTSEG = prog.get("IPROG");
+
+if ("SARAM03" in bios.MEM.instances()) {
+    bios.SARAM03.destroy();
+}
+
+if ("SARAM47" in bios.MEM.instances()) {
+    bios.SARAM47.destroy();
+}
+
+if ("DARAM47" in bios.MEM.instances()) {
+    bios.DARAM47.destroy();
+}
+
+bios.MEM.BIOSOBJSEG = prog.get("IDATA");
+bios.MEM.MALLOCSEG = prog.get("IDATA");
+bios.TSK.STACKSEG = prog.get("IDATA");
+
+
+/* applying user changes */
+bios.DARAM4_7 = bios.MEM.create("DARAM4_7");
+
+bios.DARAM4_7.base = 0x8000;
+
+bios.DARAM4_7.len = 0x7ffe;
+
+bios.DARAM4_7.createHeap = 0;
+
+bios.FLASH32K_0 = bios.MEM.create("FLASH32K_0");
+
+bios.FLASH32K_0.base = 0x3c8000;
+
+bios.FLASH32K_0.len = 0x8000;
+
+bios.FLASH32K_0.createHeap = 0;
+
+bios.FLASH32K_0.space = "code";
+
+bios.PFLASH0 = bios.MEM.create("PFLASH0");
+
+bios.PFLASH0.base = 0x6c8000;
+
+bios.PFLASH0.len = 0x2000;
+
+bios.PFLASH0.createHeap = 0;
+
+bios.PFLASH0.space = "code";
+
+bios.PFLASH1 = bios.MEM.create("PFLASH1");
+
+bios.PFLASH1.base = 0x6e8000;
+
+bios.PFLASH1.len = 0x2000;
+
+bios.PFLASH1.createHeap = 0;
+
+bios.PFLASH1.space = "code";
+
+bios.PFLASH2 = bios.MEM.create("PFLASH2");
+
+bios.PFLASH2.base = 0x708000;
+
+bios.PFLASH2.len = 0x2000;
+
+bios.PFLASH2.createHeap = 0;
+
+bios.PFLASH2.space = "code";
+
+bios.PFLASH3 = bios.MEM.create("PFLASH3");
+
+bios.PFLASH3.base = 0x728000;
+
+bios.PFLASH3.len = 0x2000;
+
+bios.PFLASH3.createHeap = 0;
+
+bios.PFLASH3.space = "code";
+
+bios.PFLASH4 = bios.MEM.create("PFLASH4");
+
+bios.PFLASH4.base = 0x748000;
+
+bios.PFLASH4.len = 0x2000;
+
+bios.PFLASH4.createHeap = 0;
+
+bios.PFLASH4.space = "code";
+
+bios.PFLASH5 = bios.MEM.create("PFLASH5");
+
+bios.PFLASH5.base = 0x768000;
+
+bios.PFLASH5.len = 0x2000;
+
+bios.PFLASH5.createHeap = 0;
+
+bios.PFLASH5.space = "code";
+
+bios.PFLASH6 = bios.MEM.create("PFLASH6");
+
+bios.PFLASH6.base = 0x788000;
+
+bios.PFLASH6.len = 0x2000;
+
+bios.PFLASH6.createHeap = 0;
+
+bios.PFLASH6.space = "code";
+
+bios.PFLASH7 = bios.MEM.create("PFLASH7");
+
+bios.PFLASH7.base = 0x7a8000;
+
+bios.PFLASH7.len = 0x2000;
+
+bios.PFLASH7.createHeap = 0;
+
+bios.PFLASH7.space = "code";
+
+bios.FLASH32K_1 = bios.MEM.create("FLASH32K_1");
+
+bios.FLASH32K_1.base = 0x448000;
+
+bios.FLASH32K_1.len = 0x8000;
+
+bios.FLASH32K_1.createHeap = 0;
+
+bios.FLASH32K_1.space = "code";
+
+bios.MEMD_CONST = bios.MEM.create("MEMD_CONST");
+
+bios.MEMD_CONST.base = 0x75d0;
+
+bios.MEMD_CONST.len = 0x900;
+
+bios.MEMD_CONST.createHeap = 0;
+
+bios.MEMD_DATA = bios.MEM.create("MEMD_DATA");
+
+bios.MEMD_DATA.base = 0x7ed0;
+
+bios.MEMD_DATA.len = 0xb0;
+
+bios.MEMD_DATA.createHeap = 0;
+
+bios.MEMP_CONST = bios.MEM.create("MEMP_CONST");
+
+bios.MEMP_CONST.base = 0x75d0;
+
+bios.MEMP_CONST.len = 0x900;
+
+bios.MEMP_CONST.createHeap = 0;
+
+bios.MEMP_CONST.space = "code";
+
+bios.MEMP_DATA = bios.MEM.create("MEMP_DATA");
+
+bios.MEMP_DATA.base = 0x7ed0;
+
+bios.MEMP_DATA.len = 0xb0;
+
+bios.MEMP_DATA.createHeap = 0;
+
+bios.MEMP_DATA.space = "code";
+
+bios.MEMP_SHARED = bios.MEM.create("MEMP_SHARED");
+
+bios.MEMP_SHARED.base = 0x38000;
+
+bios.MEMP_SHARED.len = 0x8000;
+
+bios.MEMP_SHARED.createHeap = 0;
+
+bios.MEMP_SHARED.space = "code";
+
+bios.SARAM0_3 = bios.MEM.create("SARAM0_3");
+
+bios.SARAM0_3.base = 0x28000;
+
+bios.SARAM0_3.len = 0x7000;
+
+bios.SARAM0_3.createHeap = 0;
+
+bios.SARAM0_3.space = "code";
+
+bios.PFLASH8 = bios.MEM.create("PFLASH8");
+
+bios.PFLASH8.base = 0x7c8000;
+
+bios.PFLASH8.len = 0x2000;
+
+bios.PFLASH8.createHeap = 0;
+
+bios.PFLASH8.space = "code";
+
+bios.PFLASH9 = bios.MEM.create("PFLASH9");
+
+bios.PFLASH9.base = 0x7e8000;
+
+bios.PFLASH9.len = 0x2000;
+
+bios.PFLASH9.createHeap = 0;
+
+bios.PFLASH9.space = "code";
+
+bios.SRAM0 = bios.MEM.create("SRAM0");
+
+bios.SRAM0.comment = "";
+
+bios.SRAM0.base = 0x58000;
+
+bios.SRAM0.len = 0x8000;
+
+bios.SRAM0.createHeap = 0;
+
+bios.SRAM0.space = "code";
+
+bios.SRAM1 = bios.MEM.create("SRAM1");
+
+bios.SRAM1.base = 0x78000;
+
+bios.SRAM1.len = 0x2000;
+
+bios.SRAM1.createHeap = 0;
+
+bios.SRAM1.space = "code";
+
+bios.SRAM3 = bios.MEM.create("SRAM3");
+
+bios.SRAM3.base = 0x138000;
+
+bios.SRAM3.len = 0x8000;
+
+bios.SRAM3.createHeap = 0;
+
+bios.SRAM3.space = "code";
+
+bios.SYS_STACK = bios.MEM.create("SYS_STACK");
+
+bios.SYS_STACK.base = 0x51c0;
+
+bios.SYS_STACK.len = 0x200;
+
+bios.SYS_STACK.createHeap = 0;
+
+bios.SARAM0_3SHARED = bios.MEM.create("SARAM0_3SHARED");
+
+bios.SARAM0_3SHARED.base = 0x2f000;
+
+bios.SARAM0_3SHARED.len = 0x1000;
+
+bios.SARAM0_3SHARED.createHeap = 0;
+
+bios.SARAM0_3SHARED.space = "code";
+
+bios.HACK_STK = bios.MEM.create("HACK_STK");
+
+bios.HACK_STK.base = 0x80;
+
+bios.HACK_STK.len = 0x40;
+
+bios.HACK_STK.createHeap = 0;
+
+bios.FLASH32K_2 = bios.MEM.create("FLASH32K_2");
+
+bios.FLASH32K_2.base = 0x4c8000;
+
+bios.FLASH32K_2.len = 0x8000;
+
+bios.FLASH32K_2.createHeap = 0;
+
+bios.FLASH32K_2.space = "code";
+
+bios.FLASH32K_3 = bios.MEM.create("FLASH32K_3");
+
+bios.FLASH32K_3.base = 0x548000;
+
+bios.FLASH32K_3.len = 0x8000;
+
+bios.FLASH32K_3.createHeap = 0;
+
+bios.FLASH32K_3.space = "code";
+
+bios.FLASH32K_4 = bios.MEM.create("FLASH32K_4");
+
+bios.FLASH32K_4.base = 0x5c8000;
+
+bios.FLASH32K_4.len = 0x8000;
+
+bios.FLASH32K_4.createHeap = 0;
+
+bios.FLASH32K_4.space = "code";
+
+bios.FLASH32K_5 = bios.MEM.create("FLASH32K_5");
+
+bios.FLASH32K_5.base = 0x648000;
+
+bios.FLASH32K_5.len = 0x8000;
+
+bios.FLASH32K_5.createHeap = 0;
+
+bios.FLASH32K_5.space = "code";
+
+bios.SWI_codecData = bios.SWI.create("SWI_codecData");
+
+bios.SWI_pcm = bios.SWI.create("SWI_pcm");
+
+bios.TSK_sys = bios.TSK.create("TSK_sys");
+
+bios.IDL_startup = bios.IDL.create("IDL_startup");
+
+bios.SEM_sysaudio = bios.SEM.create("SEM_sysaudio");
+
+bios.LCK_diskdb = bios.LCK.create("LCK_diskdb");
+
+bios.LCK_nand = bios.LCK.create("LCK_nand");
+
+bios.LCK_fatnand = bios.LCK.create("LCK_fatnand");
+
+bios.LCK_fathdd = bios.LCK.create("LCK_fathdd");
+
+bios.LCK_fathdd2 = bios.LCK.create("LCK_fathdd2");
+
+bios.LCK_fatnand2 = bios.LCK.create("LCK_fatnand2");
+
+bios.LCK_hdd = bios.LCK.create("LCK_hdd");
+
+bios.LCK_spi = bios.LCK.create("LCK_spi");
+
+bios.LCK_db = bios.LCK.create("LCK_db");
+
+bios.TSK_idle.stackSize = 0x80;
+
+bios.LOG_system.bufLen = 0x8;
+
+bios.MEM.STACKSIZE = 0x200;
+
+bios.MEM.USERCOMMANDFILE = 1;
+
+bios.MEM.STACKSEG = prog.get("SYS_STACK");
+
+bios.MEM.SYSINITSEG = prog.get("SRAM0");
+
+bios.MEM.GBLINITSEG = prog.get("SRAM0");
+
+bios.MEM.TRCDATASEG = prog.get("SRAM0");
+
+bios.GBL.ENABLEALLTRC = 0;
+
+bios.GBL.ENABLEINST = 0;
+
+bios.GBL.CALLMODEL = "far";
+
+bios.GBL.LOWERPMST = 0x28;
+
+// Neuros's original (CCS 2.2) configuration left CLKMD and SWCR alone at
+// startup. DSP/BIOS 5.31 defaults to rewriting both, and the cdb-to-tcf
+// conversion did not carry the old settings over: with CLKMD = 0 the CPU
+// would run at 6 MHz from BIOS init until SYS_kickoff sets the PLL.
+bios.GBL.MODIFYCLKMD = false;
+bios.GBL.MODIFYSWCR = false;
+
+bios.VECT.base = 0x7f80;
+
+bios.IDATA.comment = "";
+
+bios.IDATA.base = 0xc0;
+
+bios.IDATA.len = 0x5100;
+
+bios.IDATA.heapSize = 0x1300;
+
+bios.IPROG.base = 0x53c0;
+
+bios.IPROG.len = 0x2210;
+
+bios.HST.HOSTLINKTYPE = "NONE";
+
+bios.TSK.CREATEFXN = prog.extern("SYS_hookCreate");
+
+bios.TSK.DELETEFXN = prog.extern("SYS_hookDelete");
+
+bios.TSK.EXITFXN = prog.extern("SYS_hookExit");
+
+bios.TSK.CALLSWITCHFXN = 1;
+
+bios.TSK.SWITCHFXN = prog.extern("SYS_hookSwitch");
+
+bios.TSK_sys.fxn = prog.extern("SYS_main");
+
+bios.TSK_sys.stackMemSeg = prog.get("IDATA");
+
+bios.TSK_sys.priority = 0xffffffff;
+
+bios.TSK_sys.envPointer = prog.extern("ENV_idata");
+
+bios.IDL_startup.fxn = prog.extern("SYS_kickoff");
+
+bios.IDL_startup.calibration = 0;
+
+bios.IDL_startup.order = 0x5;
+
+bios.SYS.TRACESIZE = 0x10;
+
+bios.CLK.MICROSECONDS = 5000.0000;
+
+bios.PRD_clock.order = 1;
+
+bios.RTDX.ENABLERTDX = 0;
+
+bios.HWI_NMI.fxn = prog.extern("BAT_low");
+
+bios.HWI_NMI.useDispatcher = 1;
+
+bios.HWI_INT0.fxn = prog.extern("HDD_bpIsr");
+
+bios.HWI_INT0.useDispatcher = 1;
+
+bios.HWI_INT1.fxn = prog.extern("USB_isr");
+
+bios.HWI_INT1.useDispatcher = 1;
+
+bios.HWI_INT2.fxn = prog.extern("SYS_rtcIsr");
+
+bios.HWI_INT2.useDispatcher = 1;
+
+bios.HWI_SINT8.fxn = prog.extern("BAT_monitorIsr");
+
+bios.HWI_SINT8.useDispatcher = 1;
+
+bios.HWI_SINT11.fxn = prog.extern("CODEC_isrTx");
+
+bios.HWI_SINT11.useDispatcher = 1;
+
+bios.HWI_SINT12.fxn = prog.extern("CODEC_isrRx");
+
+bios.HWI_SINT12.useDispatcher = 1;
+
+bios.SWI_codecData.fxn = prog.extern("CODEC_data");
+
+bios.SWI_codecData.priority = 0x2;
+
+bios.SWI_codecData.mailbox = 0x3;
+
+bios.SWI_pcm.fxn = prog.extern("CODEC_pcm");
+
+bios.SWI_pcm.priority = 0x2;
+
+bios.MEM.USERCOMMANDFILE = 0;
+
+bios.RTDX.ENABLERTDX = 1;
+
+bios.MEM.ENABLELOADADDR = 1;
+
+if (bios.MEM.LOADTRCDATASEG == prog.get("EPROG")) {
+    bios.MEM.LOADTRCDATASEG = prog.get("VECT");
+}
+
+if (bios.MEM.SYSMEMSEG == prog.get("EPROG")) {
+    bios.MEM.SYSMEMSEG = prog.get("VECT");
+}
+
+bios.MEM.ENABLELOADADDR = 0;
+
+bios.RTDX.ENABLERTDX = 0;
+
+bios.MEM.USERCOMMANDFILE = 1;
+
+bios.EPROG.destroy();
+
+bios.MEM.USERCOMMANDFILE = 0;
+
+bios.RTDX.ENABLERTDX = 1;
+
+bios.MEM.ENABLELOADADDR = 1;
+
+if (bios.MEM.LOADTRCDATASEG == prog.get("EDATA")) {
+    bios.MEM.LOADTRCDATASEG = prog.get("VECT");
+}
+
+if (bios.MEM.SYSMEMSEG == prog.get("EDATA")) {
+    bios.MEM.SYSMEMSEG = prog.get("VECT");
+}
+
+bios.MEM.ENABLELOADADDR = 0;
+
+bios.RTDX.ENABLERTDX = 0;
+
+bios.MEM.USERCOMMANDFILE = 1;
+
+bios.EDATA.destroy();
+
+// !GRAPHICAL_CONFIG_TOOL_SCRIPT_INSERT_POINT!
+
+if (config.hasReportedError == false) {
+/* Port to DSP/BIOS 5.31: small SYS handlers instead of the defaults, which
+   pull in SYS_printf and message strings that no longer fit (port/neuros_sys.c). */
+bios.SYS.ABORTFXN = prog.extern("NEUROS_sysAbort");
+bios.SYS.ERRORFXN = prog.extern("NEUROS_sysError");
+bios.SYS.PUTCFXN = prog.extern("NEUROS_sysPutc");
+
+    prog.gen();
+}
