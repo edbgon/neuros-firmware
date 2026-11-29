@@ -31,7 +31,7 @@ index 8bdcada..1412803 100644
  Source="..\..\..\Source\MENU\MENU__dateTime.c"
  Source="..\..\..\Source\MENU\MENU__dbRecordInfo.c"
 diff --git a/open_src_fw/ccs_projects/Main_APP/Neuros200/Private_Source/Neuros200.cmd b/open_src_fw/ccs_projects/Main_APP/Neuros200/Private_Source/Neuros200.cmd
-index 01104ac..236174a 100644
+index 01104ac..fe42843 100644
 --- a/open_src_fw/ccs_projects/Main_APP/Neuros200/Private_Source/Neuros200.cmd
 +++ b/open_src_fw/ccs_projects/Main_APP/Neuros200/Private_Source/Neuros200.cmd
 @@ -21,7 +21,7 @@ SECTIONS
@@ -43,7 +43,21 @@ index 01104ac..236174a 100644
  	.idata_resident: 	{} > IDATA 		PAGE 1
  }
  
-@@ -133,6 +133,7 @@ SECTIONS
+@@ -104,7 +104,12 @@ SECTIONS
+ 						 		   behind outbuf. Because outbuf must union with leftrightsect, so outbuf
+ 						 		   must be put at the first place.
+ 						 		*/
+-						 		.\LIBs\wma_tni_abr_ndrm_far_rel.l54 ( outbuf,daWkBuf,daWkBuf2)
++						 		/* bobris: one statement each. Neuros's linker kept the listed order;
++						 		** TI CGT 4.2 uses the library's own order, which put daWkBuf2 at
++						 		** 0x8000 under leftrightsect and broke the right channel. */
++						 		.\LIBs\wma_tni_abr_ndrm_far_rel.l54 (outbuf)
++						 		.\LIBs\wma_tni_abr_ndrm_far_rel.l54 (daWkBuf)
++						 		.\LIBs\wma_tni_abr_ndrm_far_rel.l54 (daWkBuf2)
+ 								.\LIBs\wma_tni_abr_ndrm_far_rel.l54 (huffEntry2LevelSection)
+ 								.\LIBs\wma_tni_abr_ndrm_far_rel.l54 (PrevSubFrameStoreSection)
+ 								.\LIBs\wma_tni_abr_ndrm_far_rel.l54 (asfParse)
+@@ -133,6 +138,7 @@ SECTIONS
  					 	{
  					 		.\LIBS\ogg.lib (.bss, decoder_global)
  					 		OGGV_neuros.obj (.bss)
@@ -51,7 +65,7 @@ index 01104ac..236174a 100644
  						} /* end of OGG data */
  					} /* end of decoder union */
  					
-@@ -301,6 +302,28 @@ SECTIONS
+@@ -301,6 +307,28 @@ SECTIONS
  
  /* END OF EMULATION SUPPORT MARK. */
  
@@ -80,7 +94,7 @@ index 01104ac..236174a 100644
  	/* Code resident in SRAM0. */
  	.sram0_sect
  	{
-@@ -321,6 +344,10 @@ SECTIONS
+@@ -321,6 +349,10 @@ SECTIONS
  		/**************************/
  		
  	} > SRAM1 PAGE 0
@@ -91,7 +105,7 @@ index 01104ac..236174a 100644
  	
  	/* Code resident in SRAM3. */
  	.sram3_sect
-@@ -334,6 +361,19 @@ SECTIONS
+@@ -334,6 +366,19 @@ SECTIONS
  		
  		SYS_diskdb.obj (.diskdb_code)
  
@@ -111,7 +125,7 @@ index 01104ac..236174a 100644
  	} > SRAM3 PAGE 0
  	
  	/* Code resident in SARAM0_3. All code resident here shall
-@@ -366,13 +406,13 @@ SECTIONS
+@@ -366,13 +411,13 @@ SECTIONS
  			_MYFI_IPROG_CODE_RUN = .;		*(.myfi_iprog_mark)   		
  			.\LIBS\myfi.lib (.myfi_iprog_code)
  			_MYFI_IPROG_CODE_LENGTH = . - _MYFI_IPROG_CODE_RUN;
@@ -127,7 +141,7 @@ index 01104ac..236174a 100644
  	}
  	
  
-@@ -390,11 +430,11 @@ SECTIONS
+@@ -390,11 +435,11 @@ SECTIONS
  					* (.sync_code)
  				_SYNC_CODE_LENGTH = . - _SYNC_CODE_RUN;
  /*^           
@@ -141,7 +155,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  			
  			.play_code_sect
-@@ -403,11 +443,11 @@ SECTIONS
+@@ -403,11 +448,11 @@ SECTIONS
  					* (.play_code)		
  				_PLAY_CODE_LENGTH = . - _PLAY_CODE_RUN;	
  /*^           
@@ -155,7 +169,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  			
  			.radio_code_sect
-@@ -416,11 +456,11 @@ SECTIONS
+@@ -416,11 +461,11 @@ SECTIONS
  					* (.radio_code)
  				_RADIO_CODE_LENGTH = . - _RADIO_CODE_RUN;
  /*^           
@@ -169,7 +183,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  						
  			.sleep_code_sect
-@@ -429,11 +469,11 @@ SECTIONS
+@@ -429,11 +474,11 @@ SECTIONS
  					* (.sleep_code)
  				_SLEEP_CODE_LENGTH = . - _SLEEP_CODE_RUN;
  /*^           
@@ -183,7 +197,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  			GROUP:
-@@ -445,11 +485,11 @@ SECTIONS
+@@ -445,11 +490,11 @@ SECTIONS
  						ENCODER_putData.obj (.encoder_code)
  					_ENCODERINIT_CODE_LENGTH = . - _ENCODERINIT_CODE_RUN;			
  /*^           
@@ -197,7 +211,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				UNION:
-@@ -460,11 +500,11 @@ SECTIONS
+@@ -460,11 +505,11 @@ SECTIONS
  							* (.record_code)
  						_RECORD_CODE_LENGTH = . - _RECORD_CODE_RUN;			
  /*^           
@@ -211,7 +225,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  			
  					.recorddone_code_sect
-@@ -473,11 +513,11 @@ SECTIONS
+@@ -473,11 +518,11 @@ SECTIONS
  							* (.recorddone_code)
  						_RECORDDONE_CODE_LENGTH = . - _RECORDDONE_CODE_RUN;			
  /*^           
@@ -225,7 +239,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.hisi_code_sect
-@@ -486,11 +526,11 @@ SECTIONS
+@@ -486,11 +531,11 @@ SECTIONS
  							* (.hisi_code)
  						_HISI_CODE_LENGTH = . - _HISI_CODE_RUN;			
  /*^           
@@ -239,7 +253,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.hisidone_code_sect
-@@ -499,11 +539,11 @@ SECTIONS
+@@ -499,11 +544,11 @@ SECTIONS
  							* (.hisidone_code)
  						_HISIDONE_CODE_LENGTH = . - _HISIDONE_CODE_RUN;			
  /*^           
@@ -253,7 +267,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  				}
  			}
-@@ -517,11 +557,11 @@ SECTIONS
+@@ -517,11 +562,11 @@ SECTIONS
  					* (.autoscan_code)
  				_AUTOSCAN_CODE_LENGTH = . - _AUTOSCAN_CODE_RUN;
  /*^           
@@ -267,7 +281,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  			
  			.dbmenu_code_sect
-@@ -530,11 +570,11 @@ SECTIONS
+@@ -530,11 +575,11 @@ SECTIONS
  					* (.dbmenu_code)
  				_DBMENU_CODE_LENGTH = . - _DBMENU_CODE_RUN;				
  /*^           
@@ -281,7 +295,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  			.powerup_code_sect
-@@ -543,11 +583,11 @@ SECTIONS
+@@ -543,11 +588,11 @@ SECTIONS
  					* (.powerup_code)
  				_POWERUP_CODE_LENGTH = . - _POWERUP_CODE_RUN;				
  /*^           
@@ -295,7 +309,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  			GROUP:
-@@ -558,11 +598,11 @@ SECTIONS
+@@ -558,11 +603,11 @@ SECTIONS
  						* (.smenu_code)
  					_SMENU_CODE_LENGTH = . - _SMENU_CODE_RUN;				
  /*^           
@@ -309,7 +323,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				UNION: /* All shared menu code. */
-@@ -573,11 +613,11 @@ SECTIONS
+@@ -573,11 +618,11 @@ SECTIONS
  							* (.autoff_code)
  						_AUTOFF_CODE_LENGTH = . - _AUTOFF_CODE_RUN;				
  /*^           
@@ -323,7 +337,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  					
  					.backlight_code_sect
-@@ -586,11 +626,11 @@ SECTIONS
+@@ -586,11 +631,11 @@ SECTIONS
  							* (.backlight_code)
  						_BACKLIGHT_CODE_LENGTH = . - _BACKLIGHT_CODE_RUN;				
  /*^           
@@ -337,7 +351,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  					
  					.bkpkswap_code_sect
-@@ -599,11 +639,11 @@ SECTIONS
+@@ -599,11 +644,11 @@ SECTIONS
  							* (.bkpkswap_code)
  						_BKPKSWAP_CODE_LENGTH = . - _BKPKSWAP_CODE_RUN;				
  /*^           
@@ -351,7 +365,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.contrast_code_sect
-@@ -612,11 +652,11 @@ SECTIONS
+@@ -612,11 +657,11 @@ SECTIONS
  							* (.contrast_code)
  						_CONTRAST_CODE_LENGTH = . - _CONTRAST_CODE_RUN;				
  /*^           
@@ -365,7 +379,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.datetime_code_sect
-@@ -625,11 +665,11 @@ SECTIONS
+@@ -625,11 +670,11 @@ SECTIONS
  							* (.datetime_code)
  						_DATETIME_CODE_LENGTH = . - _DATETIME_CODE_RUN;				
  /*^           
@@ -379,7 +393,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.dbrecordinfo_code_sect
-@@ -638,11 +678,11 @@ SECTIONS
+@@ -638,11 +683,11 @@ SECTIONS
  							* (.dbrecordinfo_code)
  						_DBRECORDINFO_CODE_LENGTH = . - _DBRECORDINFO_CODE_RUN;				
  /*^           
@@ -393,7 +407,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.diaghdd_code_sect
-@@ -651,11 +691,11 @@ SECTIONS
+@@ -651,11 +696,11 @@ SECTIONS
  							* (.diaghdd_code)
  						_DIAG_HDD_CODE_LENGTH = . - _DIAG_HDD_CODE_RUN;				
  /*^           
@@ -407,7 +421,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.diagnand_code_sect
-@@ -664,11 +704,11 @@ SECTIONS
+@@ -664,11 +709,11 @@ SECTIONS
  							* (.diagnand_code)
  						_DIAG_NAND_CODE_LENGTH = . - _DIAG_NAND_CODE_RUN;				
  /*^           
@@ -421,7 +435,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.diagnosis_code_sect
-@@ -677,11 +717,11 @@ SECTIONS
+@@ -677,11 +722,11 @@ SECTIONS
  							* (.diagnosis_code)
  						_DIAGNOSIS_CODE_LENGTH = . - _DIAGNOSIS_CODE_RUN;				
  /*^           
@@ -435,7 +449,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.audiomenu_code_sect
-@@ -690,11 +730,11 @@ SECTIONS
+@@ -690,11 +735,11 @@ SECTIONS
  							* (.audiomenu_code)
  						_AUDIOMENU_CODE_LENGTH = . - _AUDIOMENU_CODE_RUN;				
  /*^           
@@ -449,7 +463,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.djmenu_code_sect
-@@ -703,11 +743,11 @@ SECTIONS
+@@ -703,11 +748,11 @@ SECTIONS
  							* (.djmenu_code)
  						_DJMENU_CODE_LENGTH = . - _DJMENU_CODE_RUN;				
  /*^           
@@ -463,7 +477,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  
-@@ -717,11 +757,11 @@ SECTIONS
+@@ -717,11 +762,11 @@ SECTIONS
  							* (.playqmenu_code)
  						_PLAYQMENU_CODE_LENGTH = . - _PLAYQMENU_CODE_RUN;				
  /*^           
@@ -477,7 +491,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.eqmenu_code_sect
-@@ -730,11 +770,11 @@ SECTIONS
+@@ -730,11 +775,11 @@ SECTIONS
  							* (.eqmenu_code)
  						_EQMENU_CODE_LENGTH = . - _EQMENU_CODE_RUN;				
  /*^           
@@ -491,7 +505,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.hisimenu_code_sect
-@@ -743,11 +783,11 @@ SECTIONS
+@@ -743,11 +788,11 @@ SECTIONS
  							* (.hisimenu_code)
  						_HISIMENU_CODE_LENGTH = . - _HISIMENU_CODE_RUN;				
  /*^           
@@ -505,7 +519,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.mainmenu_code_sect
-@@ -756,11 +796,11 @@ SECTIONS
+@@ -756,11 +801,11 @@ SECTIONS
  							* (.mainmenu_code)
  						_MAINMENU_CODE_LENGTH = . - _MAINMENU_CODE_RUN;				
  /*^           
@@ -519,7 +533,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.myfimenu_code_sect
-@@ -769,11 +809,11 @@ SECTIONS
+@@ -769,11 +814,11 @@ SECTIONS
  							* (.myfimenu_code)
  						_MYFIMENU_CODE_LENGTH = . - _MYFIMENU_CODE_RUN;				
  /*^           
@@ -533,7 +547,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.presetreview_code_sect
-@@ -782,11 +822,11 @@ SECTIONS
+@@ -782,11 +827,11 @@ SECTIONS
  							* (.presetreview_code)
  						_PRESETREVIEW_CODE_LENGTH = . - _PRESETREVIEW_CODE_RUN;				
  /*^           
@@ -547,7 +561,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.properties_code_sect
-@@ -795,11 +835,11 @@ SECTIONS
+@@ -795,11 +840,11 @@ SECTIONS
  							* (.properties_code)
  						_PROPERTIES_CODE_LENGTH = . - _PROPERTIES_CODE_RUN;				
  /*^           
@@ -561,7 +575,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.recquality_code_sect
-@@ -808,11 +848,11 @@ SECTIONS
+@@ -808,11 +853,11 @@ SECTIONS
  							* (.recquality_code)
  						_RECQUALITY_CODE_LENGTH = . - _RECQUALITY_CODE_RUN;				
  /*^           
@@ -575,7 +589,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.repeat_code_sect
-@@ -821,11 +861,11 @@ SECTIONS
+@@ -821,11 +866,11 @@ SECTIONS
  							* (.repeat_code)
  						_REPEAT_CODE_LENGTH = . - _REPEAT_CODE_RUN;				
  /*^           
@@ -589,7 +603,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.settings_code_sect
-@@ -834,11 +874,11 @@ SECTIONS
+@@ -834,11 +879,11 @@ SECTIONS
  							* (.settings_code)
  						_SETTINGS_CODE_LENGTH = . - _SETTINGS_CODE_RUN;				
  /*^           
@@ -603,7 +617,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.shuffle_code_sect
-@@ -847,11 +887,11 @@ SECTIONS
+@@ -847,11 +892,11 @@ SECTIONS
  							* (.shuffle_code)
  						_SHUFFLE_CODE_LENGTH = . - _SHUFFLE_CODE_RUN;				
  /*^           
@@ -617,7 +631,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  					.synclog_code_sect
-@@ -860,11 +900,11 @@ SECTIONS
+@@ -860,11 +905,11 @@ SECTIONS
  							* (.synclog_code)
  						_SYNCLOG_CODE_LENGTH = . - _SYNCLOG_CODE_RUN;				
  /*^           
@@ -631,7 +645,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  				}					
  			}
-@@ -878,11 +918,11 @@ SECTIONS
+@@ -878,11 +923,11 @@ SECTIONS
  					* (.myfichannel_code)
  				_MYFICHANNEL_CODE_LENGTH = . - _MYFICHANNEL_CODE_RUN;				
  /*^           
@@ -645,7 +659,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  			.volume_code_sect
-@@ -891,11 +931,11 @@ SECTIONS
+@@ -891,11 +936,11 @@ SECTIONS
  					* (.volume_code)
  				_VOLUME_CODE_LENGTH = . - _VOLUME_CODE_RUN;				
  /*^           
@@ -659,7 +673,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  			
  			.msgbox_code_sect
-@@ -904,11 +944,11 @@ SECTIONS
+@@ -904,11 +949,11 @@ SECTIONS
  					* (.msgbox_code)
  				_MSGBOX_CODE_LENGTH = . - _MSGBOX_CODE_RUN;				
  /*^           
@@ -673,7 +687,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  			
  			.xim_code_sect
-@@ -917,11 +957,11 @@ SECTIONS
+@@ -917,11 +962,11 @@ SECTIONS
  					* (.xim_code)
  				_XIM_CODE_LENGTH = . - _XIM_CODE_RUN;				
  /*^           
@@ -687,7 +701,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */				
  		}
  	}}
-@@ -942,11 +982,11 @@ SECTIONS
+@@ -942,11 +987,11 @@ SECTIONS
  				*(.diskdb_code)
  			_DISKDB_CODE_LENGTH = . - _DISKDB_CODE_RUN;
  /*^           
@@ -701,7 +715,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  		.usb_code_sect:
-@@ -956,11 +996,11 @@ SECTIONS
+@@ -956,11 +1001,11 @@ SECTIONS
  				-l..\..\..\source\usb\usb54x.lib (.text)
  			_USB_CODE_LENGTH = . - _USB_CODE_RUN;					
  /*^           
@@ -715,7 +729,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  		GROUP: 	
  		{ 
-@@ -970,11 +1010,11 @@ SECTIONS
+@@ -970,11 +1015,11 @@ SECTIONS
  					* (.tuner_code)
  				_TUNER_CODE_LENGTH = . - _TUNER_CODE_RUN;
  /*^           
@@ -729,7 +743,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  			
  			.encoder_code_sect
-@@ -983,11 +1023,11 @@ SECTIONS
+@@ -983,11 +1028,11 @@ SECTIONS
  					* (.encoder_code)
  				_ENCODER_CODE_LENGTH = . - _ENCODER_CODE_RUN;
  /*^           
@@ -743,7 +757,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  				
  			UNION:
-@@ -999,11 +1039,11 @@ SECTIONS
+@@ -999,11 +1044,11 @@ SECTIONS
  						* (.mpr_code)				
  					_MPR_CODE_LENGTH = . - _MPR_CODE_RUN;			
  /*^           
@@ -757,7 +771,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				.wavr_code_sect
-@@ -1012,11 +1052,11 @@ SECTIONS
+@@ -1012,11 +1057,11 @@ SECTIONS
  						* (.wavr_code)				
  					_WAVR_CODE_LENGTH = . - _WAVR_CODE_RUN;			
  /*^           
@@ -771,7 +785,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  			}
  		}		
-@@ -1030,11 +1070,11 @@ SECTIONS
+@@ -1030,11 +1075,11 @@ SECTIONS
  					* (.decoder_code)	
  				_DECODER_CODE_LENGTH = . - _DECODER_CODE_RUN;
  /*^           
@@ -785,7 +799,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  			
  			UNION: 
-@@ -1044,14 +1084,15 @@ SECTIONS
+@@ -1044,14 +1089,15 @@ SECTIONS
  					_OGG_CODE_RUN = .;		*(.ogg_mark)
  						.\LIBS\ogg.lib (.text)
  						OGGV_neuros.obj (.text) 
@@ -803,7 +817,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				.wma_code_sect
-@@ -1065,11 +1106,11 @@ SECTIONS
+@@ -1065,11 +1111,11 @@ SECTIONS
  					wma_ti.obj (.text)
  					_WMA_CODE_LENGTH = . - _WMA_CODE_RUN;
  /*^           
@@ -817,7 +831,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				.wav_code_sect
-@@ -1078,11 +1119,11 @@ SECTIONS
+@@ -1078,11 +1124,11 @@ SECTIONS
  					* (.wav_code)
  					_WAV_CODE_LENGTH = . - _WAV_CODE_RUN;	
  /*^           
@@ -831,7 +845,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				.mp3_code_sect
-@@ -1092,11 +1133,11 @@ SECTIONS
+@@ -1092,11 +1138,11 @@ SECTIONS
  					* (.mp3_code)
  					_MP3_CODE_LENGTH = . - _MP3_CODE_RUN;	
  /*^           
@@ -845,7 +859,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  			} 
  		} /* end of decoder code group */
-@@ -1318,11 +1359,11 @@ SECTIONS
+@@ -1318,11 +1364,11 @@ SECTIONS
  						DECODER__wavfirst.obj (.const)
  					_WAV_CONST_LENGTH = . - _WAV_CONST_RUN;	
  /*^           
@@ -859,7 +873,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  				
  				.mp3_const
-@@ -1336,11 +1377,11 @@ SECTIONS
+@@ -1336,11 +1382,11 @@ SECTIONS
  						DECODER__mp3first.obj (.const)
  					_MP3_CONST_LENGTH = . - _MP3_CONST_RUN;	
  /*^           
@@ -873,7 +887,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				.wma_const
-@@ -1357,11 +1398,11 @@ SECTIONS
+@@ -1357,11 +1403,11 @@ SECTIONS
  				 	DECODER__wmamedia.obj (.const)
  					_WMA_CONST_LENGTH = . - _WMA_CONST_RUN;						
  /*^           
@@ -887,7 +901,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  		
  				.ogg_const
-@@ -1371,11 +1412,11 @@ SECTIONS
+@@ -1371,11 +1417,11 @@ SECTIONS
  						OGGV_neuros.obj (.const)
  					_OGG_CONST_LENGTH = . - _OGG_CONST_RUN;		
  /*^           
@@ -901,7 +915,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  		
  				.mpr_const
-@@ -1385,11 +1426,11 @@ SECTIONS
+@@ -1385,11 +1431,11 @@ SECTIONS
  						.\LIBs\mpr_far.lib (.data) 
  					_MPR_CONST_LENGTH = . - _MPR_CONST_RUN;
  /*^           
@@ -915,7 +929,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  			}		
  		} /* End of constant group. */
-@@ -1409,11 +1450,11 @@ SECTIONS
+@@ -1409,11 +1455,11 @@ SECTIONS
  					-l..\..\..\source\usb\usb54x.lib (.const)
  				_USB_CONST_LENGTH = . - _USB_CONST_RUN;					
  /*^           
@@ -929,7 +943,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  			.sync_const
-@@ -1422,11 +1463,11 @@ SECTIONS
+@@ -1422,11 +1468,11 @@ SECTIONS
  					UI_PSF_autosync.obj (.const)
  				_SYNC_CONST_LENGTH = . - _SYNC_CONST_RUN;					
  /*^           
@@ -943,7 +957,7 @@ index 01104ac..236174a 100644
  /* END OF EMULATION SUPPORT MARK. */
  		}
  		
-@@ -1436,11 +1477,11 @@ SECTIONS
+@@ -1436,11 +1482,11 @@ SECTIONS
  				SYS_diskDB.obj (.const)
  			_DISKDB_CONST_LENGTH = . - _DISKDB_CONST_RUN;					
  /*^           
@@ -958,7 +972,7 @@ index 01104ac..236174a 100644
  	} 
  
 diff --git a/open_src_fw/source/BATTERY/BAT_main.c b/open_src_fw/source/BATTERY/BAT_main.c
-index 7a60077..5a9a2b1 100644
+index 7a60077..97e237a 100644
 --- a/open_src_fw/source/BATTERY/BAT_main.c
 +++ b/open_src_fw/source/BATTERY/BAT_main.c
 @@ -51,6 +51,14 @@
@@ -1016,6 +1030,24 @@ index 7a60077..5a9a2b1 100644
  		else if(BatteryData.Flags & BAT_HIDDENFEATURE)
  		{
  			BatteryData.Flags |= BAT_HIDDENFEATURE_EXIT;
+@@ -309,7 +345,7 @@ void BAT_calibrate(void)
+ 	GEN_eepromRead(BAT_3_DISCHARGE_MSB, 2, &Delta_3V);
+ 		
+ 	AvgDelta = (Delta_3V+Delta_2V+1)/2;
+-	AvgDeltaSq = (AvgDelta * AvgDelta);	// in us * us = ps
++	AvgDeltaSq = ((long)AvgDelta * AvgDelta);	// in us * us = ps (bobris: 32-bit product, see _batCalculate)
+ 
+ 	if( (AvgDeltaSq|AvgDelta) == 0 ) // For safety purpose.
+ 	{
+@@ -317,7 +353,7 @@ void BAT_calibrate(void)
+ 		Delta_3V = 991;
+ 		
+ 		AvgDelta = (Delta_3V+Delta_2V+1)/2;
+-		AvgDeltaSq = (AvgDelta * AvgDelta);	// in us * us = ps
++		AvgDeltaSq = ((long)AvgDelta * AvgDelta);	// in us * us = ps (bobris: 32-bit product, see _batCalculate)
+ 	}
+ 
+ 	//  0.6400211/AvgDeltaSq, 1.30 format, only store LSW
 @@ -390,6 +426,39 @@ static int _setBatlevel( int IO)
  }
  
@@ -1056,7 +1088,19 @@ index 7a60077..5a9a2b1 100644
  #pragma CODE_SECTION(_batCalculate, ".saram0_3_resident")
  // Function calculates battery level based on the measurement.
  static void _batCalculate(void)
-@@ -470,6 +539,10 @@ static void _batCalculate(void)
+@@ -415,7 +484,10 @@ static void _batCalculate(void)
+ 		/* temp now has ms * 2^28 */
+ 		// fall time is in microseconds.
+ 		FallTime = (UINT16)(((UINT32)temp/16000L));
+-		FallTimeSq = FallTime * FallTime;
++		// bobris: (long) cast. int * int is a 16-bit product in C; the compiler
++		// Neuros used kept all 32 bits, TI CGT 4.2 does not, which made the
++		// voltage jump around. Same fix for AvgDeltaSq in BAT_calibrate.
++		FallTimeSq = (long)FallTime * FallTime;
+ 		
+ 		BatteryData.CurVoltage = BatteryData.Coeff2;
+ 
+@@ -470,6 +542,10 @@ static void _batCalculate(void)
  		
  		BatteryData.CurVoltage = (int)batVol;
  	}
@@ -1067,7 +1111,7 @@ index 7a60077..5a9a2b1 100644
  		
  	// Now, let's search to see what level we're at and ultimately
  	// generate a message to the UI */
-@@ -666,7 +739,7 @@ static int _USB11_readBatLow( void)
+@@ -666,7 +742,7 @@ static int _USB11_readBatLow( void)
  #pragma CODE_SECTION(_batMsg, ".saram0_3_resident")
  static void _batMsg(int msg)
  {
@@ -1643,6 +1687,59 @@ index 194e04a..7c27f6a 100644
  		Audio.fptr += dataLen;
  		mp3EndOfReadPtr = Audio.fptr;
  		/* Add to decoder bitstream object. */
+diff --git a/open_src_fw/source/DECODER/DECODER__wavfirst.c b/open_src_fw/source/DECODER/DECODER__wavfirst.c
+index 0be4c66..53d40aa 100644
+--- a/open_src_fw/source/DECODER/DECODER__wavfirst.c
++++ b/open_src_fw/source/DECODER/DECODER__wavfirst.c
+@@ -143,9 +143,17 @@ BOOL DECODER__wavReadHeader( st_DECODER * pDecoder )
+ 	pD += (sizeof(st_WAVHEADER)-6 + ((wvHeader.fmt_ckSize-16)/2));
+ 	
+ 	/* There may be additional subchunks in Wave. */
++	// bobris: skip any chunk before "data" ("LIST"/INFO, "id3 ", "fact",
++	// ...); 2.23 accepted only "fact" and skipped every WAV with a tag
++	// chunk, which most tools write before the audio. A chunk that does not
++	// fit in the input buffer (e.g. a tag with cover art) still rejects the
++	// file, but without the assertion.
+ 	while (1)
+     {
+-		SYS_assert(pD < pStart+numWords, SYS_DECODER__WAVFIRST);
++		if(pD + 4 > pStart + numWords)
++		{
++			wavRETURN(numWords, FALSE);
++		}
+ 		info[0] = pD[0] >> 8;
+ 		info[1] = pD[0] & 0x0FF;
+ 		info[2] = pD[1] >> 8;
+@@ -158,20 +166,17 @@ BOOL DECODER__wavReadHeader( st_DECODER * pDecoder )
+ 			BITSTRM_remove(pDecoder->decodeBitstrm, pD-pStart);
+ 			break;
+ 		}
+-		else if (strncmp(info,"fact",4) == 0)
+-		{			
+-			/* Some other type of chunk -- skip it */
+-			//FAT_fread(wavefile, &pD[0], 2);
+-			pD += 2;			
+-			tempSize = (pD[1] << 8) | ((pD[1] >> 8) & 0x0FF);
+-			tempSize = (tempSize<<16) | (pD[0] << 8) | ((pD[0] >> 8) & 0x0FF);
+-							
+-			//FAT_fseek(wavefile, (tempSize/2), SEEK_MID);/* skip rest of header */
+-			pD += 2+(tempSize/2);			
+-		}
+ 		else
+ 		{
+-			wavRETURN(numWords, FALSE); //misc_read_error
++			/* Some other type of chunk -- skip it (sizes are padded to even) */
++			tempSize = (pD[3] << 8) | ((pD[3] >> 8) & 0x0FF);
++			tempSize = (tempSize<<16) | (pD[2] << 8) | ((pD[2] >> 8) & 0x0FF);
++			tempSize = (tempSize + 1) >> 1;
++			if( tempSize >= (unsigned long)(pStart + numWords - pD) )
++			{
++				wavRETURN(numWords, FALSE);
++			}
++			pD += 4 + (unsigned int)tempSize;
+ 		}
+     }
+ 
 diff --git a/open_src_fw/source/DECODER/DECODER_getData.c b/open_src_fw/source/DECODER/DECODER_getData.c
 index 9bf1c35..4b0974b 100644
 --- a/open_src_fw/source/DECODER/DECODER_getData.c
@@ -6973,6 +7070,84 @@ index 3a2da9f..7d34082 100644
  void 			UI_MENU_diag_hdd(void);
  
  void 			UI_menuBrowse(MSG_DATA,MSG_DATA,MENU_STATE);
+diff --git a/open_src_fw/source/USB/USB_D12.c b/open_src_fw/source/USB/USB_D12.c
+index 3b96413..25111ad 100644
+--- a/open_src_fw/source/USB/USB_D12.c
++++ b/open_src_fw/source/USB/USB_D12.c
+@@ -26,6 +26,8 @@
+ /*-- STATIC DATA ------------------------------------------------------------*/
+ 
+ /*-- GLOBAL DATA ------------------------------------------------------------*/
++static unsigned short d12Cmd, d12DataIdx;
++
+ #ifdef _USBTRAFFIC_MONITOR
+ ULONG USB_TxCount, USB_RxCount;
+ #endif
+@@ -47,6 +49,8 @@ void USB_isr( void )
+ #pragma CODE_SECTION(D12_WR_CMD, ".usb_code")
+ void D12_WR_CMD(unsigned short Word) 
+ {
++	d12Cmd = Word & 0xFF;
++	d12DataIdx = 0;
+ 	CMD_port = Word;
+ 	asm("\tRPT\t#65\n\tNOP");
+ }  
+@@ -54,6 +58,13 @@ void D12_WR_CMD(unsigned short Word)
+ #pragma CODE_SECTION(D12_WR_DATA, ".usb_code")
+ void D12_WR_DATA(unsigned short Word) 
+ {
++	// bobris: Set Mode (0xF3), configuration byte: keep the clock running
++	// and CLKOUT at full speed during USB suspend. The CPLD runs from
++	// CLKOUT in USB mode; when the host suspends the bus (after an eject)
++	// the D12 would otherwise drop CLKOUT to its ~30 kHz LazyClock and the
++	// player freezes until reset.
++	if(d12Cmd == 0xF3 && d12DataIdx == 0) Word |= 0x0006;
++	d12DataIdx++;
+ 	DATA_port = Word;
+ 	asm("\tRPT\t#60\n\tNOP");
+ #ifdef _USBTRAFFIC_MONITOR							
+diff --git a/open_src_fw/source/USB/USB_msc.c b/open_src_fw/source/USB/USB_msc.c
+index 39c60ab..2094d32 100644
+--- a/open_src_fw/source/USB/USB_msc.c
++++ b/open_src_fw/source/USB/USB_msc.c
+@@ -622,6 +622,21 @@ void USB_ep2(USB_EpHandle USB_in, USB_EpHandle USB_out)
+ 						break;
+ 			  		}
+ 
++					// bobris: Linux sends these on eject / power-off. They used to
++					// fall into the default branch, which stalled the bulk-out
++					// endpoint for a command without data (not allowed by the
++					// bulk-only spec). Nothing is cached, so just report success.
++					case SCSI_COMMAND_START_STOP_UNIT:
++					case SCSI_COMMAND_SYNCHRONIZE_CACHE:
++					{
++						scsi_sense_data[SSD_2] = SCSI_SENSEKEY_NO_SENSE;
++						scsi_sense_data[SSD_7] = SCSI_ASC_NO_ADDITIONAL_SENSE_INFORMATION;
++						csw[CSW_6] = CSW_STATUS_COMMAND_PASSED;
++						USB_postTransaction(USB_in, 13, &csw[0], USB_IOFLAG_NONE);
++						storage_state = STORAGE_STATE_SENDING_CSW;
++						break;
++					}
++
+ 					case SCSI_COMMAND_VERIFY_10:
+ 					{
+ 						//DEBUGLOG_printfArg2("USB_ep2: COMMAND VERIFY\n",0,0);
+@@ -640,7 +655,14 @@ void USB_ep2(USB_EpHandle USB_in, USB_EpHandle USB_out)
+ 						scsi_sense_data[SSD_2] = SCSI_SENSEKEY_ILLEGAL_REQUEST;
+ 						scsi_sense_data[SSD_7] = SCSI_ASC_INVALID_COMMAND_OPERATION_CODE;
+ 				
+-						if(cbw[CBW_6]&0x80)	
++						if(dCBWDataTransferLength == 0)
++						{
++							// bobris: no data stage, so no stall: just fail the
++							// command in the CSW.
++							USB_postTransaction(USB_in, 13, &csw[0], USB_IOFLAG_NONE);
++							storage_state = STORAGE_STATE_SENDING_CSW;
++						}
++						else if(cbw[CBW_6]&0x80)	
+ 						{
+ 						/*---------------------------------------------
+ 						 Host is expecting data from the device--need
 diff --git a/open_src_fw/source/version.inc b/open_src_fw/source/version.inc
 index ba0bb18..b6adeb9 100644
 --- a/open_src_fw/source/version.inc
@@ -6985,7 +7160,7 @@ index ba0bb18..b6adeb9 100644
 +;; bobris: keep an even number of characters (Properties appends the USB 2.0
 +;; backpack version after the last packed word).
 +;; bobris: 2.29 = one above the last official release (2.28); the code base is 2.23.
-+_text_OSversion:	.pstring "2.29-bobris1"
++_text_OSversion:	.pstring "2.29-bobris2"
  					.word	0
  
  ;-------------------------------------------------------------------------------

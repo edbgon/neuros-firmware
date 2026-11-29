@@ -15,7 +15,20 @@ Playback
   were skipped by every official firmware, 2.28 included).
 - Gapless playback between Ogg tracks and between MP3 tracks.
 - Ogg: accurate time display, working fast forward and rewind.
+- WAV files with extra chunks (tags) before the audio now play.
 - Faster track start.
+
+Fixes
+- WMA: no more crackling in the right channel of stereo files. This was
+  a problem with building 2.23 using newer TI tools; Neuros's own builds
+  were not affected.
+- Battery voltage reads correctly (same kind of build problem; the reading
+  jumped around).
+- No more freeze after ejecting the player from Linux.
+
+WMA files must come from a Microsoft encoder (Windows Media Player etc.).
+WMA made by ffmpeg doesn't play on any Neuros firmware, official ones
+included.
 
 Speed
 - Hot drawing code runs from on-chip RAM; faster screen refresh.
@@ -47,6 +60,10 @@ Settings > Xtra Gear
 | Battery | status bar shows the icon, the voltage or a percentage |
 | Charger | Ignore: for a charge port that reports a charger when none is plugged in |
 | Battery Cal | calibrate the battery reading against a multimeter (two points) |
+
+Updating from 2.29-bobris1: reset Battery Cal (step the value below
+2.00 V until it shows Reset, then Select). Points saved with bobris1 were
+measured against the faulty reading.
 
 If the player misbehaves after raising Bus Speed, hold **Down** while
 switching it on; that resets Bus Speed to Standard.
