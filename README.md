@@ -21,6 +21,9 @@ Playback
 - Ogg: accurate time display, working fast forward and rewind.
 - WAV files with extra chunks (tags) before the audio now play.
 - Faster track start.
+- Now Playing menu (right key): Browse Artist and Browse Album list all
+  songs by the playing song's artist or on its album, while it keeps
+  playing; Back returns to Now Playing.
 
 Fixes
 - WMA: no more crackling in the right channel of stereo files. This was
@@ -42,7 +45,8 @@ Speed
 - Hot drawing code runs from on-chip RAM; faster screen refresh.
 - Multi-sector disk reads and writes, a sector cache (NAND and disk) and
   faster seeking in large files.
-- Faster NAND reads, so the database browses faster on every backpack.
+- Faster NAND reads and writes, so the database browses faster on every
+  backpack and the play cache and database copy fill faster.
 - Optional faster memory timing (Bus Speed, see below).
 
 Screen and keys

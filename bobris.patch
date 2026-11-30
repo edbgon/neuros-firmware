@@ -7181,7 +7181,7 @@ index a4179e4..ada85cb 100644
  						.long		_text_setup
  						.long		_text_nowplaying
 diff --git a/open_src_fw/source/MENU/tmplt_ximtxt.inc b/open_src_fw/source/MENU/tmplt_ximtxt.inc
-index d2844a6..4185b43 100644
+index d2844a6..4e7f36f 100644
 --- a/open_src_fw/source/MENU/tmplt_ximtxt.inc
 +++ b/open_src_fw/source/MENU/tmplt_ximtxt.inc
 @@ -38,7 +38,7 @@ _text_xim_stop:		.word		3
@@ -7193,7 +7193,22 @@ index d2844a6..4185b43 100644
  							.pstring "DJ Controls"
  							.word		ENDL	
  	.endif							
-@@ -63,8 +63,8 @@ _text_xim_play:		.word		3
+@@ -50,6 +50,14 @@ _text_xim_add2q:	.word 		7
+ _text_xim_add2mymix: .word   	8
+ 							.pstring "Add To My Mix"
+ 							.word		ENDL
++
++_text_xim_browseartist: .word	8				; bobris
++							.pstring "Browse Artist"
++							.word		ENDL
++
++_text_xim_browsealbum: .word	7				; bobris
++							.pstring "Browse Album"
++							.word		ENDL
+ 								
+ _text_xim_shuffle:	.word		5
+ 							.pstring "Shuffle"
+@@ -63,8 +71,8 @@ _text_xim_play:		.word		3
  							.pstring	"Play"
  							.word		ENDL						
  
@@ -7204,7 +7219,7 @@ index d2844a6..4185b43 100644
  							.word		ENDL
  						
  _text_xim_delete:	.word   	4
-@@ -87,24 +87,24 @@ _text_xim_deleteall: .word		6
+@@ -87,24 +95,24 @@ _text_xim_deleteall: .word		6
  							.pstring "Delete All"
  							.word 		ENDL
  							
@@ -7234,6 +7249,87 @@ index d2844a6..4185b43 100644
  							.word		ENDL
  
  ;;
+@@ -158,7 +166,7 @@ _TMPLT_XIMTXT:
+ _XIM_PLAYER:
+ 	
+ 	.word 0								;	reserved
+-	.word XIM_SIM_TXT | (7+DJ_SUPPORT)	;  dspTmplt | itemNum
++	.word XIM_SIM_TXT | (9+DJ_SUPPORT)	;  dspTmplt | itemNum
+ 	
+ 	; Stop play
+ 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
+@@ -186,6 +194,17 @@ _XIM_PLAYER:
+ 	.long _text_xim_repeat						; pDspData
+ 	.long 0	
+ 
++	; bobris: browse the playing track's artist / album.
++	.word XIM_ACT_DEV | XIM_DEV_BROWSEARTIST	; type | actionID
++	.word 0
++	.long _text_xim_browseartist				; pDspData
++	.long 0											; pActionData
++
++	.word XIM_ACT_DEV | XIM_DEV_BROWSEALBUM	; type | actionID
++	.word 0
++	.long _text_xim_browsealbum					; pDspData
++	.long 0											; pActionData
++
+ 	; eq.
+ 	.word XIM_ACT_DEV | XIM_DEV_EQ		; type | actionID
+ 	.word 0
+@@ -218,7 +237,7 @@ _XIM_PLAYER:
+ _XIM_PLAYER_ADD2MYMIX:
+ 	
+ 	.word 0								;	reserved
+-	.word XIM_SIM_TXT | (8+DJ_SUPPORT)	;  dspTmplt | itemNum
++	.word XIM_SIM_TXT | (10+DJ_SUPPORT)	;  dspTmplt | itemNum
+ 	
+ 	; Stop play
+ 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
+@@ -246,6 +265,17 @@ _XIM_PLAYER_ADD2MYMIX:
+ 	.long _text_xim_repeat						; pDspData
+ 	.long 0	
+ 
++	; bobris: browse the playing track's artist / album.
++	.word XIM_ACT_DEV | XIM_DEV_BROWSEARTIST	; type | actionID
++	.word 0
++	.long _text_xim_browseartist				; pDspData
++	.long 0											; pActionData
++
++	.word XIM_ACT_DEV | XIM_DEV_BROWSEALBUM	; type | actionID
++	.word 0
++	.long _text_xim_browsealbum					; pDspData
++	.long 0											; pActionData
++
+ 	; eq.
+ 	.word XIM_ACT_DEV | XIM_DEV_EQ		; type | actionID
+ 	.word 0
+@@ -283,7 +313,7 @@ _XIM_PLAYER_ADD2MYMIX:
+ _XIM_PLAYERQ:
+ 	
+ 	.word 0								;	reserved
+-	.word XIM_SIM_TXT | (8+DJ_SUPPORT)	;  dspTmplt | itemNum
++	.word XIM_SIM_TXT | (10+DJ_SUPPORT)	;  dspTmplt | itemNum
+ 	
+ 	; Stop play
+ 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
+@@ -311,6 +341,17 @@ _XIM_PLAYERQ:
+ 	.long _text_xim_repeat						; pDspData
+ 	.long 0	
+ 
++	; bobris: browse the playing track's artist / album.
++	.word XIM_ACT_DEV | XIM_DEV_BROWSEARTIST	; type | actionID
++	.word 0
++	.long _text_xim_browseartist				; pDspData
++	.long 0											; pActionData
++
++	.word XIM_ACT_DEV | XIM_DEV_BROWSEALBUM	; type | actionID
++	.word 0
++	.long _text_xim_browsealbum					; pDspData
++	.long 0											; pActionData
++
+ 	; eq.
+ 	.word XIM_ACT_DEV | XIM_DEV_EQ		; type | actionID
+ 	.word 0
 diff --git a/open_src_fw/source/MESSAGE/message.h b/open_src_fw/source/MESSAGE/message.h
 index fcc6827..5752096 100644
 --- a/open_src_fw/source/MESSAGE/message.h
@@ -7249,10 +7345,10 @@ index fcc6827..5752096 100644
  
 diff --git a/open_src_fw/source/NAND/NAND__readData.asm b/open_src_fw/source/NAND/NAND__readData.asm
 new file mode 100644
-index 0000000..1589d4b
+index 0000000..c499b1c
 --- /dev/null
 +++ b/open_src_fw/source/NAND/NAND__readData.asm
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,126 @@
 +;******************************************************************************
 +;                           A S M   M O D U L E   F I L E
 +;
@@ -7281,7 +7377,10 @@ index 0000000..1589d4b
 +
 +	.def	_NAND__read128
 +	.def	_NAND__xorSums
++	.def	_NAND__write128
++	.def	_NAND__write128swap
 +
++	.mmregs						; AL for portw *(AL) (bobris)
 +	.sect	".nand_code"
 +
 +_NAND__read128:
@@ -7300,6 +7399,44 @@ index 0000000..1589d4b
 +		or		B, A
 +		stl		A, *AR2+
 +		banz	READ_LOOP, *AR3-
++		fret
++
++;; bobris: void NAND__write128(const unsigned short *src);
++;;         void NAND__write128swap(const unsigned short *src);
++;; Write 128 words as 256 bytes to the NAND data port, first byte = high half
++;; (write128) or low half (write128swap), with the same spacing between port
++;; accesses as the read loop. The ECC comes from NAND__xorSums over the same
++;; buffer (NAND__rwSec.c); the old C loop took ~60 cycles per byte.
++_NAND__write128:
++		stlm	A, AR2				; AR2 -> source
++		stm		#127, AR3			; 128 words
++		nop
++WRITE_LOOP:
++		ldu		*AR2, A
++		sftl	A, -8				; first byte: high half
++		portw	*(AL), 5
++		nop
++		nop
++		ldu		*AR2+, A
++		and		#0FFh, A			; second byte: low half
++		portw	*(AL), 5
++		banz	WRITE_LOOP, *AR3-
++		fret
++
++_NAND__write128swap:
++		stlm	A, AR2				; AR2 -> source
++		stm		#127, AR3			; 128 words
++		nop
++WRITE_LOOP_SW:
++		ldu		*AR2, A
++		and		#0FFh, A			; first byte: low half
++		portw	*(AL), 5
++		nop
++		nop
++		ldu		*AR2+, A
++		sftl	A, -8				; second byte: high half
++		portw	*(AL), 5
++		banz	WRITE_LOOP_SW, *AR3-
 +		fret
 +
 +;; XOR of nruns runs of run words, starting run words into the block and
@@ -7339,10 +7476,10 @@ index 0000000..1589d4b
 +		WSUM	64, 1, 8
 +		fret
 diff --git a/open_src_fw/source/NAND/NAND__rwSec.c b/open_src_fw/source/NAND/NAND__rwSec.c
-index 8e83c9c..412e64f 100644
+index 8e83c9c..ad4f860 100644
 --- a/open_src_fw/source/NAND/NAND__rwSec.c
 +++ b/open_src_fw/source/NAND/NAND__rwSec.c
-@@ -516,64 +516,47 @@ void NAND__writeDataSec( unsigned long phySec, unsigned short * pBuf, BOOL swap
+@@ -516,64 +516,49 @@ void NAND__writeDataSec( unsigned long phySec, unsigned short * pBuf, BOOL swap
  
  
  /*------------------------------------------------------------------------------------*/
@@ -7355,6 +7492,8 @@ index 8e83c9c..412e64f 100644
 +} NAND_XOR;
 +extern void NAND__read128(USHORT * dst);
 +extern void NAND__xorSums(NAND_XOR * x);
++extern void NAND__write128(const USHORT * src);		// bobris
++extern void NAND__write128swap(const USHORT * src);
 +
 +#define NAND_PARITY(b)	((cp_table[(b)&0xFF] >> 6) & 1)
 +
@@ -7364,15 +7503,15 @@ index 8e83c9c..412e64f 100644
 -	UINT16  index; 			// for counting.   
 -	UINT16  tmpIndex;
 -	USHORT  byte0, byte1; 	// data currently read  
--
--	UCHAR	reg1,   		// for all  bits XOR and column parity
--			reg2,   		// for odd  line parity 6,4,2,0
--			reg3,   		// for even line parity 7,5,3,1
--			currentByte;
 +	NAND_XOR	x;
 +	USHORT		xall, k;
 +	UCHAR		reg1, reg2, reg3;
  
+-	UCHAR	reg1,   		// for all  bits XOR and column parity
+-			reg2,   		// for odd  line parity 6,4,2,0
+-			reg3,   		// for even line parity 7,5,3,1
+-			currentByte;
+-
 -	// Set to zero redundant ECC area  
  	*ecc1 = *ecc2 = *ecc3 = 0;	
 -	
@@ -7442,6 +7581,111 @@ index 8e83c9c..412e64f 100644
  
  	transferResultsCommon(reg2,reg3,ecc1,ecc2);
  
+@@ -587,81 +572,40 @@ static void ReadAndEncode256bytes(USHORT *data, BOOL swap, UCHAR *ecc1,UCHAR *ec
+ 
+ 
+ #pragma CODE_SECTION(WriteAndEncode256bytes, ".nand_code")
++// bobris: send 256 bytes with an assembly loop (NAND__readData.asm), then
++// take the ECC from XOR sums over the buffer, as ReadAndEncode256bytes does.
++// Same registers as the old per-byte loop (checked on the host for both byte
++// orders); with swap the first byte sent is the low half of each word, so
++// the odd bytes (reg3 bit 0) are the high halves.
+ void WriteAndEncode256bytes(USHORT *data, BOOL swap, UCHAR *ecc1,UCHAR *ecc2, UCHAR *ecc3)
+ {
+-	UINT16 	index; 		// for counting.   
+-	UINT16 	tmpIndex;
+-	UCHAR	byte, byte2;
++	NAND_XOR	x;
++	USHORT		xall, k;
++	UCHAR		reg1, reg2, reg3;
+ 
+-	UCHAR	reg1,   	// for all  bits XOR and column parity 
+-			reg2,   	// for odd  line parity 6,4,2,0 
+-			reg3,   	// for even line parity 7,5,3,1 
+-			currentByte;
++	*ecc1 = *ecc2 = *ecc3 = 0;
+ 
+-	// Set to zero redundant ECC area  
+-	*ecc1 = *ecc2 = *ecc3 = 0;	
+-	
+-	// clear them all too
+-	reg1 = reg2 = reg3 = 0; 
++	if( swap == FALSE ) NAND__write128(data);
++	else                NAND__write128swap(data);
++	x.data = data;
++	NAND__xorSums(&x);
+ 
+-	// Send and encode 256 bytes  
+-	for ( index=0; index<128; index++ ) 
+-	{			
+-		if ( swap == FALSE ) 
+-		{
+-			byte = ((*data) >> 8) & 0x00FF;
+-			byte2 = (*data) & 0x00FF;
+-		}		
+-		else
+-		{
+-			byte2 = ((*data) >> 8) & 0x00FF;
+-			byte = (*data) & 0x00FF;
+-		}
+-		
+-		// Points to next data.		  
+-		data++;
+-		
+-		// Send out first byte.		  	
+-		CPLD_RDWR = byte;
+-			
+-		// Encode.		  
+-		tmpIndex = index << 1;
+-		
+-		currentByte = cp_table[byte];
+-		reg1 ^= currentByte;
+-		
+-		if(currentByte & bit6)
+-		{			
+-			reg2 ^= ~((UCHAR)tmpIndex);
+-			reg3 ^= ((UCHAR)tmpIndex);
+-		}
+-			
+-		// Send out second byte.		  
+-		CPLD_RDWR = byte2;
+-		
+-		// Encode.		  	
+-		currentByte = cp_table[byte2];
+-		reg1 ^= currentByte;
+-		
+-		if(currentByte & bit6)
+-		{			
+-			reg2 ^= ~((UCHAR)(1+tmpIndex));
+-			reg3 ^= (UCHAR)(1+tmpIndex);
+-		}
+-	}// for ( index=0; index<128; index++ )  
+-
+-	reg2 &= 0x00FF;
+-	reg3 &= 0x00FF;
++	xall = ((x.wall >> 8) ^ x.wall) & 0xFF;
++	reg1 = cp_table[xall];
++	reg3 = (UCHAR)NAND_PARITY(swap ? (x.wall >> 8) : x.wall);
++	for(k = 0; k < 7; k++)
++		reg3 |= (UCHAR)(NAND_PARITY((x.wk[k] >> 8) ^ x.wk[k]) << (k + 1));
++	reg2 = (UCHAR)((reg3 ^ (NAND_PARITY(xall)? 0xFF : 0)) & 0xFF);
+ 
+ 	transferResultsCommon(reg2,reg3,ecc1,ecc2);
+ 
+ 	(*ecc1) = (UCHAR)(~(*ecc1)) & 0x00ff; // invert it
+ 	(*ecc2) = (UCHAR)(~(*ecc2)) & 0x00ff; // invert it
+-	
+-	// invert it, shift left two pos and set bit 0 and 1 to ones	
+-   (*ecc3) = (UCHAR)(((~reg1)<<2)|bit1bit0) & 0x00ff;
+ 
+-} // void WriteAndEncode256bytes  
++	// invert it, shift left two pos and set bit 0 and 1 to ones
++	(*ecc3) = (UCHAR)(((~reg1)<<2)|bit1bit0) & 0x00ff;
++
++} // void WriteAndEncode256bytes
+ 
+ 
+ /*****************************************************************************
 diff --git a/open_src_fw/source/NAND/NAND_format.c b/open_src_fw/source/NAND/NAND_format.c
 index ee56f55..e259314 100644
 --- a/open_src_fw/source/NAND/NAND_format.c
@@ -8271,7 +8515,7 @@ index a90eaba..336a3bb 100644
  		GEN_popStack();	
  	}
 diff --git a/open_src_fw/source/UI/UI_PSF_play.c b/open_src_fw/source/UI/UI_PSF_play.c
-index 3ddd23a..8f1e96f 100644
+index 3ddd23a..7c09f13 100644
 --- a/open_src_fw/source/UI/UI_PSF_play.c
 +++ b/open_src_fw/source/UI/UI_PSF_play.c
 @@ -59,6 +59,7 @@
@@ -8282,7 +8526,15 @@ index 3ddd23a..8f1e96f 100644
  #include "../system/sys_clock.h"
  #include "../system/sys_param.h"
  #include "../system/sys_hardware.h"
-@@ -219,8 +220,43 @@ PARENT_STATE UI_PSF_play( st_MSG * msgIN )
+@@ -85,6 +86,7 @@ static PARENT_STATE _ximAction(UINT);
+ static PARENT_STATE _stateEnd(void);
+ static void _add2mymix(void);
+ static BOOL _playFromMymix(void);
++static DB_ENTRY _keyEntry(DB_FIELDIDX);
+ 
+ static void _linkitGUIon(BOOL);
+ static void _updateLinkitDisplay(USHORT, HMENU);
+@@ -219,8 +221,43 @@ PARENT_STATE UI_PSF_play( st_MSG * msgIN )
      			DECODER_cacheDepthReset(1);
  	    		return _prevNextMusic(1);
  	    	}
@@ -8326,7 +8578,7 @@ index 3ddd23a..8f1e96f 100644
  	    		#ifdef M3U_SUPPORT
  	    		if( UI_getPlaySource() != PLAY_FROM_PLAYQ )
  	    		{
-@@ -240,6 +276,7 @@ PARENT_STATE UI_PSF_play( st_MSG * msgIN )
+@@ -240,6 +277,7 @@ PARENT_STATE UI_PSF_play( st_MSG * msgIN )
  	    	}
  	    	case SMYMIXCHANGED:
  	    	{
@@ -8334,7 +8586,7 @@ index 3ddd23a..8f1e96f 100644
  	    		if(FALSE == UI_playQreset(d2))
  	    		{
  	    			// No playable contents.
-@@ -251,6 +288,7 @@ PARENT_STATE UI_PSF_play( st_MSG * msgIN )
+@@ -251,6 +289,7 @@ PARENT_STATE UI_PSF_play( st_MSG * msgIN )
  	    	}
  	    	case SSHUFFLECHANGED:
  	    	{
@@ -8342,7 +8594,62 @@ index 3ddd23a..8f1e96f 100644
  	    		UI_playQreset(DONTCARE);
  	    		return P_PLAY;
  	    	}
-@@ -711,6 +749,7 @@ static BOOL _setupPlay(ULONG offset, st_PLAYQ * playQ)
+@@ -627,6 +666,54 @@ static void _add2mymix(void)
+ 	SYS_kbdEnabled();
+ }
+ 
++#pragma CODE_SECTION (_keyEntry, ".play_code")
++// bobris: list entry of the playing track's artist (fld = AUDIO_ARTIST_DBFLDIDX)
++// or album (AUDIO_ALBUM_DBFLDIDX) in that key's database, DB_INVALID_ENTRY if
++// the track is not from the audio database or has no such tag.
++static DB_ENTRY _keyEntry(DB_FIELDIDX fld)
++{
++	st_PLAYQ *		q = UI_playQcurrent();
++	unsigned short	record[DB_MAXRECLEN];
++	unsigned short	val[8];
++	File *			file;
++	ULONG			mdb;
++	DB_ENTRY		entry = DB_INVALID_ENTRY;
++	int				pri;
++	int				src = UI_getPlaySource();
++
++	if( (PLAY_FROM_AUDIODB != src)&&(PLAY_FROM_PLAYQ != src) ) return DB_INVALID_ENTRY;
++
++	DB_LOCK(SYS_FOREVER);
++	pri = SYS_SETPRI(SYS_BGDPRI);
++	SYS_setBusy();
++
++	// The track's record in the audio MDB (as _add2mymix finds it).
++	if(PLAY_FROM_PLAYQ == src) mdb = DB_getMdbByRecord(DBnav.audio, (const unsigned short *)q->title);
++	else                       mdb = q->mdb;
++
++	DB__cdDBdir(DB__name(DBnav.audio, MDB));
++	file = FAT_fopen(DB__name(DBnav.audio, MDB), rb);
++	if(file)
++	{
++		FAT_fseek(file, mdb, SEEK_HEAD);
++		if(TRUE == DB__getRecord(file, (DB_DATA *)record))
++		{
++			// The field points at the artist/album record; find its entry.
++			if(DB__getField((DB_DATA *)record, fld, (DB_DATA *)val) >= 2)
++				entry = DB_getSaiByMdb(((ULONG)val[0]<<16)|val[1], DB_childID(DBnav.audio, fld));
++		}
++		FAT_fclose(file);
++	}
++
++	SYS_clearBusy();
++	SYS_SETPRI(pri);
++	DB_UNLOCK();
++
++	// Entry 0 is the key's empty record (no tag).
++	if(0 == entry) entry = DB_INVALID_ENTRY;
++	return entry;
++}
++
+ #pragma CODE_SECTION (_playFromMymix, ".play_code")
+ static BOOL _playFromMymix( void )
+ {
+@@ -711,6 +798,7 @@ static BOOL _setupPlay(ULONG offset, st_PLAYQ * playQ)
  // Function stops the playback.
  static void _stopPlay(void)
  {
@@ -8350,7 +8657,7 @@ index 3ddd23a..8f1e96f 100644
  	SYS_autoResumePlayDisable();
  	mMENU_action(menu, MENU_CLOSE);	
  	AUDIO_setInterface(AI_SHUTDOWN);
-@@ -814,6 +853,7 @@ static PARENT_STATE _prevNextMusic(int prev)
+@@ -814,6 +902,7 @@ static PARENT_STATE _prevNextMusic(int prev)
      st_PLAYQ * playQ;
      ULONG      dptr = 0L;
      
@@ -8358,7 +8665,7 @@ index 3ddd23a..8f1e96f 100644
      AUDIO_setInterface(AI_STOP);
      
      do
-@@ -855,6 +895,30 @@ static PARENT_STATE _prevNextMusic(int prev)
+@@ -855,6 +944,30 @@ static PARENT_STATE _prevNextMusic(int prev)
  	return P_PLAY;
  }
  
@@ -8389,7 +8696,7 @@ index 3ddd23a..8f1e96f 100644
  #pragma CODE_SECTION(_setupPlayMenu, ".decoder_code")
  // Function sets up player display.
  static void _setupPlayMenu(st_PLAYQ * playQ)
-@@ -873,17 +937,19 @@ static void _setupPlayMenu(st_PLAYQ * playQ)
+@@ -873,17 +986,19 @@ static void _setupPlayMenu(st_PLAYQ * playQ)
  	// 12:		repeat control.
  	// 13:		shuffle mode control.
  	// 14:		media format.
@@ -8412,6 +8719,30 @@ index 3ddd23a..8f1e96f 100644
  
  	*pD++ = 0;
  	*pD++ = (UI_getPlayQGbl()->flag&F_PLAYQGBL_FROMPLAYLIST)?
+@@ -1033,6 +1148,23 @@ static PARENT_STATE _ximAction(UINT ximID)
+ 		case XIM_DEV_ADD2QUEUE:
+ 			_add2mymix();
+ 			break;
++
++		case XIM_DEV_BROWSEARTIST:
++		case XIM_DEV_BROWSEALBUM:
++		{
++			// bobris: list the tracks of the playing track's artist / album
++			// (as Artists/Albums would); playback goes on, Back returns here.
++			DB_FIELDIDX	fld = (XIM_DEV_BROWSEARTIST == actID)? AUDIO_ARTIST_DBFLDIDX : AUDIO_ALBUM_DBFLDIDX;
++			DB_ENTRY	entry = _keyEntry(fld);
++			if(DB_INVALID_ENTRY == entry)
++			{
++				UI_msgbxCreate(MSGBX_DBRECORDNA);
++				break;
++			}
++			mMENU_action(menu, MENU_CLOSE);
++			UI_dbBrowse(SENDOFMENU, DONTCARE, DBnav.audio, 1, entry, fld);
++			break;
++		}
+ 				
+ 		case XIM_DEV_REMOVE:
+ 			UI_msgbxCreate(MSGBX_REMOVEQRECORD);	
 diff --git a/open_src_fw/source/UI/UI_PSF_radio.c b/open_src_fw/source/UI/UI_PSF_radio.c
 index abbe6d4..6e021d4 100644
 --- a/open_src_fw/source/UI/UI_PSF_radio.c
@@ -8741,10 +9072,19 @@ index 00860f3..9c74ea5 100644
  st_PLAYQ *		UI_playQcurrent(void);
  BOOL			UI_playQreset(int);
 diff --git a/open_src_fw/source/UI/ui.h b/open_src_fw/source/UI/ui.h
-index 3a2da9f..1f3217d 100644
+index 3a2da9f..09b840d 100644
 --- a/open_src_fw/source/UI/ui.h
 +++ b/open_src_fw/source/UI/ui.h
-@@ -143,6 +143,18 @@ typedef enum
+@@ -44,6 +44,8 @@ extern "C" {
+ 
+ #define HISI_CLIPLENGTH			30 	/* HiSi clip length in seconds. */
+ #define HISI_PATH_DBFLDIDX		2	/* HiSi DB path field index. */
++#define AUDIO_ARTIST_DBFLDIDX	2	/* bobris: Audio DB artist key field index. */
++#define AUDIO_ALBUM_DBFLDIDX	3	/* bobris: Audio DB album key field index. */
+ #define AUDIO_TIME_DBFLDIDX		6	/* Audio DB track duration field index. */
+ #define AUDIO_SIZE_DBFLDIDX		7	/* Audio DB track size field index. */
+ #define AUDIO_PATH_DBFLDIDX		8	/* Audio DB path field index. */
+@@ -143,6 +145,18 @@ typedef enum
  	MENU_DIAGNOSIS,
  	MENU_DIAG_HDD,
  	MENU_DIAG_NAND,
@@ -8763,7 +9103,7 @@ index 3a2da9f..1f3217d 100644
  	MENU_NULL			= 0x7FFF
  
  } MENU_STATE;
-@@ -219,6 +231,7 @@ extern const char strMP3EXT[];
+@@ -219,6 +233,7 @@ extern const char strMP3EXT[];
  extern const char strWMAEXT[];
  extern const char strWAVEXT[];
  extern const char strOGGEXT[];
@@ -8771,7 +9111,7 @@ index 3a2da9f..1f3217d 100644
  
  /*-- FUNCTION PROTOTYPES ----------------------------------------------------*/
  void			UI_child(void);
-@@ -302,6 +315,20 @@ void			UI_MENU_audio(void);
+@@ -302,6 +317,20 @@ void			UI_MENU_audio(void);
  
  void			UI_MENU_diagnosis(void);
  void 			UI_MENU_diag_nand(void);
@@ -8792,6 +9132,32 @@ index 3a2da9f..1f3217d 100644
  void 			UI_MENU_diag_hdd(void);
  
  void 			UI_menuBrowse(MSG_DATA,MSG_DATA,MENU_STATE);
+diff --git a/open_src_fw/source/UI/xim.h b/open_src_fw/source/UI/xim.h
+index 8c3fda7..71d7dc6 100644
+--- a/open_src_fw/source/UI/xim.h
++++ b/open_src_fw/source/UI/xim.h
+@@ -83,6 +83,8 @@ typedef enum {
+ 	XIM_DEV_DELETEALL	= XIM_DEV_IDMASK | 0x031,	/* delete all records. */
+ 	XIM_DEV_MOVEUP		= XIM_DEV_IDMASK | 0x032,	/* move item up. */
+ 	XIM_DEV_MOVEDOWN	= XIM_DEV_IDMASK | 0x033,	/* move item down. */
++	XIM_DEV_BROWSEARTIST = XIM_DEV_IDMASK | 0x034,	/* bobris: tracks by this track's artist. */
++	XIM_DEV_BROWSEALBUM	= XIM_DEV_IDMASK | 0x035,	/* bobris: tracks of this track's album. */
+ 		
+ 	XIM_DEV_EXIT		= XIM_DEV_IDMASK | 0x3FFF,	/* exit current XIM. */
+ 
+diff --git a/open_src_fw/source/UI/xim.inc b/open_src_fw/source/UI/xim.inc
+index 72f2cd3..71db291 100644
+--- a/open_src_fw/source/UI/xim.inc
++++ b/open_src_fw/source/UI/xim.inc
+@@ -50,6 +50,8 @@ XIM_DEV_REMOVEALL		.set 30h	;remove all records.
+ XIM_DEV_DELETEALL		.set 31h	;delete all records.
+ XIM_DEV_MOVEUP			.set 32h	;move item up.
+ XIM_DEV_MOVEDOWN		.set 33h	;move item down.
++XIM_DEV_BROWSEARTIST	.set 34h	;bobris: tracks by this artist.
++XIM_DEV_BROWSEALBUM		.set 35h	;bobris: tracks of this album.
+ 
+ XIM_DEV_EXIT			.set 3FFFh	;exit current XIM.
+ 
 diff --git a/open_src_fw/source/USB/USB_D12.c b/open_src_fw/source/USB/USB_D12.c
 index 3b96413..25111ad 100644
 --- a/open_src_fw/source/USB/USB_D12.c
@@ -9888,7 +10254,7 @@ index ba0bb18..b6adeb9 100644
 +;; bobris: keep an even number of characters (Properties appends the USB 2.0
 +;; backpack version after the last packed word).
 +;; bobris: 2.29 = one above the last official release (2.28); the code base is 2.23.
-+_text_OSversion:	.pstring "2.29-bobris4"
++_text_OSversion:	.pstring "2.29-bobris5"
  					.word	0
  
  ;-------------------------------------------------------------------------------
