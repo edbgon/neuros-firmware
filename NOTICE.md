@@ -6,7 +6,8 @@ form.
 
 - **Neuros Audio**: the firmware source (Neuros licence, see LICENSE.md) and
   prebuilt libraries that ship with it without source: MP3, Ogg, WMA,
-  USB, MyFi/NeuroCast, autoscan and utility libraries.
+  MyFi/NeuroCast, autoscan and utility libraries. (The prebuilt USB
+  library is no longer linked; see below.)
 - **Texas Instruments**: DSP/BIOS 5.31 kernel, the C54x run-time library
   and the chip support library, linked into the image; the C54x compiler
   and DSP/BIOS tools used to build it. TI's own licence terms apply.
@@ -51,3 +52,7 @@ The FLAC decoder (`DECODER/flac/`) is new code written for this firmware
 from the published FLAC format specification; no code from libFLAC or
 other FLAC decoders is used. It is under the same licence as the rest of
 the changes.
+
+The USB driver (`USB/USB_d12drv.c`) is new code written for this firmware
+from the Philips PDIUSBD12 data sheet; it replaces the prebuilt USB library
+and is under the same licence as the rest of the changes.

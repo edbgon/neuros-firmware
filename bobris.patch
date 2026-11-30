@@ -1,5 +1,5 @@
 diff --git a/open_src_fw/ccs_projects/Main_APP/Neuros200/Neuros200.pjt b/open_src_fw/ccs_projects/Main_APP/Neuros200/Neuros200.pjt
-index 8bdcada..846cc3b 100644
+index 8bdcada..4717337 100644
 --- a/open_src_fw/ccs_projects/Main_APP/Neuros200/Neuros200.pjt
 +++ b/open_src_fw/ccs_projects/Main_APP/Neuros200/Neuros200.pjt
 @@ -57,6 +57,11 @@ Source="..\..\..\Source\DB\DB_globals.c"
@@ -39,8 +39,17 @@ index 8bdcada..846cc3b 100644
  Source="..\..\..\Source\MENU\MENU__createShadow.c"
  Source="..\..\..\Source\MENU\MENU__dateTime.c"
  Source="..\..\..\Source\MENU\MENU__dbRecordInfo.c"
+@@ -332,7 +341,7 @@ Source="..\..\..\Source\UI\UI_SF_dbmenu.c"
+ Source="..\..\..\Source\UI\UI_SF_menu.c"
+ Source="..\..\..\Source\UI\UI_SF_null.c"
+ Source="..\..\..\Source\UI\UI_SF_powerup.c"
+-Source="..\..\..\Source\USB\usb54x.lib"
++Source="..\..\..\Source\USB\USB_d12drv.c"
+ Source="..\..\..\Source\USB\USB_cableDetect.c"
+ Source="..\..\..\Source\USB\USB_control.c"
+ Source="..\..\..\Source\USB\USB_D12.c"
 diff --git a/open_src_fw/ccs_projects/Main_APP/Neuros200/Private_Source/Neuros200.cmd b/open_src_fw/ccs_projects/Main_APP/Neuros200/Private_Source/Neuros200.cmd
-index 01104ac..5b3a4e4 100644
+index 01104ac..f7713bd 100644
 --- a/open_src_fw/ccs_projects/Main_APP/Neuros200/Private_Source/Neuros200.cmd
 +++ b/open_src_fw/ccs_projects/Main_APP/Neuros200/Private_Source/Neuros200.cmd
 @@ -21,7 +21,7 @@ SECTIONS
@@ -86,6 +95,15 @@ index 01104ac..5b3a4e4 100644
  						} /* end of OGG data */
  					} /* end of decoder union */
  					
+@@ -155,7 +169,7 @@ SECTIONS
+ 			USB_main.obj (.bss)
+ 			USB_msc.obj (.bss)	
+ 			USB_traffic.obj (.bss)	
+-			-l..\..\..\source\usb\usb54x.lib (.bss)			
++			USB_d12drv.obj (.bss)		/* bobris: replaces usb54x.lib */			
+ 		}
+ 		
+ 		.diskdb_data
 @@ -301,6 +315,28 @@ SECTIONS
  
  /* END OF EMULATION SUPPORT MARK. */
@@ -167,12 +185,12 @@ index 01104ac..5b3a4e4 100644
  				_SYNC_CODE_LENGTH = . - _SYNC_CODE_RUN;
  /*^           
 -				} load = PFLASH9 PAGE 0
-+				} load = PFLASH9 PAGE 0, LOAD_START(_SYNC_CODE_LOAD)
++				} load = PFLASH8 PAGE 0, LOAD_START(_SYNC_CODE_LOAD)	/* bobris: PFLASH9 is full (USB driver) */
  /* END OF FLASHING SUPPORT MARK. */
  
  /*^*/           
 -				} load = PFLASH9 PAGE 0 (NOLOAD)
-+				} load = PFLASH9 PAGE 0 (NOLOAD), LOAD_START(_SYNC_CODE_LOAD)
++				} load = PFLASH8 PAGE 0 (NOLOAD), LOAD_START(_SYNC_CODE_LOAD)
  /* END OF EMULATION SUPPORT MARK. */
  			
  			.play_code_sect
@@ -722,7 +740,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */				
  		}
  	}}
-@@ -942,11 +995,11 @@ SECTIONS
+@@ -942,25 +995,24 @@ SECTIONS
  				*(.diskdb_code)
  			_DISKDB_CODE_LENGTH = . - _DISKDB_CODE_RUN;
  /*^           
@@ -736,8 +754,10 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  		.usb_code_sect:
-@@ -956,11 +1009,11 @@ SECTIONS
- 				-l..\..\..\source\usb\usb54x.lib (.text)
+ 		{
+ 			_USB_CODE_RUN = .;	*(.usb_mark)
+ 				*(.usb_code)
+-				-l..\..\..\source\usb\usb54x.lib (.text)
  			_USB_CODE_LENGTH = . - _USB_CODE_RUN;					
  /*^           
 -		} load = PFLASH9 PAGE 0
@@ -750,7 +770,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  		GROUP: 	
  		{ 
-@@ -970,11 +1023,11 @@ SECTIONS
+@@ -970,11 +1022,11 @@ SECTIONS
  					* (.tuner_code)
  				_TUNER_CODE_LENGTH = . - _TUNER_CODE_RUN;
  /*^           
@@ -764,7 +784,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  			
  			.encoder_code_sect
-@@ -983,11 +1036,11 @@ SECTIONS
+@@ -983,11 +1035,11 @@ SECTIONS
  					* (.encoder_code)
  				_ENCODER_CODE_LENGTH = . - _ENCODER_CODE_RUN;
  /*^           
@@ -778,7 +798,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  				
  			UNION:
-@@ -999,11 +1052,11 @@ SECTIONS
+@@ -999,11 +1051,11 @@ SECTIONS
  						* (.mpr_code)				
  					_MPR_CODE_LENGTH = . - _MPR_CODE_RUN;			
  /*^           
@@ -792,7 +812,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				.wavr_code_sect
-@@ -1012,11 +1065,11 @@ SECTIONS
+@@ -1012,11 +1064,11 @@ SECTIONS
  						* (.wavr_code)				
  					_WAVR_CODE_LENGTH = . - _WAVR_CODE_RUN;			
  /*^           
@@ -806,7 +826,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  			}
  		}		
-@@ -1030,11 +1083,11 @@ SECTIONS
+@@ -1030,11 +1082,11 @@ SECTIONS
  					* (.decoder_code)	
  				_DECODER_CODE_LENGTH = . - _DECODER_CODE_RUN;
  /*^           
@@ -820,7 +840,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  			
  			UNION: 
-@@ -1044,14 +1097,15 @@ SECTIONS
+@@ -1044,14 +1096,15 @@ SECTIONS
  					_OGG_CODE_RUN = .;		*(.ogg_mark)
  						.\LIBS\ogg.lib (.text)
  						OGGV_neuros.obj (.text) 
@@ -838,7 +858,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				.wma_code_sect
-@@ -1065,11 +1119,26 @@ SECTIONS
+@@ -1065,11 +1118,26 @@ SECTIONS
  					wma_ti.obj (.text)
  					_WMA_CODE_LENGTH = . - _WMA_CODE_RUN;
  /*^           
@@ -867,7 +887,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				.wav_code_sect
-@@ -1078,11 +1147,11 @@ SECTIONS
+@@ -1078,11 +1146,11 @@ SECTIONS
  					* (.wav_code)
  					_WAV_CODE_LENGTH = . - _WAV_CODE_RUN;	
  /*^           
@@ -881,7 +901,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				.mp3_code_sect
-@@ -1092,11 +1161,11 @@ SECTIONS
+@@ -1092,11 +1160,11 @@ SECTIONS
  					* (.mp3_code)
  					_MP3_CODE_LENGTH = . - _MP3_CODE_RUN;	
  /*^           
@@ -895,7 +915,30 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  			} 
  		} /* end of decoder code group */
-@@ -1318,11 +1387,11 @@ SECTIONS
+@@ -1269,11 +1337,11 @@ SECTIONS
+ 			UI_PSF_autosync.obj (.cinit)
+ 		*(.sync_init_end_mark)
+ /*^           
+-	} load = PFLASH9 PAGE 0
++	} load = PFLASH8 PAGE 0
+ /* END OF FLASHING SUPPORT MARK. */
+ 
+ /*^*/           
+-	} load = PFLASH9 PAGE 0 (NOLOAD)
++	} load = PFLASH8 PAGE 0 (NOLOAD)
+ /* END OF EMULATION SUPPORT MARK. */
+ 	
+ 	.usb_cinit
+@@ -1286,7 +1354,7 @@ SECTIONS
+ 			USB_main.obj (.cinit)
+ 			USB_msc.obj (.cinit)	
+ 			USB_traffic.obj (.cinit)	
+-			-l..\..\..\source\usb\usb54x.lib (.cinit)
++			USB_d12drv.obj (.cinit)
+ 		*(.usb_init_end_mark)
+ /*^           
+ 	} load = PFLASH9 PAGE 0
+@@ -1318,11 +1386,11 @@ SECTIONS
  						DECODER__wavfirst.obj (.const)
  					_WAV_CONST_LENGTH = . - _WAV_CONST_RUN;	
  /*^           
@@ -909,7 +952,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  				
  				.mp3_const
-@@ -1336,11 +1405,11 @@ SECTIONS
+@@ -1336,11 +1404,11 @@ SECTIONS
  						DECODER__mp3first.obj (.const)
  					_MP3_CONST_LENGTH = . - _MP3_CONST_RUN;	
  /*^           
@@ -923,7 +966,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  				.wma_const
-@@ -1357,11 +1426,11 @@ SECTIONS
+@@ -1357,11 +1425,11 @@ SECTIONS
  				 	DECODER__wmamedia.obj (.const)
  					_WMA_CONST_LENGTH = . - _WMA_CONST_RUN;						
  /*^           
@@ -937,7 +980,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  		
  				.ogg_const
-@@ -1371,11 +1440,11 @@ SECTIONS
+@@ -1371,11 +1439,11 @@ SECTIONS
  						OGGV_neuros.obj (.const)
  					_OGG_CONST_LENGTH = . - _OGG_CONST_RUN;		
  /*^           
@@ -951,7 +994,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  		
  				.mpr_const
-@@ -1385,11 +1454,11 @@ SECTIONS
+@@ -1385,11 +1453,11 @@ SECTIONS
  						.\LIBs\mpr_far.lib (.data) 
  					_MPR_CONST_LENGTH = . - _MPR_CONST_RUN;
  /*^           
@@ -965,8 +1008,12 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  			}		
  		} /* End of constant group. */
-@@ -1409,11 +1478,11 @@ SECTIONS
- 					-l..\..\..\source\usb\usb54x.lib (.const)
+@@ -1406,14 +1474,14 @@ SECTIONS
+ 					USB_main.obj (.const)
+ 					USB_msc.obj (.const)	
+ 					USB_traffic.obj (.const)	
+-					-l..\..\..\source\usb\usb54x.lib (.const)
++					USB_d12drv.obj (.const)
  				_USB_CONST_LENGTH = . - _USB_CONST_RUN;					
  /*^           
 -			} load = PFLASH9 PAGE 0
@@ -979,7 +1026,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  
  			.sync_const
-@@ -1422,11 +1491,11 @@ SECTIONS
+@@ -1422,11 +1490,11 @@ SECTIONS
  					UI_PSF_autosync.obj (.const)
  				_SYNC_CONST_LENGTH = . - _SYNC_CONST_RUN;					
  /*^           
@@ -993,7 +1040,7 @@ index 01104ac..5b3a4e4 100644
  /* END OF EMULATION SUPPORT MARK. */
  		}
  		
-@@ -1436,11 +1505,11 @@ SECTIONS
+@@ -1436,11 +1504,11 @@ SECTIONS
  				SYS_diskDB.obj (.const)
  			_DISKDB_CONST_LENGTH = . - _DISKDB_CONST_RUN;					
  /*^           
@@ -2349,640 +2396,50 @@ index 0be4c66..53d40aa 100644
      }
  
 diff --git a/open_src_fw/source/DECODER/DECODER_config.c b/open_src_fw/source/DECODER/DECODER_config.c
-index 776fabb..f7c081c 100644
+index 776fabb..78c8a68 100644
 --- a/open_src_fw/source/DECODER/DECODER_config.c
 +++ b/open_src_fw/source/DECODER/DECODER_config.c
-@@ -1,314 +1,365 @@
--/*****************************************************************************
--                           C   M O D U L E   F I L E
--
--    Copyright (c) 2003 Neuros Audio LLC, All rights reserved.
--
--******************************************************************************/
--
--/// @file
--///
--/// This module initializes the decoder interface.
--///
--/// <B>REVISION</B>
--/// @li 11/05/2003 M.GAO	<br>
--///     Initial creation.
--/// @li 01/28/2004 M.GAO	<br>
--///		Initialize mediaInit handle to be NULL.
--/// @li 02/11/2004 M.GAO	<br>
--///		Allocte generic buffer where decoder pipe gets allocated in to prevent
--///		memory fragmentation when switching tracks.
--///
--
--/*-- HEADER FILE INCLUDES ---------------------------------------------------*/
--#include "../system/sys_hardware.h"
--#include "../system/sys_assert.h"
--#include "../codec/codec.h"
--#include "../coder/coder.h"
--#include "decoder.h"
--
--/*-- LOCAL DEFINITIONS ------------------------------------------------------*/
--static void _xDAIS_init( void );
--static void _wavConfig(void);
--static void _mp3Config(void);
--static void _wmaConfig(void);
--static void _oggConfig(void);
--
--/*-- STATIC DATA ------------------------------------------------------------*/
--#pragma DATA_SECTION(_decPipeBuf, 	"decoder_global")
--// Allocte decoder pipe buffer separately to prevent memory fragmentation
--// due to track changes among different formated music.
--#define _DEC_PIPE_BUF_LEN			((576+2)*4)
--static int * _decPipeBuf;
--
--/*-- GLOBAL DATA ------------------------------------------------------------*/
--#pragma DATA_SECTION(Decoder, 		"idata_resident")
--///
--/// Decoder globals.
--/// Note that this global will be used by PCM SWIs, it has to be resident
--/// all the time.
--st_DECODER Decoder;
--
--#pragma DATA_SECTION(Decode, 		"decoder_global")
--#pragma DATA_SECTION(Decode_memRec, "decoder_global")
--#pragma DATA_SECTION(Decode_params, "decoder_global")
--#pragma DATA_SECTION(SpecAn, 		"decoder_global")
--#pragma DATA_SECTION(SpecAn_memRec, "decoder_global")
--#pragma DATA_SECTION(SpecAn_params, "decoder_global")
--/* These globals can be unioned with that of the encoder. */
--IDECODE_Obj * 		Decode;
--IALG_MemRec * 		Decode_memRec;
--IDECODE_Params * 	Decode_params;
--                               
--ISPECAN_Obj * 		SpecAn;
--IALG_MemRec * 		SpecAn_memRec;
--ISPECAN_Params * 	SpecAn_params;
--
--#pragma DATA_SECTION(Bitbuf_params, "decoder_global")
--BITBUF_Params Bitbuf_params;
--
--extern Uns mp3BitstreamData[];
--extern Uns wavBitstreamData[];
--
--#ifdef WMA_SUPPORT
--extern void WMA_task(void);
--extern Uns wmaBitstreamData[];
--extern IDECODE_Obj WMA_TI_obj0;
--extern IDECODE_Params WMA_TI_obj0_params;
--extern IALG_MemRec WMA_TI_obj0_memRec[];
--extern SramPP_Obj SRAMPP;
--#endif
--
--#ifdef WAV_SUPPORT
--extern unsigned long wvReadPtr;
--extern unsigned long wvEndOfReadPtr;
--extern unsigned short wvSilence;
--#endif
--
--extern Uns mp3BitstreamData[];
--
--/*-- FUNCTIONS --------------------------------------------------------------*/
--#pragma CODE_SECTION(DECODER_config, ".decoder_code")
--///
--/// Function configures the decoder module.
--///
--/// @param eType
--///			Decoder type.
--///
--BOOL DECODER_config( DEC_TYPE eType )
--{
--	Decoder.type = eType;
--	
--	Coder.subcoder  = DECODER__nullsubcoder;
--	Coder.cache 	= DECODER_cache;
--	Coder.cacheInit	= DECODER_cacheInit;
--	Coder.mediaInit = NULL;
--	
--	_decPipeBuf = (int*)malloc(_DEC_PIPE_BUF_LEN);
--	if(NULL == _decPipeBuf) SYS_die(SYS_DECODER_CONFIG);
--	
--	switch(eType)
--	{
--		#ifdef WAV_SUPPORT
--		case DECWAV:	_wavConfig();		break;
--		#endif // WAV_SUPPORT
--	 	case DECMP3:  	_mp3Config(); 		break;
--		#ifdef WMA_SUPPORT
--	 	case DECWMA:	_wmaConfig();		break;
--		#endif // WMA_SUPPORT
--		#ifdef OGG_SUPPORT
--		case DECOGG:	_oggConfig();		break;			
--		#endif //OGG_SUPPORT
--	}
--   
--   	/* Reset the decoder pipe. */
--   	PIPE_reset(&Decoder.pipe);
--   
--   	/* Clear decoder file flag. */
--   	Decoder.flag = 0;
--	
--	return TRUE;
--}
--
--
--#pragma CODE_SECTION(DECODER_releaseObj, ".decoder_code")
--///
--/// Function releases all decoder allocated objects.
--///
--void DECODER_releaseObj(void)
--{
--	//PIPE_delete(&Decoder.pipe);
--	if(_decPipeBuf) free(_decPipeBuf);
--	_decPipeBuf = NULL;
--	
--	#ifdef WMA_SUPPORT
--	if(AF_WMA == Audio.format) sramPP_delete(&SRAMPP);
--	#endif
--}
--
--
--#pragma CODE_SECTION(_xDAIS_init, ".decoder_code")
--static void _xDAIS_init( void )
--{
--	Decoder.decode		= Decode;  	
--  	Decoder.decrypt		= &Decrypt;
--  	Decoder.specan		= SpecAn;
--  	
--  	/* This should be the input bitstream buffer size. */
--  	//Decoder.buffer_size =  INPUT_BUFFER_SIZE;
--		
--  	if (Decoder.decrypt) 
--  	{     	
--  			#if 0
--    	Bitbuf_params.numberOfBitstreams = 3;    	
--    	BITBUF_init(&Decoder.bitbuf, &Bitbuf_params);
--    	Decoder.inputBitstrm		= &Decoder.bitbuf.bitstream[2];
--   		Decoder.decryptBitstrm	= &Decoder.bitbuf.bitstream[1];
--    	Decoder.decodeBitstrm	= &Decoder.bitbuf.bitstream[0];
--    		#endif
--  	}
--  	else 
--  	{	   
--	   	BITBUF_init(&Decoder.bitbuf, &Bitbuf_params);	   
--    	Decoder.inputBitstrm		= &Decoder.bitbuf.bitstream[1];
--    	Decoder.decryptBitstrm	= 0;
--    	Decoder.decodeBitstrm	= &Decoder.bitbuf.bitstream[0];
--  	}
--  	
--  	SCRYPT_algInit(&Decrypt, Decrypt_memRec, NULL, &Decrypt_params);
--  	DECODE_algInit(Decode, Decode_memRec, NULL, Decode_params);
--	SPECAN_algInit(SpecAn, SpecAn_memRec, NULL, SpecAn_params);
--	DECODE_reset(Decoder.decode);
--}
--
--#ifdef WAV_SUPPORT
--#pragma CODE_SECTION(_wavConfig, ".wav_code")
--// Function configs WAV decoder.
--static void _wavConfig(void)
--{
--	Coder.coder						= DECODER__wav;
--	Coder.media						= DECODER__wavmedia;	 		
--	Coder.init						= DECODER__wavfirst;
--	/* Create pipes. */
--	if( PIPE_init(&Decoder.pipe, WAV_PIPE_FRAMELEN, 4, 
--					_decPipeBuf, _DEC_PIPE_BUF_LEN) == 0 ) 
--	 	SYS_die(SYS_DECODER_CONFIG_WAV);
--
--	Decoder.data 					= &wavBitstreamData[0];
--	Decoder.buffer_size 			=  WAV_INPUT_BUFFER_SIZE;
--	Bitbuf_params.numberOfBitstreams= 2;
--	Bitbuf_params.startOfBuffer 	= &Decoder.data[0];
--	Bitbuf_params.endOfBuffer 		= &Decoder.data[WAV_INPUT_BUFFER_SIZE];
--
--	Bitbuf_params.bitstream 		= 0;
--	Bitbuf_params.maxFreeSpace 		= 0;
--	 			
--	BITBUF_init(&Decoder.bitbuf, &Bitbuf_params);	   
--   	Decoder.inputBitstrm		= &Decoder.bitbuf.bitstream[1];
--   	Decoder.decryptBitstrm		= 0;
--   	Decoder.decodeBitstrm		= &Decoder.bitbuf.bitstream[0];	
--   	
--   	wvReadPtr      = 0L;	
--   	wvEndOfReadPtr = 0L;
--   	wvSilence	   = 0;
--}
--#endif
--
--#pragma CODE_SECTION(_mp3Config, ".mp3_code")
--// Function configs MP3 decoder.
--static void _mp3Config(void)
--{
--	Coder.coder						= DECODER__mp3;
--	Coder.media						= DECODER__mp3media;
--	Coder.init						= DECODER__mp3first;
--	 		
--	Decoder.data 					= &mp3BitstreamData[0];
--	Decoder.buffer_size 			=  INPUT_BUFFER_SIZE;
--	Bitbuf_params.numberOfBitstreams= 2;
--	Bitbuf_params.startOfBuffer 	= &Decoder.data[0];
--	Bitbuf_params.endOfBuffer 		= &Decoder.data[INPUT_BUFFER_SIZE];
--
--	Bitbuf_params.bitstream 		= 0;
--	Bitbuf_params.maxFreeSpace 		= 0;
--
--	/* Create pipes. */
--	if( PIPE_init(&Decoder.pipe, MP3_PIPE_FRAMELEN, 2, 
--					_decPipeBuf, _DEC_PIPE_BUF_LEN) == 0 ) 
--	 	SYS_die(SYS_DECODER_CONFIG_MP3);
--	 		
--	Decode			= &MP3_TI_obj0;	 		
--	Decode_memRec	= MP3_TI_obj0_memRec;			
--	Decode_params 	= &MP3_TI_obj0_params;                               
--	SpecAn			= &SPECMP3_TI_obj0;			
--	SpecAn_memRec	= SPECMP3_TI_obj0_memRec;			
--	SpecAn_params 	= &SPECMP3_TI_obj0_params;
--			
--	_xDAIS_init();
--	
--	mp3ReadPtr      = 0;
--	mp3EndOfReadPtr = 0;
--	mp3Silence      = 0;
--	mp3FrameIdx     = 0;
--}
--
--#ifdef WMA_SUPPORT
--#pragma CODE_SECTION(_wmaConfig, ".wma_code")
--// Function configs WMA decoder.
--static void _wmaConfig(void)
--{
--	Coder.coder						= DECODER__wma;
--	Coder.subcoder					= DECODER__wmatask;
--	Coder.media						= DECODER__wmamedia;	 		
--	Coder.init						= DECODER__wmafirst;
--	Coder.subcoderInit				= DECODER__wmainit;
--
--	Decoder.data 					= &wmaBitstreamData[0];
--	Decoder.buffer_size 			=  WMA_INPUT_BUFFER_SIZE;
--	Bitbuf_params.numberOfBitstreams= 2;
--	Bitbuf_params.startOfBuffer 	= &Decoder.data[0];
--	Bitbuf_params.endOfBuffer 		= &Decoder.data[WMA_INPUT_BUFFER_SIZE];
--
--	Bitbuf_params.bitstream 		= 0;
--	Bitbuf_params.maxFreeSpace 		= 0;
--			
--	if( PIPE_init(&Decoder.pipe, WMA_PIPE_FRAMELEN, 2, 
--					_decPipeBuf, _DEC_PIPE_BUF_LEN) == 0 ) 
--		SYS_die(SYS_DECODER_CONFIG_WMA);
--	 		
--	if (sramPP_init(&SRAMPP, 4096) == FALSE ) 
--		SYS_die(SYS_DECODER_CONFIG_WMA2);
--	 		
--	Decode			= &WMA_TI_obj0;
--	Decode_memRec	= WMA_TI_obj0_memRec;
--	Decode_params 	= &WMA_TI_obj0_params;
--	SpecAn			=  0;
--	SpecAn_memRec	= 0;
--	SpecAn_params 	= 0;
--			
--	_xDAIS_init();
--}
--#endif
--
--#ifdef OGG_SUPPORT
--#pragma CODE_SECTION(_oggConfig, ".ogg_code")
--// Function configs OGG decoder.
--static void _oggConfig(void)
--{
--	Coder.coder						= DECODER__ogg;
--	Coder.media						= DECODER__oggmedia;	 		
--	Coder.init						= DECODER__oggfirst;
--
--	/* Create pipes. */
--	if( PIPE_init(&Decoder.pipe, OGG_PIPE_FRAMELEN, 32, 
--					_decPipeBuf, _DEC_PIPE_BUF_LEN) == 0 ) 
--	 	SYS_die(SYS_DECODER_CONFIG_OGG);
--}
--#endif
--
--
--#pragma CODE_SECTION(DECODER__nullsubcoder, ".decoder_code")
--BOOL DECODER__nullsubcoder( void ){return TRUE;}
--
--
--/*****************************************************************************
--				Neuros Audio LLC. Confidential Proprietary
-- *****************************************************************************/
-+/*****************************************************************************
-+                           C   M O D U L E   F I L E
-+
-+    Copyright (c) 2003 Neuros Audio LLC, All rights reserved.
-+
-+******************************************************************************/
-+
-+/// @file
-+///
-+/// This module initializes the decoder interface.
-+///
-+/// <B>REVISION</B>
-+/// @li 11/05/2003 M.GAO	<br>
-+///     Initial creation.
-+/// @li 01/28/2004 M.GAO	<br>
-+///		Initialize mediaInit handle to be NULL.
-+/// @li 02/11/2004 M.GAO	<br>
-+///		Allocte generic buffer where decoder pipe gets allocated in to prevent
-+///		memory fragmentation when switching tracks.
-+///
-+
-+/*-- HEADER FILE INCLUDES ---------------------------------------------------*/
-+#include "../system/sys_hardware.h"
-+#include "../system/sys_assert.h"
-+#include "../codec/codec.h"
-+#include "../coder/coder.h"
-+#include "decoder.h"
+@@ -25,6 +25,7 @@
+ #include "../codec/codec.h"
+ #include "../coder/coder.h"
+ #include "decoder.h"
 +#include "../generic/generic.h"
-+
-+/*-- LOCAL DEFINITIONS ------------------------------------------------------*/
-+static void _xDAIS_init( void );
-+static void _wavConfig(void);
-+static void _mp3Config(void);
-+static void _wmaConfig(void);
-+static void _oggConfig(void);
+ 
+ /*-- LOCAL DEFINITIONS ------------------------------------------------------*/
+ static void _xDAIS_init( void );
+@@ -32,6 +33,7 @@ static void _wavConfig(void);
+ static void _mp3Config(void);
+ static void _wmaConfig(void);
+ static void _oggConfig(void);
 +static void _flacConfig(void);
-+
-+/*-- STATIC DATA ------------------------------------------------------------*/
-+#pragma DATA_SECTION(_decPipeBuf, 	"decoder_global")
-+// Allocte decoder pipe buffer separately to prevent memory fragmentation
-+// due to track changes among different formated music.
-+#define _DEC_PIPE_BUF_LEN			((576+2)*4)
-+static int * _decPipeBuf;
-+
-+/*-- GLOBAL DATA ------------------------------------------------------------*/
-+#pragma DATA_SECTION(Decoder, 		"idata_resident")
-+///
-+/// Decoder globals.
-+/// Note that this global will be used by PCM SWIs, it has to be resident
-+/// all the time.
-+st_DECODER Decoder;
-+
-+#pragma DATA_SECTION(Decode, 		"decoder_global")
-+#pragma DATA_SECTION(Decode_memRec, "decoder_global")
-+#pragma DATA_SECTION(Decode_params, "decoder_global")
-+#pragma DATA_SECTION(SpecAn, 		"decoder_global")
-+#pragma DATA_SECTION(SpecAn_memRec, "decoder_global")
-+#pragma DATA_SECTION(SpecAn_params, "decoder_global")
-+/* These globals can be unioned with that of the encoder. */
-+IDECODE_Obj * 		Decode;
-+IALG_MemRec * 		Decode_memRec;
-+IDECODE_Params * 	Decode_params;
-+                               
-+ISPECAN_Obj * 		SpecAn;
-+IALG_MemRec * 		SpecAn_memRec;
-+ISPECAN_Params * 	SpecAn_params;
-+
-+#pragma DATA_SECTION(Bitbuf_params, "decoder_global")
-+BITBUF_Params Bitbuf_params;
-+
-+extern Uns mp3BitstreamData[];
-+extern Uns wavBitstreamData[];
-+
-+#ifdef WMA_SUPPORT
-+extern void WMA_task(void);
-+extern Uns wmaBitstreamData[];
-+extern IDECODE_Obj WMA_TI_obj0;
-+extern IDECODE_Params WMA_TI_obj0_params;
-+extern IALG_MemRec WMA_TI_obj0_memRec[];
-+extern SramPP_Obj SRAMPP;
-+#endif
-+
-+#ifdef WAV_SUPPORT
-+extern unsigned long wvReadPtr;
-+extern unsigned long wvEndOfReadPtr;
-+extern unsigned short wvSilence;
-+#endif
-+
-+extern Uns mp3BitstreamData[];
-+
-+/*-- FUNCTIONS --------------------------------------------------------------*/
-+#pragma CODE_SECTION(DECODER_config, ".decoder_code")
-+///
-+/// Function configures the decoder module.
-+///
-+/// @param eType
-+///			Decoder type.
-+///
-+BOOL DECODER_config( DEC_TYPE eType )
-+{
-+	Decoder.type = eType;
-+	
-+	Coder.subcoder  = DECODER__nullsubcoder;
-+	Coder.cache 	= DECODER_cache;
-+	Coder.cacheInit	= DECODER_cacheInit;
-+	Coder.mediaInit = NULL;
-+	
-+	_decPipeBuf = (int*)malloc(_DEC_PIPE_BUF_LEN);
-+	if(NULL == _decPipeBuf) SYS_die(SYS_DECODER_CONFIG);
-+	
-+	switch(eType)
-+	{
-+		#ifdef WAV_SUPPORT
-+		case DECWAV:	_wavConfig();		break;
-+		#endif // WAV_SUPPORT
-+	 	case DECMP3:  	_mp3Config(); 		break;
-+		#ifdef WMA_SUPPORT
-+	 	case DECWMA:	_wmaConfig();		break;
-+		#endif // WMA_SUPPORT
-+		#ifdef OGG_SUPPORT
-+		case DECOGG:	_oggConfig();		break;			
-+		#endif //OGG_SUPPORT
+ 
+ /*-- STATIC DATA ------------------------------------------------------------*/
+ #pragma DATA_SECTION(_decPipeBuf, 	"decoder_global")
+@@ -118,6 +120,9 @@ BOOL DECODER_config( DEC_TYPE eType )
+ 		#ifdef OGG_SUPPORT
+ 		case DECOGG:	_oggConfig();		break;			
+ 		#endif //OGG_SUPPORT
 +		#ifdef FLAC_SUPPORT
 +		case DECFLAC:	_flacConfig();		break;
 +		#endif
-+	}
-+   
-+   	/* Reset the decoder pipe. */
-+   	PIPE_reset(&Decoder.pipe);
-+   
-+   	/* Clear decoder file flag. */
-+   	Decoder.flag = 0;
-+	
-+	return TRUE;
-+}
-+
-+
-+#pragma CODE_SECTION(DECODER_releaseObj, ".decoder_code")
-+///
-+/// Function releases all decoder allocated objects.
-+///
-+void DECODER_releaseObj(void)
-+{
-+	//PIPE_delete(&Decoder.pipe);
-+	if(_decPipeBuf) free(_decPipeBuf);
-+	_decPipeBuf = NULL;
-+	
-+	#ifdef WMA_SUPPORT
-+	if(AF_WMA == Audio.format) sramPP_delete(&SRAMPP);
-+	#endif
+ 	}
+    
+    	/* Reset the decoder pipe. */
+@@ -143,6 +148,10 @@ void DECODER_releaseObj(void)
+ 	#ifdef WMA_SUPPORT
+ 	if(AF_WMA == Audio.format) sramPP_delete(&SRAMPP);
+ 	#endif
 +	#ifdef FLAC_SUPPORT
 +	if(AF_FLAC == Audio.format && flacRingAddr) GEN_free(flacRingAddr);	// (not zeroed at boot)
 +	flacRingAddr = 0L;
 +	#endif
-+}
-+
-+
-+#pragma CODE_SECTION(_xDAIS_init, ".decoder_code")
-+static void _xDAIS_init( void )
-+{
-+	Decoder.decode		= Decode;  	
-+  	Decoder.decrypt		= &Decrypt;
-+  	Decoder.specan		= SpecAn;
-+  	
-+  	/* This should be the input bitstream buffer size. */
-+  	//Decoder.buffer_size =  INPUT_BUFFER_SIZE;
-+		
-+  	if (Decoder.decrypt) 
-+  	{     	
-+  			#if 0
-+    	Bitbuf_params.numberOfBitstreams = 3;    	
-+    	BITBUF_init(&Decoder.bitbuf, &Bitbuf_params);
-+    	Decoder.inputBitstrm		= &Decoder.bitbuf.bitstream[2];
-+   		Decoder.decryptBitstrm	= &Decoder.bitbuf.bitstream[1];
-+    	Decoder.decodeBitstrm	= &Decoder.bitbuf.bitstream[0];
-+    		#endif
-+  	}
-+  	else 
-+  	{	   
-+	   	BITBUF_init(&Decoder.bitbuf, &Bitbuf_params);	   
-+    	Decoder.inputBitstrm		= &Decoder.bitbuf.bitstream[1];
-+    	Decoder.decryptBitstrm	= 0;
-+    	Decoder.decodeBitstrm	= &Decoder.bitbuf.bitstream[0];
-+  	}
-+  	
-+  	SCRYPT_algInit(&Decrypt, Decrypt_memRec, NULL, &Decrypt_params);
-+  	DECODE_algInit(Decode, Decode_memRec, NULL, Decode_params);
-+	SPECAN_algInit(SpecAn, SpecAn_memRec, NULL, SpecAn_params);
-+	DECODE_reset(Decoder.decode);
-+}
-+
-+#ifdef WAV_SUPPORT
-+#pragma CODE_SECTION(_wavConfig, ".wav_code")
-+// Function configs WAV decoder.
-+static void _wavConfig(void)
-+{
-+	Coder.coder						= DECODER__wav;
-+	Coder.media						= DECODER__wavmedia;	 		
-+	Coder.init						= DECODER__wavfirst;
-+	/* Create pipes. */
-+	if( PIPE_init(&Decoder.pipe, WAV_PIPE_FRAMELEN, 4, 
-+					_decPipeBuf, _DEC_PIPE_BUF_LEN) == 0 ) 
-+	 	SYS_die(SYS_DECODER_CONFIG_WAV);
-+
-+	Decoder.data 					= &wavBitstreamData[0];
-+	Decoder.buffer_size 			=  WAV_INPUT_BUFFER_SIZE;
-+	Bitbuf_params.numberOfBitstreams= 2;
-+	Bitbuf_params.startOfBuffer 	= &Decoder.data[0];
-+	Bitbuf_params.endOfBuffer 		= &Decoder.data[WAV_INPUT_BUFFER_SIZE];
-+
-+	Bitbuf_params.bitstream 		= 0;
-+	Bitbuf_params.maxFreeSpace 		= 0;
-+	 			
-+	BITBUF_init(&Decoder.bitbuf, &Bitbuf_params);	   
-+   	Decoder.inputBitstrm		= &Decoder.bitbuf.bitstream[1];
-+   	Decoder.decryptBitstrm		= 0;
-+   	Decoder.decodeBitstrm		= &Decoder.bitbuf.bitstream[0];	
-+   	
-+   	wvReadPtr      = 0L;	
-+   	wvEndOfReadPtr = 0L;
-+   	wvSilence	   = 0;
-+}
-+#endif
-+
-+#pragma CODE_SECTION(_mp3Config, ".mp3_code")
-+// Function configs MP3 decoder.
-+static void _mp3Config(void)
-+{
-+	Coder.coder						= DECODER__mp3;
-+	Coder.media						= DECODER__mp3media;
-+	Coder.init						= DECODER__mp3first;
-+	 		
-+	Decoder.data 					= &mp3BitstreamData[0];
-+	Decoder.buffer_size 			=  INPUT_BUFFER_SIZE;
-+	Bitbuf_params.numberOfBitstreams= 2;
-+	Bitbuf_params.startOfBuffer 	= &Decoder.data[0];
-+	Bitbuf_params.endOfBuffer 		= &Decoder.data[INPUT_BUFFER_SIZE];
-+
-+	Bitbuf_params.bitstream 		= 0;
-+	Bitbuf_params.maxFreeSpace 		= 0;
-+
-+	/* Create pipes. */
-+	if( PIPE_init(&Decoder.pipe, MP3_PIPE_FRAMELEN, 2, 
-+					_decPipeBuf, _DEC_PIPE_BUF_LEN) == 0 ) 
-+	 	SYS_die(SYS_DECODER_CONFIG_MP3);
-+	 		
-+	Decode			= &MP3_TI_obj0;	 		
-+	Decode_memRec	= MP3_TI_obj0_memRec;			
-+	Decode_params 	= &MP3_TI_obj0_params;                               
-+	SpecAn			= &SPECMP3_TI_obj0;			
-+	SpecAn_memRec	= SPECMP3_TI_obj0_memRec;			
-+	SpecAn_params 	= &SPECMP3_TI_obj0_params;
-+			
-+	_xDAIS_init();
-+	
-+	mp3ReadPtr      = 0;
-+	mp3EndOfReadPtr = 0;
-+	mp3Silence      = 0;
-+	mp3FrameIdx     = 0;
-+}
-+
-+#ifdef WMA_SUPPORT
-+#pragma CODE_SECTION(_wmaConfig, ".wma_code")
-+// Function configs WMA decoder.
-+static void _wmaConfig(void)
-+{
-+	Coder.coder						= DECODER__wma;
-+	Coder.subcoder					= DECODER__wmatask;
-+	Coder.media						= DECODER__wmamedia;	 		
-+	Coder.init						= DECODER__wmafirst;
-+	Coder.subcoderInit				= DECODER__wmainit;
-+
-+	Decoder.data 					= &wmaBitstreamData[0];
-+	Decoder.buffer_size 			=  WMA_INPUT_BUFFER_SIZE;
-+	Bitbuf_params.numberOfBitstreams= 2;
-+	Bitbuf_params.startOfBuffer 	= &Decoder.data[0];
-+	Bitbuf_params.endOfBuffer 		= &Decoder.data[WMA_INPUT_BUFFER_SIZE];
-+
-+	Bitbuf_params.bitstream 		= 0;
-+	Bitbuf_params.maxFreeSpace 		= 0;
-+			
-+	if( PIPE_init(&Decoder.pipe, WMA_PIPE_FRAMELEN, 2, 
-+					_decPipeBuf, _DEC_PIPE_BUF_LEN) == 0 ) 
-+		SYS_die(SYS_DECODER_CONFIG_WMA);
-+	 		
-+	if (sramPP_init(&SRAMPP, 4096) == FALSE ) 
-+		SYS_die(SYS_DECODER_CONFIG_WMA2);
-+	 		
-+	Decode			= &WMA_TI_obj0;
-+	Decode_memRec	= WMA_TI_obj0_memRec;
-+	Decode_params 	= &WMA_TI_obj0_params;
-+	SpecAn			=  0;
-+	SpecAn_memRec	= 0;
-+	SpecAn_params 	= 0;
-+			
-+	_xDAIS_init();
-+}
-+#endif
-+
-+#ifdef OGG_SUPPORT
-+#pragma CODE_SECTION(_oggConfig, ".ogg_code")
-+// Function configs OGG decoder.
-+static void _oggConfig(void)
-+{
-+	Coder.coder						= DECODER__ogg;
-+	Coder.media						= DECODER__oggmedia;	 		
-+	Coder.init						= DECODER__oggfirst;
-+
-+	/* Create pipes. */
-+	if( PIPE_init(&Decoder.pipe, OGG_PIPE_FRAMELEN, 32, 
-+					_decPipeBuf, _DEC_PIPE_BUF_LEN) == 0 ) 
-+	 	SYS_die(SYS_DECODER_CONFIG_OGG);
-+}
-+#endif
-+
-+
+ }
+ 
+ 
+@@ -305,6 +314,48 @@ static void _oggConfig(void)
+ #endif
+ 
+ 
 +#ifdef FLAC_SUPPORT
 +extern Uns flacBitstreamData[];
 +// bobris: decoded FLAC audio waits in an SRAM ring of pipe frames, so the
@@ -3025,13 +2482,9 @@ index 776fabb..f7c081c 100644
 +}
 +#endif
 +
-+#pragma CODE_SECTION(DECODER__nullsubcoder, ".decoder_code")
-+BOOL DECODER__nullsubcoder( void ){return TRUE;}
-+
-+
-+/*****************************************************************************
-+				Neuros Audio LLC. Confidential Proprietary
-+ *****************************************************************************/
+ #pragma CODE_SECTION(DECODER__nullsubcoder, ".decoder_code")
+ BOOL DECODER__nullsubcoder( void ){return TRUE;}
+ 
 diff --git a/open_src_fw/source/DECODER/DECODER_getData.c b/open_src_fw/source/DECODER/DECODER_getData.c
 index 9bf1c35..4b0974b 100644
 --- a/open_src_fw/source/DECODER/DECODER_getData.c
@@ -3070,357 +2523,47 @@ index 9bf1c35..4b0974b 100644
  			else break;
  			sec = SYS_nextCacheSec(sec);	
 diff --git a/open_src_fw/source/DECODER/decoder.h b/open_src_fw/source/DECODER/decoder.h
-index e6a556b..5a3b634 100644
+index e6a556b..5a6c571 100644
 --- a/open_src_fw/source/DECODER/decoder.h
 +++ b/open_src_fw/source/DECODER/decoder.h
-@@ -1,181 +1,195 @@
--/*****************************************************************************
--                           C   H E A D E R   F I L E
--
--    Copyright (c) 2003 Neuros Audio LLC, All rights reserved.
--
--******************************************************************************/
--
--/// @file
--///
--/// Decoder module C header file.
--///
--/// <B>REVISION</B>
--/// @li 11/05/2003 M.GAO	<br>
--///     Initial creation.
--/// @li 01/27/2004 M.GAO	<br>
--///		Added decoder cache depth support function prototype.
--/// @li 03/04/2004 M.GAO	<br>
--///		Removed decoder EOF flag controls.
--///
--#ifndef DECODER__H
--#define DECODER__H
--
--/*---------------------------------------------------------------------------*/
--#ifdef __cplusplus
--extern "C" {
--#endif
--
--/*-- HEADER FILE INCLUDES ---------------------------------------------------*/
--#include "../feature.h"
--#include "../tistd/dectask.h"
--#include "../tistd/idecode.h"
--#include "../tistd/iscrypt.h"
--#include "../tistd/ispecan.h"
--#include "../pipe/pipe.h"
--#ifdef OGG_SUPPORT
--#include "vorbis/OGGV_ogg.h"
--#endif
--
--/*-- SHARED DEFINITIONS -----------------------------------------------------*/
--
--///
--/// Threshold to minize the media reading frequency.
--#define READ_THRESHOLD		0x400
--
--#ifdef WMA_SUPPORT
--#define READ_THRESHOLD_WMA	128
--#endif
--
--#ifdef WAV_SUPPORT
--#define READ_THRESHOLD_WAV  0x100
--#endif
--
--///
--/// Decoder type definition.
--typedef enum 
--{
--	DECMP3,
--	DECWMA,
--	DECWAV,
--	DECOGG,
--	Invalid_Decoder_Type
--} DEC_TYPE;
--
--///
--/// Decoder warning structure.
--typedef struct
--{
--  	int buf[15]; ///< warning messge buffer.
--} st_WARNING;
--
--
--///
--/// Decoder control structure definition.
--typedef struct 
--{	
--	PIPE_Obj		pipe;			///< Decoder output pipe.
--	DEC_TYPE		type;			///< Decoder type specifier.
--  	BITBUF_Obj 		bitbuf; 		///< Decoder bitstream buffer object.
--  	BITSTRM_Obj *	inputBitstrm;	///< Decoder input bitstream pointer (media side).
--  	BITSTRM_Obj *	decryptBitstrm;	///< Decoder decrypt bitstream pointer.
--  	BITSTRM_Obj *	decodeBitstrm;	///< Decoder input bitstream pointer (decoder side).
--  	ISCRYPT_Obj *	decrypt;        ///< Bitstream decryption object pointer.
--  	IDECODE_Obj *	decode;         ///< Decoder object pointer.
--  	ISPECAN_Obj *	specan;         ///< Spectrum analyzer object pointer. 
--  	IDECODE_Status 	status;       	///< Current decoder status.
--	Uns * 			data;			///< Bitstream data buffer.
--	st_WARNING		warn;			///< Decoder warning message structure.
--  	int 			buffer_size;	///< Decoder buffer size.
--	UINT16			flag;			///< Decoder control flag.
--	UINT16			averageWordRate;///< Average word rate.
--	ULONG			firstPacketOffset;///< First data packet offset.
--	#ifdef OGG_SUPPORT  	
--  	ogg_sync_state   *oy;
--	#endif
--} st_DECODER;
--
--// Decoder flag bit definitions.
--#define DEC_PIPE_READNEXT_PENDING 	0x0001
--#define DEC_FFWD					0x0002
--#define DEC_FRWD					0x0004
--//#define DEC_EOF					0x0008
--//#define DEC_EOF_POSTED			0x0010
--#define DEC_MEDIASEEK				0x0020
--
--#define DECODER_ffwd()				{Decoder.flag |= DEC_FFWD;}
--#define DECODER_frwd()				{Decoder.flag |= DEC_FRWD;}
--
--/*-- GLOBAL DATA OBJECT REFERENCE -------------------------------------------*/
--extern ISCRYPT_Obj				Decrypt;
--extern const ISCRYPT_Params		Decrypt_params;
--extern const IALG_MemRec		Decrypt_memRec[];
--
--extern IDECODE_Obj 				MP3_TI_obj0;
--extern IALG_MemRec 				MP3_TI_obj0_memRec[];
--extern IDECODE_Params 			MP3_TI_obj0_params;
--
--extern ISPECAN_Obj 				SPECMP3_TI_obj0;
--extern IALG_MemRec 				SPECMP3_TI_obj0_memRec[];
--extern ISPECAN_Params 			SPECMP3_TI_obj0_params;  
--
--extern st_DECODER 				Decoder;
--
--extern unsigned long 			mp3EndOfReadPtr;
--extern unsigned long 			mp3ReadPtr;
--extern unsigned short 			mp3Silence;
--extern unsigned long  			mp3FrameIdx;
--extern unsigned long  			mp3FastFwdLen;
--
--// Reference the following globals from GUI.
--extern unsigned long			wvReadPtr;
--extern unsigned long			sync_pos;
--#include "../tistd/wma_ti.h"
--extern wmadecode_globals 		wmadecode;
--#define DECODER_mp3fptr(x)		(GEN_getIgbl(&mp3ReadPtr, (void*)x, 2))
--#define DECODER_wavfptr(x)		(GEN_getIgbl(&wvReadPtr, (void*)x, 2))
--#define DECODER_oggfptr(x)		(GEN_getIgbl(&sync_pos, (void*)x, 2))
--#define DECODER_wmafptr(x)		(GEN_getIgbl(&wmadecode.startOfDataFileAdr, (void*)x, 2))
--
--/*-- FUNCTION PROTOTYPES ----------------------------------------------------*/
--
--short 			DECODER__mp3findSync(st_DECODER *, short);
--BOOL 			DECODER__mp3first(void);
--USHORT 			DECODER__mp3media(void);
--BOOL			DECODER__mp3(void);
--void 			DECODER_resetMp3MileStone(void);
--
--BOOL 			DECODER__wavfirst(void);
--USHORT 			DECODER__wavmedia(void);
--BOOL			DECODER__wav(void);
--
--BOOL 			DECODER__wmainit(void);
--BOOL 			DECODER__wmafirst(void);
--USHORT 			DECODER__wmamedia(void);
--BOOL			DECODER__wma(void);
--BOOL			DECODER__wmatask(void);
--
--BOOL 			DECODER__oggfirst(void);
--USHORT 			DECODER__oggmedia(void);
--BOOL			DECODER__ogg(void);
--
--int * 			DECODER_main(void);
--void			DECODER_cache(void);
--BOOL 			DECODER_config(DEC_TYPE);
--void			DECODER_releaseObj(void);
--BOOL 			DECODER_cacheInit(void);
--void 			DECODER_cacheDepthReset(unsigned short);
--unsigned short 	DECODER_getData(int *, unsigned long, unsigned short);
--void 			DECODER_stop(void);
--
--BOOL			DECODER__nullsubcoder(void);
--/*---------------------------------------------------------------------------*/
--#ifdef __cplusplus
--}
--#endif
--
--/*---------------------------------------------------------------------------*/
--#endif /* DECODER__H */
--
--/*****************************************************************************
--				Neuros Audio LLC. Confidential Proprietary
-- *****************************************************************************/
-+/*****************************************************************************
-+                           C   H E A D E R   F I L E
-+
-+    Copyright (c) 2003 Neuros Audio LLC, All rights reserved.
-+
-+******************************************************************************/
-+
-+/// @file
-+///
-+/// Decoder module C header file.
-+///
-+/// <B>REVISION</B>
-+/// @li 11/05/2003 M.GAO	<br>
-+///     Initial creation.
-+/// @li 01/27/2004 M.GAO	<br>
-+///		Added decoder cache depth support function prototype.
-+/// @li 03/04/2004 M.GAO	<br>
-+///		Removed decoder EOF flag controls.
-+///
-+#ifndef DECODER__H
-+#define DECODER__H
-+
-+/*---------------------------------------------------------------------------*/
-+#ifdef __cplusplus
-+extern "C" {
-+#endif
-+
-+/*-- HEADER FILE INCLUDES ---------------------------------------------------*/
-+#include "../feature.h"
-+#include "../tistd/dectask.h"
-+#include "../tistd/idecode.h"
-+#include "../tistd/iscrypt.h"
-+#include "../tistd/ispecan.h"
-+#include "../pipe/pipe.h"
-+#ifdef OGG_SUPPORT
-+#include "vorbis/OGGV_ogg.h"
-+#endif
-+
-+/*-- SHARED DEFINITIONS -----------------------------------------------------*/
-+
-+///
-+/// Threshold to minize the media reading frequency.
-+#define READ_THRESHOLD		0x400
-+
-+#ifdef WMA_SUPPORT
-+#define READ_THRESHOLD_WMA	128
-+#endif
-+
-+#ifdef WAV_SUPPORT
-+#define READ_THRESHOLD_WAV  0x100
-+#endif
+@@ -49,6 +49,10 @@ extern "C" {
+ #ifdef WAV_SUPPORT
+ #define READ_THRESHOLD_WAV  0x100
+ #endif
 +#ifdef FLAC_SUPPORT
 +#define READ_THRESHOLD_FLAC		0x100
 +#define FLAC_INPUT_BUFFER_SIZE	9216	/* words; holds a whole frame (bobris) */
 +#endif
-+
-+///
-+/// Decoder type definition.
-+typedef enum 
-+{
-+	DECMP3,
-+	DECWMA,
-+	DECWAV,
-+	DECOGG,
+ 
+ ///
+ /// Decoder type definition.
+@@ -58,6 +62,7 @@ typedef enum
+ 	DECWMA,
+ 	DECWAV,
+ 	DECOGG,
 +	DECFLAC,
-+	Invalid_Decoder_Type
-+} DEC_TYPE;
-+
-+///
-+/// Decoder warning structure.
-+typedef struct
-+{
-+  	int buf[15]; ///< warning messge buffer.
-+} st_WARNING;
-+
-+
-+///
-+/// Decoder control structure definition.
-+typedef struct 
-+{	
-+	PIPE_Obj		pipe;			///< Decoder output pipe.
-+	DEC_TYPE		type;			///< Decoder type specifier.
-+  	BITBUF_Obj 		bitbuf; 		///< Decoder bitstream buffer object.
-+  	BITSTRM_Obj *	inputBitstrm;	///< Decoder input bitstream pointer (media side).
-+  	BITSTRM_Obj *	decryptBitstrm;	///< Decoder decrypt bitstream pointer.
-+  	BITSTRM_Obj *	decodeBitstrm;	///< Decoder input bitstream pointer (decoder side).
-+  	ISCRYPT_Obj *	decrypt;        ///< Bitstream decryption object pointer.
-+  	IDECODE_Obj *	decode;         ///< Decoder object pointer.
-+  	ISPECAN_Obj *	specan;         ///< Spectrum analyzer object pointer. 
-+  	IDECODE_Status 	status;       	///< Current decoder status.
-+	Uns * 			data;			///< Bitstream data buffer.
-+	st_WARNING		warn;			///< Decoder warning message structure.
-+  	int 			buffer_size;	///< Decoder buffer size.
-+	UINT16			flag;			///< Decoder control flag.
-+	UINT16			averageWordRate;///< Average word rate.
-+	ULONG			firstPacketOffset;///< First data packet offset.
-+	#ifdef OGG_SUPPORT  	
-+  	ogg_sync_state   *oy;
-+	#endif
-+} st_DECODER;
-+
-+// Decoder flag bit definitions.
-+#define DEC_PIPE_READNEXT_PENDING 	0x0001
-+#define DEC_FFWD					0x0002
-+#define DEC_FRWD					0x0004
-+//#define DEC_EOF					0x0008
-+//#define DEC_EOF_POSTED			0x0010
-+#define DEC_MEDIASEEK				0x0020
-+
-+#define DECODER_ffwd()				{Decoder.flag |= DEC_FFWD;}
-+#define DECODER_frwd()				{Decoder.flag |= DEC_FRWD;}
-+
-+/*-- GLOBAL DATA OBJECT REFERENCE -------------------------------------------*/
-+extern ISCRYPT_Obj				Decrypt;
-+extern const ISCRYPT_Params		Decrypt_params;
-+extern const IALG_MemRec		Decrypt_memRec[];
-+
-+extern IDECODE_Obj 				MP3_TI_obj0;
-+extern IALG_MemRec 				MP3_TI_obj0_memRec[];
-+extern IDECODE_Params 			MP3_TI_obj0_params;
-+
-+extern ISPECAN_Obj 				SPECMP3_TI_obj0;
-+extern IALG_MemRec 				SPECMP3_TI_obj0_memRec[];
-+extern ISPECAN_Params 			SPECMP3_TI_obj0_params;  
-+
-+extern st_DECODER 				Decoder;
-+
-+extern unsigned long 			mp3EndOfReadPtr;
-+extern unsigned long 			mp3ReadPtr;
-+extern unsigned short 			mp3Silence;
-+extern unsigned long  			mp3FrameIdx;
-+extern unsigned long  			mp3FastFwdLen;
-+
-+// Reference the following globals from GUI.
-+extern unsigned long			wvReadPtr;
-+extern unsigned long			sync_pos;
+ 	Invalid_Decoder_Type
+ } DEC_TYPE;
+ 
+@@ -129,12 +134,14 @@ extern unsigned long  			mp3FastFwdLen;
+ // Reference the following globals from GUI.
+ extern unsigned long			wvReadPtr;
+ extern unsigned long			sync_pos;
 +extern unsigned long			flacReadPtr;
-+#include "../tistd/wma_ti.h"
-+extern wmadecode_globals 		wmadecode;
-+#define DECODER_mp3fptr(x)		(GEN_getIgbl(&mp3ReadPtr, (void*)x, 2))
-+#define DECODER_wavfptr(x)		(GEN_getIgbl(&wvReadPtr, (void*)x, 2))
-+#define DECODER_oggfptr(x)		(GEN_getIgbl(&sync_pos, (void*)x, 2))
-+#define DECODER_wmafptr(x)		(GEN_getIgbl(&wmadecode.startOfDataFileAdr, (void*)x, 2))
+ #include "../tistd/wma_ti.h"
+ extern wmadecode_globals 		wmadecode;
+ #define DECODER_mp3fptr(x)		(GEN_getIgbl(&mp3ReadPtr, (void*)x, 2))
+ #define DECODER_wavfptr(x)		(GEN_getIgbl(&wvReadPtr, (void*)x, 2))
+ #define DECODER_oggfptr(x)		(GEN_getIgbl(&sync_pos, (void*)x, 2))
+ #define DECODER_wmafptr(x)		(GEN_getIgbl(&wmadecode.startOfDataFileAdr, (void*)x, 2))
 +#define DECODER_flacfptr(x)		(GEN_getIgbl(&flacReadPtr, (void*)x, 2))
-+
-+/*-- FUNCTION PROTOTYPES ----------------------------------------------------*/
-+
-+short 			DECODER__mp3findSync(st_DECODER *, short);
-+BOOL 			DECODER__mp3first(void);
-+USHORT 			DECODER__mp3media(void);
-+BOOL			DECODER__mp3(void);
-+void 			DECODER_resetMp3MileStone(void);
-+
-+BOOL 			DECODER__wavfirst(void);
-+USHORT 			DECODER__wavmedia(void);
-+BOOL			DECODER__wav(void);
-+
-+BOOL 			DECODER__wmainit(void);
-+BOOL 			DECODER__wmafirst(void);
-+USHORT 			DECODER__wmamedia(void);
-+BOOL			DECODER__wma(void);
-+BOOL			DECODER__wmatask(void);
-+
-+BOOL 			DECODER__oggfirst(void);
-+USHORT 			DECODER__oggmedia(void);
-+BOOL			DECODER__ogg(void);
+ 
+ /*-- FUNCTION PROTOTYPES ----------------------------------------------------*/
+ 
+@@ -157,6 +164,13 @@ BOOL			DECODER__wmatask(void);
+ BOOL 			DECODER__oggfirst(void);
+ USHORT 			DECODER__oggmedia(void);
+ BOOL			DECODER__ogg(void);
 +void			DECODER_flacInit(void);
 +BOOL 			DECODER__flacfirst(void);
 +USHORT 			DECODER__flacmedia(void);
@@ -3428,28 +2571,9 @@ index e6a556b..5a3b634 100644
 +BOOL			DECODER__flacsub(void);
 +extern unsigned long	flacRingAddr;
 +extern unsigned short	flacRingN;
-+
-+int * 			DECODER_main(void);
-+void			DECODER_cache(void);
-+BOOL 			DECODER_config(DEC_TYPE);
-+void			DECODER_releaseObj(void);
-+BOOL 			DECODER_cacheInit(void);
-+void 			DECODER_cacheDepthReset(unsigned short);
-+unsigned short 	DECODER_getData(int *, unsigned long, unsigned short);
-+void 			DECODER_stop(void);
-+
-+BOOL			DECODER__nullsubcoder(void);
-+/*---------------------------------------------------------------------------*/
-+#ifdef __cplusplus
-+}
-+#endif
-+
-+/*---------------------------------------------------------------------------*/
-+#endif /* DECODER__H */
-+
-+/*****************************************************************************
-+				Neuros Audio LLC. Confidential Proprietary
-+ *****************************************************************************/
+ 
+ int * 			DECODER_main(void);
+ void			DECODER_cache(void);
 diff --git a/open_src_fw/source/DECODER/flac/FLAC_dec.c b/open_src_fw/source/DECODER/flac/FLAC_dec.c
 new file mode 100644
 index 0000000..0c8128b
@@ -6507,7 +5631,7 @@ index 8c36bf7..ee3239f 100644
  	HDD__setPowerMode(HDD_POWERON, 0);
  		
 diff --git a/open_src_fw/source/HDD/HDD_readSec.c b/open_src_fw/source/HDD/HDD_readSec.c
-index 06529d8..53bb622 100644
+index 06529d8..1cdb8a4 100644
 --- a/open_src_fw/source/HDD/HDD_readSec.c
 +++ b/open_src_fw/source/HDD/HDD_readSec.c
 @@ -24,9 +24,14 @@
@@ -6525,7 +5649,7 @@ index 06529d8..53bb622 100644
  /*-- STATIC DATA ------------------------------------------------------------*/
  
  /*-- GLOBAL DATA ------------------------------------------------------------*/
-@@ -52,12 +57,121 @@ BOOL HDD_readSec(unsigned long sec, unsigned short * pBuf, BOOL swap )
+@@ -52,12 +57,182 @@ BOOL HDD_readSec(unsigned long sec, unsigned short * pBuf, BOOL swap )
  	int  pri;
  	
  	HDD_lock(&pri, 0);
@@ -6645,10 +5769,71 @@ index 06529d8..53bb622 100644
 +	return ret;
 +}
 +
++
++#pragma CODE_SECTION(HDD__readSecsUsb, ".usb_code")	// only used in USB mode (overlay)
++///
++/// bobris: USB storage reads. Like HDD_readSecs, but unlocked and uncached
++/// (as HDD__rdSec, which the USB code used) and with HDD__rdSec's swap
++/// argument: up to HDD_MAX_MULTI sectors per READ SECTORS command. The
++/// byte-swapping backpack, single sectors and anything after an error take
++/// the original sector-by-sector path.
++///
++BOOL HDD__readSecsUsb(unsigned long sec, unsigned short count, unsigned short * pBuf, BOOL swap)
++{
++	BOOL			ret = TRUE;
++	unsigned short	done = 0;
++
++	if( (SYS_bkpkType() != BKPK_HDD20) && (count > 1) )
++	{
++		Hdd.flag &= ~HF_HDDPOWEROFF_PENDING;
++		if(Hdd.flag&HF_HDDPOWEROFF)   HDD_setPowerMode(HDD_POWERON, 0);
++		else if(Hdd.flag&HF_HDDSLEPT) HDD_setPowerMode(HDD_SOFTRESET, 0);
++
++		while( (done < count) && (HDD__waitReady() == TRUE) )
++		{
++			unsigned short n = count - done;
++			unsigned short ii, k;
++			if(n > HDD_MAX_MULTI) n = HDD_MAX_MULTI;
++
++			HDD__writeReg( HDD_REG__SEC_COUNT, n );
++			HDD__writeLBA( sec + done );
++			HDD__writeReg( HDD_REG__COMMAND, HDD_CMD__READ_SEC_RETRY );
++
++			for(ii = 0; ii < n; ii++)
++			{
++				unsigned short * p = pBuf + (unsigned long)(done + ii) * 256;
++				if(HDD__waitDrq() == FALSE) break;
++				*p = HDD__readReg( HDD_REG__DATA );	// selects the data register
++				HDD__readData255(p + 1);
++				if(swap)
++					for(k = 0; k < 256; k++)
++					{
++						unsigned short v = p[k];
++						p[k] = (v >> 8) | (v << 8);
++					}
++			}
++			done += ii;
++			if(ii < n)
++			{
++				HDD__writeReg(HDD_REG__DEVICE_CTRL, 0x0E );
++				SYS_delayMicrosecond(5000);
++				HDD__writeReg(HDD_REG__DEVICE_CTRL, 0x0A );
++				break;
++			}
++		}
++	}
++
++	for( ; done < count; done++ )
++	{
++		if(HDD__rdSec(sec + done, pBuf + (unsigned long)done * 256, swap) == FALSE) ret = FALSE;
++	}
++	return ret;
++}
++
  
  #pragma CODE_SECTION(HDD__rdSec, ".hdd_code")
  ///
-@@ -104,18 +218,8 @@ BOOL HDD__rdSec(unsigned long sec, unsigned short * pBuf, BOOL swap )
+@@ -104,18 +279,8 @@ BOOL HDD__rdSec(unsigned long sec, unsigned short * pBuf, BOOL swap )
  			/* send 'Read Sectors' command */
  			HDD__writeReg( HDD_REG__COMMAND, HDD_CMD__READ_SEC_RETRY );
  			
@@ -6669,7 +5854,7 @@ index 06529d8..53bb622 100644
  			else if (0 == retry) return FALSE;
  			else 
  			{
-@@ -146,8 +250,8 @@ BOOL HDD__rdSec(unsigned long sec, unsigned short * pBuf, BOOL swap )
+@@ -146,8 +311,8 @@ BOOL HDD__rdSec(unsigned long sec, unsigned short * pBuf, BOOL swap )
  		}
  		else 
  		{
@@ -6702,7 +5887,7 @@ index 60cbc30..517dc7b 100644
  	HDD__setPowerMode(HDD_POWEROFF, 0);
  	return( TRUE );
 diff --git a/open_src_fw/source/HDD/HDD_writeSec.c b/open_src_fw/source/HDD/HDD_writeSec.c
-index 4257c90..77732d0 100644
+index 4257c90..04a2f1d 100644
 --- a/open_src_fw/source/HDD/HDD_writeSec.c
 +++ b/open_src_fw/source/HDD/HDD_writeSec.c
 @@ -24,6 +24,7 @@
@@ -6713,7 +5898,7 @@ index 4257c90..77732d0 100644
  
  /*-- LOCAL DEFINITIONS ------------------------------------------------------*/
  
-@@ -32,6 +33,72 @@
+@@ -32,6 +33,145 @@
  /*-- GLOBAL DATA ------------------------------------------------------------*/
  
  /*-- FUNCTIONS --------------------------------------------------------------*/
@@ -6783,10 +5968,83 @@ index 4257c90..77732d0 100644
 +	return ret;
 +}
 +
++#pragma CODE_SECTION(HDD__writeSecsUsb, ".usb_code")	// only used in USB mode (overlay)
++///
++/// bobris: USB storage writes. Like HDD_writeSecs, but unlocked (as
++/// HDD__wrSec, which the USB code calls) and with HDD__wrSec's swap
++/// argument, so up to HDD_MAX_MULTI sectors from the PC go in one WRITE
++/// SECTORS command instead of one command each (single sectors are very
++/// slow on flash-based drives). The byte-swapping backpack, single sectors
++/// and anything after an error take the original sector-by-sector path.
++///
++BOOL HDD__writeSecsUsb(unsigned long sec, unsigned short count, unsigned short * pBuf, BOOL swap)
++{
++	BOOL			ret = TRUE;
++	unsigned short	done = 0;
++	unsigned short	ii, k;
++
++	if( (SYS_bkpkType() != BKPK_HDD20) && (count > 1) )
++	{
++		Hdd.flag &= ~HF_HDDPOWEROFF_PENDING;
++		if(Hdd.flag&HF_HDDPOWEROFF)   HDD_setPowerMode(HDD_POWERON, 0);
++		else if(Hdd.flag&HF_HDDSLEPT) HDD_setPowerMode(HDD_SOFTRESET, 0);
++
++		while( (done < count) && (HDD__waitReady() == TRUE) )
++		{
++			unsigned short n = count - done;
++			if(n > HDD_MAX_MULTI) n = HDD_MAX_MULTI;
++
++			HDD__writeReg( HDD_REG__SEC_COUNT, n );
++			HDD__writeLBA( sec + done );
++			HDD__writeReg( HDD_REG__COMMAND, HDD_CMD__WRITE_SEC_RETRY );
++
++			for(ii = 0; ii < n; ii++)
++			{
++				unsigned short * p = pBuf + (unsigned long)(done + ii) * 256;
++				if(HDD__waitDrq() == FALSE) break;
++				if(swap)
++				{
++					unsigned short v = p[0];
++					HDD__writeReg( HDD_REG__DATA, (v >> 8) | (v << 8) );
++					for(k = 1; k < 256; k++)
++					{
++						v = p[k];		// read once (see HDD__wrSec's swap loop)
++						HDD_CS0 = (v >> 8) | (v << 8);
++						asm(" nop"); asm(" nop"); asm(" nop"); asm(" nop");
++					}
++				}
++				else
++				{
++					HDD__writeReg( HDD_REG__DATA, p[0] );
++					for(k = 1; k < 256; k++)
++					{
++						HDD_CS0 = p[k];
++						asm(" nop"); asm(" nop"); asm(" nop"); asm(" nop");
++					}
++				}
++			}
++			done += ii;
++			if(ii < n)
++			{
++				HDD__writeReg(HDD_REG__DEVICE_CTRL, 0x0E );
++				SYS_delayMicrosecond(5000);
++				HDD__writeReg(HDD_REG__DEVICE_CTRL, 0x0A );
++				break;
++			}
++		}
++	}
++
++	for( ; done < count; done++ )
++	{
++		if(HDD__wrSec(sec + done, pBuf + (unsigned long)done * 256, swap) == FALSE) ret = FALSE;
++	}
++	return ret;
++}
++
  #pragma CODE_SECTION(HDD_writeSec, ".hdd_code")
  ///
  /// Function writes to the logical sector with disk I/O lock wrapper.
-@@ -52,6 +119,7 @@ BOOL HDD_writeSec( unsigned long sec, unsigned short * pBuf, BOOL swap )
+@@ -52,6 +192,7 @@ BOOL HDD_writeSec( unsigned long sec, unsigned short * pBuf, BOOL swap )
  	int     pri;
  	
  	HDD_lock(&pri, 0);
@@ -6794,7 +6052,7 @@ index 4257c90..77732d0 100644
  	ret = HDD__wrSec(sec, pBuf, swap);
  	HDD_unlock(pri, 0);
  	
-@@ -91,7 +159,6 @@ BOOL HDD__wrSec( unsigned long sec, unsigned short * pBuf, BOOL swap )
+@@ -91,7 +232,6 @@ BOOL HDD__wrSec( unsigned long sec, unsigned short * pBuf, BOOL swap )
  	
  	if(HDD__waitReady() == TRUE)
  	{	
@@ -6802,7 +6060,7 @@ index 4257c90..77732d0 100644
  		unsigned short retry = 3;
  		
  		while(1)
-@@ -104,18 +171,9 @@ BOOL HDD__wrSec( unsigned long sec, unsigned short * pBuf, BOOL swap )
+@@ -104,18 +244,9 @@ BOOL HDD__wrSec( unsigned long sec, unsigned short * pBuf, BOOL swap )
  			/* send 'Write Sectors' command */
  			HDD__writeReg( HDD_REG__COMMAND, HDD_CMD__WRITE_SEC_RETRY );
  			
@@ -6825,7 +6083,7 @@ index 4257c90..77732d0 100644
  			else 
  			{
 diff --git a/open_src_fw/source/HDD/hdd.h b/open_src_fw/source/HDD/hdd.h
-index 235aac2..e7ab04c 100644
+index 235aac2..fdc443e 100644
 --- a/open_src_fw/source/HDD/hdd.h
 +++ b/open_src_fw/source/HDD/hdd.h
 @@ -185,6 +185,13 @@ BOOL 			HDD_flush(void);
@@ -6842,6 +6100,15 @@ index 235aac2..e7ab04c 100644
  #define			HDD_setPowerMode(m, t) HDD__setPowerMode(m,t)
  #define 		HDD_shutdown() HDD__shutdown()
  BOOL 			HDD_unmount(void);
+@@ -192,6 +199,8 @@ BOOL 			HDD_writeSec(unsigned long, unsigned short *, BOOL);
+ 
+ BOOL 			HDD__rdSec(unsigned long, unsigned short *, BOOL);
+ BOOL 			HDD__wrSec(unsigned long, unsigned short *, BOOL);
++BOOL 			HDD__readSecsUsb(unsigned long, unsigned short, unsigned short *, BOOL);	// bobris
++BOOL 			HDD__writeSecsUsb(unsigned long, unsigned short, unsigned short *, BOOL);	// bobris
+ 
+ BOOL 			HDD__flush(void);
+ ULONG 			HDD__format(BOOL);
 diff --git a/open_src_fw/source/KEYBOARD/KBD_main.c b/open_src_fw/source/KEYBOARD/KBD_main.c
 index 4d458b1..9ffa5e0 100644
 --- a/open_src_fw/source/KEYBOARD/KBD_main.c
@@ -9561,11 +8828,734 @@ index 3b96413..25111ad 100644
  	DATA_port = Word;
  	asm("\tRPT\t#60\n\tNOP");
  #ifdef _USBTRAFFIC_MONITOR							
+diff --git a/open_src_fw/source/USB/USB_d12drv.c b/open_src_fw/source/USB/USB_d12drv.c
+new file mode 100644
+index 0000000..b34031f
+--- /dev/null
++++ b/open_src_fw/source/USB/USB_d12drv.c
+@@ -0,0 +1,670 @@
++/*****************************************************************************
++ * USB_d12drv.c -- bobris: driver for the Philips PDIUSBD12, replacing the
++ * TI usb54x.lib. Implements the USB_* calls the Neuros USB code uses
++ * (prototypes in usb_api.h), written from the PDIUSBD12 data sheet.
++ *
++ * Why: the library moved one byte per function call and took about 175 us
++ * per 64-byte packet, which held USB storage to 300-450 kB/s. Here the
++ * packet loops are tight, and both buffers of the D12 main endpoint are
++ * used (the host can take/send the next packet while this one is handled).
++ *
++ * Rules:
++ * - Only USB_task (the USB_isr_handler task) talks to the D12, apart from
++ *   connect/disconnect. USB_postTransaction and the stall calls only change
++ *   the endpoint state (with task switching disabled) and wake USB_task.
++ * - Buffers as before: word 0 is not transferred (an OUT transaction stores
++ *   its byte count there), data from word 1, two bytes per word, low byte
++ *   first. USB_IOFLAG_LNK passes a USB_DataStruct list (each node's buffer
++ *   again starts at word 1); with USB_IOFLAG_CAT the nodes form one stream.
++ * - An IN transaction is done when its last packet is in the D12 (the D12
++ *   sends its buffers in order); an OUT transaction when ByteCnt bytes or a
++ *   short packet have arrived.
++ * - Each endpoint interrupt (successful transaction status) stands for one
++ *   packet, as in the TI library; the D12 interrupts again for a second one.
++ *   (Adding one more for "previous status not read" over-counted: an empty
++ *   buffer was read as data.)
++ * - IN: packets in the D12 not yet sent are counted (+1 per packet written,
++ *   -1 per interrupt); a packet is written only when fewer than the
++ *   endpoint's buffers are in use and Select Endpoint says the buffer is
++ *   empty. Select Endpoint alone let a packet overwrite one still waiting in
++ *   the main endpoint (a 512-byte read arrived as 448 bytes + the CSW).
++ * - OUT: packets waiting in the D12 are counted per interrupt; one is read
++ *   only when Select Endpoint also reports the buffer full (as the TI
++ *   library, which waits for that).
++ * - Each D12 access is followed by the same ~0.5 us gap as the original
++ *   D12_* helpers (the D12 needs 500 ns between accesses).
++ *****************************************************************************/
++#include <std.h>
++#include <tsk.h>
++#include <sem.h>
++#include "../system/sys_hardware.h"
++#include "usb.h"
++#include "usb_api.h"
++
++/*-- D12 commands -----------------------------------------------------------*/
++#define D12_SELECT_EP		0x00	/* + endpoint index; read: bit0 full, bit1 stalled */
++#define D12_LAST_STATUS		0x40	/* + index, read: last transaction status */
++#define D12_SET_EP_STATUS	0x40	/* + index, write: bit0 stall */
++#define D12_SET_ADDRESS		0xD0
++#define D12_SET_EP_ENABLE	0xD8
++#define D12_SET_MODE		0xF3
++#define D12_READ_IRQ		0xF4
++#define D12_RW_BUFFER		0xF0
++#define D12_ACK_SETUP		0xF1
++#define D12_CLEAR_BUFFER	0xF2
++#define D12_VALIDATE		0xFA
++
++/* Set Mode configuration byte: connected = SoftConnect, clock running, no
++** LazyClock (0x16); disconnected as the TI library (0x0E). Only this byte is
++** written; the clock division byte keeps its power-on value (the CPLD runs
++** from the D12 clock in USB mode). The TI library connected with 0x1E: bit 3
++** ("interrupt mode") also interrupts on every NAK, i.e. continuously while the
++** host polls an endpoint that has nothing ready. That flood kept USB_task
++** busy (the library only worked with the storage task above it), so it is
++** off: interrupts come only for completed transfers. */
++#define D12_MODE_CONNECT	0x16
++#define D12_MODE_DISCONNECT	0x0E
++
++#define NEP		6					/* D12 endpoint indexes: 2n = OUT n, 2n+1 = IN n */
++
++/* the gap after a command / a data byte (as D12_WR_CMD / D12_WR_DATA) */
++#define CMD_GAP()	asm("\tRPT\t#65\n\tNOP")
++#define DATA_GAP()	asm("\tRPT\t#60\n\tNOP")
++
++typedef struct
++{
++	USB_EpHandle	hEp;			/* registered endpoint object, or NULL */
++	unsigned short	active;			/* a transaction is posted and not done */
++	unsigned short	stalled;
++	unsigned short	pkts;			/* OUT: packets waiting in the D12 */
++	unsigned short	busy;			/* IN: packets in the D12 not yet sent */
++	unsigned short	flags;
++	unsigned short	left;			/* bytes still to move */
++	unsigned short	got;			/* OUT: bytes received */
++	unsigned short	zlp;			/* IN: a zero-length packet is still to send */
++	unsigned short	lastFull;		/* IN: the last packet written was full size */
++	Uint16 *		start;			/* OUT: word 0 of the buffer (gets the count) */
++	Uint16 *		p;				/* current word */
++	unsigned short	hi;				/* 0: next byte is the low byte of *p */
++	unsigned short	nodeLeft;		/* LNK: bytes left in this node */
++	USB_DataStruct *node;			/* LNK: next node */
++} D12_EP;
++
++static D12_EP			d12ep[NEP];
++static USB_SetupStruct	d12setup;
++static USB_Boolean		d12remoteWakeup;
++static unsigned short	d12configured;
++
++/*-- low level --------------------------------------------------------------*/
++#pragma CODE_SECTION(d12Cmd, ".usb_code")
++static void d12Cmd(unsigned short c)
++{
++	CMD_port = c;
++	CMD_GAP();
++}
++
++#pragma CODE_SECTION(d12Write, ".usb_code")
++static void d12Write(unsigned short d)
++{
++	DATA_port = d;
++	DATA_GAP();
++}
++
++#pragma CODE_SECTION(d12Read, ".usb_code")
++static unsigned short d12Read(void)
++{
++	unsigned short d = DATA_port & 0xFF;
++	DATA_GAP();
++	return d;
++}
++
++#pragma CODE_SECTION(epIndex, ".usb_code")
++#define EP_BUFS(idx)	(((idx) >> 1) == 2 ? 2 : 1)	/* main endpoint: double buffered */
++
++static unsigned short epIndex(USB_EpHandle hEp)
++{
++	unsigned short n = (unsigned short)hEp->EpNum;
++	return (n & 7) * 2 + ((n & 8) ? 1 : 0);
++}
++
++#pragma CODE_SECTION(d12Select, ".usb_code")
++static unsigned short d12Select(unsigned short idx)
++{
++	d12Cmd(D12_SELECT_EP + idx);
++	return d12Read();
++}
++
++/*-- packets ----------------------------------------------------------------*/
++#pragma CODE_SECTION(nextNode, ".usb_code")
++// LNK: move to the next node when this one is used up.
++static void nextNode(D12_EP *e)
++{
++	while(e->nodeLeft == 0 && e->node != NULL)
++	{
++		e->p = e->node->pBuffer + 1;
++		e->hi = 0;
++		e->nodeLeft = e->node->Bytes;
++		e->node = (e->flags & USB_IOFLAG_CAT) ? e->node->pNextBuffer : NULL;
++	}
++}
++
++#pragma CODE_SECTION(writePacket, ".usb_code")
++// IN: write the next packet of endpoint idx into the selected D12 buffer.
++static void writePacket(unsigned short idx, D12_EP *e)
++{
++	unsigned short	max = e->hEp->MaxPktSiz;
++	unsigned short	n = (e->left < max) ? e->left : max;
++	unsigned short	k;
++
++	d12Cmd(D12_RW_BUFFER);
++	d12Write(0);
++	d12Write(n);
++
++	if(!(e->flags & USB_IOFLAG_LNK) && e->hi == 0)
++	{
++		// fast path: whole words
++		Uint16 *		p = e->p;
++		unsigned short	w;
++		for(k = n >> 1; k; k--)
++		{
++			w = *p++;
++			DATA_port = w & 0xFF;
++			DATA_GAP();
++			DATA_port = w >> 8;
++			DATA_GAP();
++		}
++		e->p = p;
++		if(n & 1)
++		{
++			DATA_port = *e->p & 0xFF;
++			DATA_GAP();
++			e->hi = 1;
++		}
++	}
++	else
++	{
++		for(k = 0; k < n; k++)
++		{
++			if(e->flags & USB_IOFLAG_LNK)
++			{
++				nextNode(e);
++				if(e->nodeLeft == 0) { d12Write(0); continue; }	// list too short
++				e->nodeLeft--;
++			}
++			if(e->hi) { d12Write(*e->p >> 8); e->p++; e->hi = 0; }
++			else      { d12Write(*e->p & 0xFF); e->hi = 1; }
++		}
++	}
++	d12Cmd(D12_VALIDATE);
++
++	e->left -= n;
++	e->lastFull = (n == max);
++}
++
++#pragma CODE_SECTION(readPacket, ".usb_code")
++// OUT: read the selected D12 buffer into the transaction. Returns its length.
++static unsigned short readPacket(D12_EP *e)
++{
++	unsigned short	n, k, take, d;
++
++	d12Cmd(D12_RW_BUFFER);
++	d12Read();
++	n = d12Read();
++	take = (n < e->left) ? n : e->left;
++
++	if(e->hi == 0)
++	{
++		Uint16 *p = e->p;
++		for(k = take >> 1; k; k--)
++		{
++			d = DATA_port & 0xFF;
++			DATA_GAP();
++			*p++ = d | ((DATA_port & 0xFF) << 8);
++			DATA_GAP();
++		}
++		e->p = p;
++		if(take & 1) { *e->p = d12Read(); e->hi = 1; }
++	}
++	else
++	{
++		for(k = 0; k < take; k++)
++		{
++			d = d12Read();
++			if(e->hi) { *e->p = (*e->p & 0xFF) | (d << 8); e->p++; e->hi = 0; }
++			else      { *e->p = d; e->hi = 1; }
++		}
++	}
++	for(k = take; k < n; k++) d12Read();	// more than posted: dropped
++	d12Cmd(D12_CLEAR_BUFFER);
++
++	e->left -= take;
++	e->got += take;
++	return n;
++}
++
++#pragma CODE_SECTION(signal, ".usb_code")
++static void signal(USB_EpHandle hEp, unsigned short ev)
++{
++	if(hEp == NULL || !(hEp->EventMask & ev)) return;
++	hEp->EventFlag |= ev;
++	if(hEp->Fxn) hEp->Fxn();
++}
++
++#pragma CODE_SECTION(service, ".usb_code")
++// Move data for all posted transactions as far as the D12 buffers allow.
++// Returns the endpoints whose transaction finished (bit per index).
++static unsigned short service(void)
++{
++	unsigned short idx, done = 0;
++
++	for(idx = 0; idx < NEP; idx++)
++	{
++		D12_EP *e = &d12ep[idx];
++
++		if(!e->active || e->stalled || e->hEp == NULL) continue;
++
++		if(idx & 1)
++		{
++			// IN: fill empty buffers
++			unsigned short guard;
++			// single buffer: Select Endpoint is reliable, resync the count
++			if(e->busy && EP_BUFS(idx) == 1 && !(d12Select(idx) & 1)) e->busy = 0;
++			for(guard = 0; guard < EP_BUFS(idx); guard++)
++			{
++				if(e->left == 0 && !e->zlp) break;
++				if(e->busy >= EP_BUFS(idx)) break;
++				if(d12Select(idx) & 1) break;			// full
++				if(e->left == 0)
++				{
++					d12Cmd(D12_RW_BUFFER); d12Write(0); d12Write(0); d12Cmd(D12_VALIDATE);
++					e->zlp = 0;
++				}
++				else
++				{
++					writePacket(idx, e);
++					if(e->left == 0 && e->lastFull && !(e->flags & USB_IOFLAG_NOSHORT)) e->zlp = 1;
++				}
++				e->busy++;
++				if(e->left == 0 && !e->zlp) { e->active = 0; done |= 1 << idx; break; }
++			}
++		}
++		else
++		{
++			// OUT: empty the buffers that hold packets
++			if(e->pkts == 0 && (d12Select(idx) & 1)) e->pkts = 1;
++			while(e->pkts)
++			{
++				unsigned short n, w;
++				// the buffer must show full (the TI library waits for it)
++				for(w = 0; w < 200; w++) if(d12Select(idx) & 1) break;
++				if(w == 200) { e->pkts = 0; break; }	// nothing there after all
++				n = readPacket(e);
++				e->pkts--;
++				if(e->left == 0 || n < e->hEp->MaxPktSiz)
++				{
++					*e->start = e->got;
++					e->active = 0;
++					done |= 1 << idx;
++					break;
++				}
++			}
++		}
++	}
++	return done;
++}
++
++#pragma CODE_SECTION(abortEp, ".usb_code")
++static void abortEp(unsigned short idx)
++{
++	d12ep[idx].active = 0;
++	d12ep[idx].left = 0;
++	d12ep[idx].zlp = 0;
++}
++
++#pragma CODE_SECTION(readSetup, ".usb_code")
++// A SETUP packet is in EP0 OUT: read it, acknowledge it on both EP0 halves.
++static void readSetup(void)
++{
++	unsigned short b[8], n, k;
++
++	d12Select(0);
++	d12Cmd(D12_RW_BUFFER);
++	d12Read();
++	n = d12Read();
++	for(k = 0; k < 8; k++) b[k] = (k < n) ? d12Read() : 0;
++	for( ; k < n; k++) d12Read();
++	d12Select(0);
++	d12Cmd(D12_ACK_SETUP);
++	d12Cmd(D12_CLEAR_BUFFER);
++	d12Select(1);
++	d12Cmd(D12_ACK_SETUP);
++
++	// A new SETUP ends whatever EP0 was doing; EP0 is unstalled by it.
++	abortEp(0); abortEp(1);
++	d12ep[0].stalled = d12ep[1].stalled = 0;
++	d12ep[0].pkts = d12ep[1].busy = 0;
++
++	d12setup.bmRequestType	= b[0];
++	d12setup.bRequest		= b[1];
++	d12setup.wValue			= b[2] | (b[3] << 8);
++	d12setup.wIndex			= b[4] | (b[5] << 8);
++	d12setup.wLength		= b[6] | (b[7] << 8);
++	d12setup.New			= 1;
++}
++
++/*-- the interrupt task -----------------------------------------------------*/
++#pragma CODE_SECTION(USB_task, ".usb_code")
++///
++/// Called by USB_isr_handler for each D12 interrupt (and each post). Runs
++/// until the D12 has nothing pending, so its interrupt line goes inactive
++/// (the DSP interrupt is edge triggered).
++///
++void USB_task(void)
++{
++	for(;;)
++	{
++		unsigned short ir, done, idx;
++		unsigned short setup = 0, reset = 0;
++
++		d12Cmd(D12_READ_IRQ);
++		ir = d12Read();
++		ir |= d12Read() << 8;
++
++		if(ir & 0x40)
++		{
++			// bus reset: everything stops
++			for(idx = 0; idx < NEP; idx++)
++			{
++				abortEp(idx);
++				d12ep[idx].stalled = 0;
++				d12ep[idx].pkts = d12ep[idx].busy = 0;
++			}
++			reset = 1;
++		}
++		for(idx = 0; idx < NEP; idx++)
++		{
++			if(ir & (1 << idx))
++			{
++				D12_EP *		e = &d12ep[idx];
++				unsigned short	st, n;
++
++				d12Cmd(D12_LAST_STATUS + idx);
++				st = d12Read();
++				if(idx == 0 && (st & 0x20)) { setup = 1; continue; }
++				// a packet was received / sent (bit 0, no error code)
++				if(!(st & 0x01) || (st & 0x1E)) continue;
++				n = 1;
++				if(idx & 1) e->busy = (e->busy > n) ? e->busy - n : 0;
++				else
++				{
++					e->pkts += n;
++					if(e->pkts > EP_BUFS(idx)) e->pkts = EP_BUFS(idx);
++				}
++			}
++		}
++		if(setup) readSetup();
++
++		done = service();
++
++		// Events in endpoint order: EP0 (control task) before EP2.
++		if(reset)
++		{
++			for(idx = 0; idx < NEP; idx++) signal(d12ep[idx].hEp, USB_EVENT_RESET);
++		}
++		if(setup) signal(d12ep[0].hEp, USB_EVENT_SETUP);
++		for(idx = 0; idx < NEP; idx++)
++			if(done & (1 << idx)) signal(d12ep[idx].hEp, USB_EVENT_EOT);
++
++		if((ir & 0xFF) == 0 && done == 0) break;
++	}
++}
++
++/*-- API --------------------------------------------------------------------*/
++#pragma CODE_SECTION(USB_init, ".usb_code")
++USB_Boolean USB_init(void)
++{
++	unsigned short idx;
++	for(idx = 0; idx < NEP; idx++)
++	{
++		abortEp(idx);
++		d12ep[idx].hEp = NULL;
++		d12ep[idx].stalled = 0;
++		d12ep[idx].pkts = d12ep[idx].busy = 0;
++	}
++	d12setup.New = 0;
++	d12remoteWakeup = USB_FALSE;
++	d12configured = 0;
++	return USB_TRUE;
++}
++
++#pragma CODE_SECTION(USB_initEndptObj, ".usb_code")
++USB_Boolean USB_initEndptObj(USB_DevNum DevNum, USB_EpHandle hEp, USB_EpNum EpNum,
++							 USB_XferType XferType, Uint16 MaxPktSiz, Uint16 EvMsk,
++							 USB_EVENT_ISR Fxn)
++{
++	unsigned short idx;
++
++	hEp->EpNum		= EpNum;
++	hEp->XferType	= XferType;
++	hEp->MaxPktSiz	= MaxPktSiz;
++	hEp->EventMask	= EvMsk;
++	hEp->Fxn		= Fxn;
++	hEp->DataFlags	= 0;
++	hEp->Status		= 0;
++	hEp->EventFlag	= 0;
++	idx = epIndex(hEp);
++	if(idx >= NEP) return USB_FALSE;
++	TSK_disable();
++	d12ep[idx].hEp = hEp;
++	abortEp(idx);
++	TSK_enable();
++	return USB_TRUE;
++}
++
++#pragma CODE_SECTION(USB_setParams, ".usb_code")
++USB_Boolean USB_setParams(USB_DevNum DevNum, USB_EpHandle hEpObj[], Uchar PSofTmrCnt)
++{
++	unsigned short ii;
++
++	TSK_disable();
++	for(ii = 0; hEpObj[ii] != NULL; ii++)
++	{
++		unsigned short idx = epIndex(hEpObj[ii]);
++		if(idx < NEP) { d12ep[idx].hEp = hEpObj[ii]; abortEp(idx); }
++	}
++	TSK_enable();
++	return USB_TRUE;
++}
++
++#pragma CODE_SECTION(USB_connectDev, ".usb_code")
++void USB_connectDev(USB_DevNum DevNum)
++{
++	TSK_disable();
++	d12Cmd(D12_READ_IRQ);			// drop anything pending
++	d12Read();
++	d12Read();
++	d12Cmd(D12_SET_MODE);
++	d12Write(D12_MODE_CONNECT);
++	TSK_enable();
++}
++
++#pragma CODE_SECTION(USB_disconnectDev, ".usb_code")
++void USB_disconnectDev(USB_DevNum DevNum)
++{
++	TSK_disable();
++	d12Cmd(D12_SET_MODE);
++	d12Write(D12_MODE_DISCONNECT);
++	TSK_enable();
++}
++
++#pragma CODE_SECTION(USB_postTransaction, ".usb_code")
++USB_Boolean USB_postTransaction(USB_EpHandle hEp, Uint16 ByteCnt, void *Data, USB_IOFLAGS Flags)
++{
++	unsigned short	idx = epIndex(hEp);
++	D12_EP *		e = &d12ep[idx];
++
++	if(idx >= NEP) return USB_FALSE;
++
++	TSK_disable();
++	e->flags	= Flags;
++	e->left		= ByteCnt;
++	e->got		= 0;
++	e->hi		= 0;
++	e->lastFull	= 0;
++	e->nodeLeft	= 0;
++	e->node		= NULL;
++	if(Flags & USB_IOFLAG_LNK)
++	{
++		e->node	= (USB_DataStruct *)Data;
++		e->p	= NULL;
++		e->start = NULL;
++	}
++	else
++	{
++		e->start = (Uint16 *)Data;
++		e->p	 = (Data != NULL) ? (Uint16 *)Data + 1 : NULL;
++	}
++	if(e->start == NULL) e->start = &e->got;	// OUT count goes nowhere
++	// IN with nothing to send: one zero-length packet.
++	e->zlp		= ((idx & 1) && ByteCnt == 0) ? 1 : 0;
++	e->active	= 1;
++	hEp->EventFlag &= ~USB_EVENT_EOT;
++	TSK_enable();
++
++	SEM_post(SEM_usb);			// USB_task moves the data
++	return USB_TRUE;
++}
++
++#pragma CODE_SECTION(USB_isTransactionDone, ".usb_code")
++USB_Boolean USB_isTransactionDone(USB_EpHandle hEp)
++{
++	return d12ep[epIndex(hEp)].active ? USB_FALSE : USB_TRUE;
++}
++
++#pragma CODE_SECTION(USB_bytesRemaining, ".usb_code")
++USB_BYTE_COUNT USB_bytesRemaining(USB_EpHandle hEp)
++{
++	return d12ep[epIndex(hEp)].left;
++}
++
++#pragma CODE_SECTION(USB_abortTransaction, ".usb_code")
++USB_Boolean USB_abortTransaction(USB_EpHandle hEp)
++{
++	TSK_disable();
++	abortEp(epIndex(hEp));
++	TSK_enable();
++	return USB_TRUE;
++}
++
++#pragma CODE_SECTION(USB_abortAllTransaction, ".usb_code")
++USB_Boolean USB_abortAllTransaction(USB_DevNum DevNum)
++{
++	unsigned short idx;
++	TSK_disable();
++	for(idx = 0; idx < NEP; idx++) abortEp(idx);
++	TSK_enable();
++	return USB_TRUE;
++}
++
++#pragma CODE_SECTION(USB_getEvents, ".usb_code")
++USB_EVENT_MASK USB_getEvents(USB_EpHandle hEp)
++{
++	USB_EVENT_MASK ev;
++	TSK_disable();
++	ev = hEp->EventFlag;
++	hEp->EventFlag = 0;
++	TSK_enable();
++	return ev;
++}
++
++#pragma CODE_SECTION(USB_peekEvents, ".usb_code")
++USB_EVENT_MASK USB_peekEvents(USB_EpHandle hEp)
++{
++	return hEp->EventFlag;
++}
++
++#pragma CODE_SECTION(USB_getSetupPacket, ".usb_code")
++USB_Boolean USB_getSetupPacket(USB_DevNum DevNum, USB_SetupStruct *USB_Setup)
++{
++	TSK_disable();
++	*USB_Setup = d12setup;
++	d12setup.New = 0;
++	TSK_enable();
++	return USB_TRUE;
++}
++
++// Stall changes go to the D12 from USB_task's context only through these
++// short command pairs; they are called from the control and storage tasks,
++// so task switching is held off around them (USB_task must not be in the
++// middle of a D12 command sequence).
++#pragma CODE_SECTION(USB_stallEndpt, ".usb_code")
++void USB_stallEndpt(USB_EpHandle hEp)
++{
++	unsigned short idx = epIndex(hEp);
++	TSK_disable();
++	d12ep[idx].stalled = 1;
++	d12Cmd(D12_SET_EP_STATUS + idx);
++	d12Write(1);
++	TSK_enable();
++}
++
++#pragma CODE_SECTION(USB_clearEndptStall, ".usb_code")
++void USB_clearEndptStall(USB_EpHandle hEp)
++{
++	unsigned short idx;
++	if(hEp == NULL) return;
++	idx = epIndex(hEp);
++	TSK_disable();
++	d12Cmd(D12_SET_EP_STATUS + idx);
++	d12Write(0);
++	d12ep[idx].stalled = 0;
++	TSK_enable();
++	SEM_post(SEM_usb);			// resume a transaction held by the stall
++}
++
++#pragma CODE_SECTION(USB_getEndptStall, ".usb_code")
++USB_Boolean USB_getEndptStall(USB_EpHandle hEp)
++{
++	if(hEp == NULL) return USB_FALSE;
++	return d12ep[epIndex(hEp)].stalled ? USB_TRUE : USB_FALSE;
++}
++
++#pragma CODE_SECTION(USB_epNumToHandle, ".usb_code")
++USB_EpHandle USB_epNumToHandle(USB_DevNum DevNum, Uchar Endpt)
++{
++	// USB endpoint address: bit 7 = IN, bits 0-3 = number
++	unsigned short idx = (Endpt & 0x0F) * 2 + ((Endpt & 0x80) ? 1 : 0);
++	return (idx < NEP) ? d12ep[idx].hEp : NULL;
++}
++
++#pragma CODE_SECTION(USB_setDevAddr, ".usb_code")
++void USB_setDevAddr(USB_DevNum DevNum, Uchar addr)
++{
++	TSK_disable();
++	d12Cmd(D12_SET_ADDRESS);
++	d12Write(0x80 | (addr & 0x7F));
++	TSK_enable();
++}
++
++#pragma CODE_SECTION(USB_setConfiguration, ".usb_code")
++void USB_setConfiguration(USB_DevNum DevNum, Uint16 ConfVal)
++{
++	TSK_disable();
++	d12configured = ConfVal ? 1 : 0;
++	d12Cmd(D12_SET_EP_ENABLE);
++	d12Write(d12configured);
++	TSK_enable();
++}
++
++#pragma CODE_SECTION(USB_setRemoteWakeup, ".usb_code")
++void USB_setRemoteWakeup(USB_DevNum DevNum, USB_Boolean RmtWkpStat)
++{
++	d12remoteWakeup = RmtWkpStat;
++}
++
++#pragma CODE_SECTION(USB_getRemoteWakeupStat, ".usb_code")
++USB_Boolean USB_getRemoteWakeupStat(USB_DevNum DevNum)
++{
++	return d12remoteWakeup;
++}
++
+diff --git a/open_src_fw/source/USB/USB_main.c b/open_src_fw/source/USB/USB_main.c
+index 4eb4306..a59fc86 100644
+--- a/open_src_fw/source/USB/USB_main.c
++++ b/open_src_fw/source/USB/USB_main.c
+@@ -169,7 +169,10 @@ void USB_createTask( void )
+ 	TSK_usbCtl = TSK_create((Fxn)USB_ctl_handler, &tskAttr);
+ 	USB_assert((UINT)TSK_usbCtl, USB_CREATETASK1);
+ 	
+-	tskAttr.priority  = 9;
++	// bobris: below USB_isr_handler (7), so USB keeps moving packets while
++	// this task reads or writes the disk (the disk waits spin). Safe with
++	// USB_d12drv.c: posting a transaction only updates memory.
++	tskAttr.priority  = 6;
+ 	tskAttr.stack     = STK_usbEp2;
+ 	tskAttr.stacksize = STK_USBEP2;
+ 	TSK_usbEp2 = TSK_create((Fxn)USB_msc_handler, &tskAttr);
 diff --git a/open_src_fw/source/USB/USB_msc.c b/open_src_fw/source/USB/USB_msc.c
-index 39c60ab..2094d32 100644
+index 39c60ab..09f4c66 100644
 --- a/open_src_fw/source/USB/USB_msc.c
 +++ b/open_src_fw/source/USB/USB_msc.c
-@@ -622,6 +622,21 @@ void USB_ep2(USB_EpHandle USB_in, USB_EpHandle USB_out)
+@@ -26,6 +26,7 @@
+ #include "string.h"
+ #include <sts.h>
+ #include "usb_assert.h"
++#include "../HDD/hdd.h"
+ 
+ /*-- LOCAL DEFINITIONS ------------------------------------------------------*/
+ 
+@@ -255,8 +256,21 @@ unsigned short	media_buffer[FAT_WORDS_PER_PHY_SECTOR+1];
+ unsigned short	media_buffer2[FAT_WORDS_PER_PHY_SECTOR+1];
+ unsigned short	*media_buffer_ptr = &media_buffer[MB_0];
+ 
++// bobris: writes arrive in chunks of up to USB_WR_SECS sectors, two
++// buffers: the next chunk comes in over USB while the last one is written
++// (the original took one sector, wrote it, then asked for the next).
++// Word 0 of each buffer is not transferred (USB_postTransaction).
+ #define MWB_0 1
+-unsigned short	media_write_buffer[FAT_WORDS_PER_PHY_SECTOR+1];
++#define USB_WR_SECS		32
++unsigned short	media_write_buffer[2][USB_WR_SECS*FAT_WORDS_PER_PHY_SECTOR+1];
++static unsigned short	wrBuf;				/* buffer the pending chunk goes to */
++static unsigned short	wrPendCount;		/* sectors in the pending chunk */
++static unsigned long	wrPendLba;
++// Reads use the same two buffers: the next chunk is read from the disk
++// while the last one goes out over USB.
++static unsigned short	rdBuf;				/* buffer holding the next chunk to send */
++static unsigned short	rdReadyCount;		/* sectors in it (0 = none) */
++static unsigned short	rdToRead;			/* sectors not yet read from the disk */
+ unsigned long	dCBWDataTransferLength;
+ int 			activityPresentFlag = 0; /* Used by LCD code to indicate USB cable present */
+ 
+@@ -622,6 +636,21 @@ void USB_ep2(USB_EpHandle USB_in, USB_EpHandle USB_out)
  						break;
  			  		}
  
@@ -9587,7 +9577,7 @@ index 39c60ab..2094d32 100644
  					case SCSI_COMMAND_VERIFY_10:
  					{
  						//DEBUGLOG_printfArg2("USB_ep2: COMMAND VERIFY\n",0,0);
-@@ -640,7 +655,14 @@ void USB_ep2(USB_EpHandle USB_in, USB_EpHandle USB_out)
+@@ -640,7 +669,14 @@ void USB_ep2(USB_EpHandle USB_in, USB_EpHandle USB_out)
  						scsi_sense_data[SSD_2] = SCSI_SENSEKEY_ILLEGAL_REQUEST;
  						scsi_sense_data[SSD_7] = SCSI_ASC_INVALID_COMMAND_OPERATION_CODE;
  				
@@ -9603,6 +9593,259 @@ index 39c60ab..2094d32 100644
  						{
  						/*---------------------------------------------
  						 Host is expecting data from the device--need
+@@ -770,109 +806,122 @@ void USB_ep2(USB_EpHandle USB_in, USB_EpHandle USB_out)
+ 	}
+ }
+ 
++#pragma CODE_SECTION(_readChunk, ".usb_code")
++// Read the next chunk (up to USB_WR_SECS sectors) from the medium into
++// buffer b. media_lba is the next sector to read.
++static void _readChunk(unsigned short lun, unsigned short b)
++{
++	unsigned short	n = rdToRead, ii;
++	unsigned short *p = &media_write_buffer[b][MWB_0];
++
++	if(n > USB_WR_SECS) n = USB_WR_SECS;
++	if(LogicUnit.readSec[lun] == HDD__rdSec)
++		HDD__readSecsUsb(media_lba, n, p, TRUE);
++	else
++		for(ii = 0; ii < n; ii++)
++			LogicUnit.readSec[lun](media_lba + ii, p + (unsigned long)ii * FAT_WORDS_PER_PHY_SECTOR, TRUE);
++	media_lba += n;
++	rdToRead -= n;
++	rdReadyCount = n;
++}
++
+ #pragma CODE_SECTION(ExecuteRead, ".usb_code")
+ //---------------------------------------------------------------------------------------
+-//---------------------------------------------------------------------------------------
++// bobris: READ_10 data stage in chunks of up to USB_WR_SECS sectors; the
++// next chunk is read while the last one goes out (the original sent one
++// sector per transaction, reading one sector ahead).
++// media_lba_count = sectors not yet handed to USB; 0 = last chunk posted.
+ //---------------------------------------------------------------------------------------
+ void ExecuteRead( USB_EpHandle USB_in, int First, unsigned short lun ) 
+ {
+-	unsigned short ii;
+-
+ 	if ( First ) 
+ 	{
+-		// The very 1st time this function being called to read
+-		// the 1st sector of data. Do initialization here.
+ 		media_lba = ((unsigned long)(cbw[CBW_8]>>8))<<24;
+ 		media_lba |= ((unsigned long)(cbw[CBW_9]&0xFF))<<16;
+ 		media_lba |= ((unsigned long)(cbw[CBW_9]>>8))<<8;
+ 		media_lba |= ((unsigned long)(cbw[CBW_10]&0xFF));
+ 		media_lba_count = (cbw[CBW_11]<<8)|(cbw[CBW_11]>>8);
+ 
+-		// dCBWDataTransferLength passed through CBW SHOULD
+-		// = media_lba_count (sector) * 512 (bytes/sector),
+-		// if it's not equal then use dCBWDataTransferLength.
+ 		if (((unsigned long)media_lba_count)*0x200L > dCBWDataTransferLength )
+ 			media_lba_count = (unsigned short)(dCBWDataTransferLength / 0x200L);
+ 
+-			//DEBUGLOG_printfArg2("USB_ep2: READ_10 media_lba = 0x%04X%04X\n",
+-	  		//					(int)(media_lba>>16),(int)(media_lba&0xFFFFL));
+-			//DEBUGLOG_printfArg2("USB_ep2: READ_10 media_lba_count = 0x%04X\n",
+-	  		//					media_lba_count,0);
+-			cached_media_lba = FAT_INVALIDSEC;
+-	}	// end of 1st time entry init
+-
++		cached_media_lba = FAT_INVALIDSEC;
++		rdToRead = media_lba_count;
++		rdReadyCount = 0;
++		rdBuf = 0;
++		if(rdToRead) _readChunk(lun, rdBuf);
++	}
+ 
+-	if ( USB_isTransactionDone(USB_in) ) 
++	if ( media_lba_count && USB_isTransactionDone(USB_in) ) 
+ 	{
+-		if( media_lba == cached_media_lba )
+-		{
+-			if( media_buffer_ptr == &media_buffer[MB_0] )
+-				media_buffer_ptr = &media_buffer2[MB_0];
+-			else
+-				media_buffer_ptr = &media_buffer[MB_0];
+-		}
+-		else 
+-		{
+-			LogicUnit.readSec[lun]( media_lba, media_buffer_ptr, TRUE );
+-			cached_media_lba = media_lba;
+-		}
++		unsigned long	bytes;
++		unsigned short	n;
+ 
+-		if(0x200L < dCBWDataTransferLength)
+-			ii = 0x200;
+-		else
+-			ii = (unsigned short)(dCBWDataTransferLength & 0xFFFFL);
++		if(rdReadyCount == 0) _readChunk(lun, rdBuf);
++		n = rdReadyCount;
+ 
+-		dCBWDataTransferLength -= (unsigned long)ii;
++		bytes = (unsigned long)n * 0x200L;
++		if(bytes > dCBWDataTransferLength) bytes = dCBWDataTransferLength;
++		dCBWDataTransferLength -= bytes;
+ 		csw[CSW_4] = (unsigned short)(dCBWDataTransferLength & 0xFFFFL);
+ 		csw[CSW_5] = (unsigned short)(dCBWDataTransferLength >> 16);
+-	
+-		USB_postTransaction(USB_in, ii, media_buffer_ptr-1, USB_IOFLAG_NOSHORT);
+-	
+-		media_lba++;
+-		if(media_lba_count > 0)	
+-		{
+-			// There are more than 1 sector of
+-			// data to be read and sent.
+-			media_lba_count--;
+-			if( media_lba != cached_media_lba ) 
+-			{
+-				if(media_buffer_ptr == &media_buffer[MB_0])
+ 
+-					LogicUnit.readSec[lun]( media_lba, &media_buffer2[MB_0], TRUE );
+-				else
+-					LogicUnit.readSec[lun]( media_lba, &media_buffer[MB_0], TRUE );
++		USB_postTransaction(USB_in, (unsigned short)bytes, &media_write_buffer[rdBuf][0], USB_IOFLAG_NOSHORT);
++		media_lba_count -= n;
+ 
+-				cached_media_lba = media_lba;
+-			}
+-		}
+-		else 
+-		{
+-			cached_media_lba = FAT_INVALIDSEC;
+-		}
+-		
+-		//DEBUGLOG_printfArg2("USB_ep2: READ_10 TransferLength = 0x%04X%04X\n",
+-	  	//				    (int)(dCBWDataTransferLength>>16),(int)(dCBWDataTransferLength&0xFFFFL));
+-		//DEBUGLOG_printfArg2("USB_ep2: READ_10 media_lba = 0x%04X%04X\n",
+-	  	//					(int)(media_lba>>16),(int)(media_lba&0xFFFFL));
+-		//DEBUGLOG_printfArg2("USB_ep2: READ_10 media_lba_count = 0x%04X\n",
+-	  	//					media_lba_count,0);
++		// While that goes out, read the next chunk into the other buffer.
++		rdBuf ^= 1;
++		rdReadyCount = 0;
++		if(rdToRead) _readChunk(lun, rdBuf);
+ 	}
+ }
+ 
++#pragma CODE_SECTION(_writeChunk, ".usb_code")
++// Write a received chunk to the medium.
++static void _writeChunk(unsigned short lun, unsigned long lba, unsigned short n, unsigned short * p)
++{
++	unsigned short ii;
++
++	if(LogicUnit.writeSec[lun] == HDD__wrSec)
++		HDD__writeSecsUsb(lba, n, p, TRUE);
++	else
++		for(ii = 0; ii < n; ii++)
++			LogicUnit.writeSec[lun](lba + ii, p + (unsigned long)ii * FAT_WORDS_PER_PHY_SECTOR, TRUE);
++}
++
++#pragma CODE_SECTION(_postWriteChunk, ".usb_code")
++// Ask the host for the next chunk (up to USB_WR_SECS sectors) into wrBuf.
++static void _postWriteChunk(USB_EpHandle USB_out)
++{
++	unsigned short	n = media_write_lba_count;
++	unsigned long	bytes;
++
++	if(n > USB_WR_SECS) n = USB_WR_SECS;
++	bytes = (unsigned long)n * 0x200L;
++	if(bytes > dCBWDataTransferLength) bytes = dCBWDataTransferLength;
++
++	dCBWDataTransferLength -= bytes;
++	csw[CSW_4] = (unsigned short)(dCBWDataTransferLength & 0xFFFFL);
++	csw[CSW_5] = (unsigned short)(dCBWDataTransferLength >> 16);
++
++	USB_postTransaction(USB_out, (unsigned short)bytes, &media_write_buffer[wrBuf][0], USB_IOFLAG_NOSHORT);
++
++	bMedia_write_pending = 1;
++	wrPendLba = media_write_lba_next;
++	wrPendCount = n;
++	media_write_lba_next += n;
++	media_write_lba_count -= n;
++}
+ 
+ #pragma CODE_SECTION(ExecuteWrite, ".usb_code")
+ //---------------------------------------------------------------------------------------
+-//---------------------------------------------------------------------------------------
++// WRITE_10 data stage. bMedia_write_pending stays set until the last chunk
++// has been received and written; the CSW is sent after that.
+ //---------------------------------------------------------------------------------------
+ void ExecuteWrite(USB_EpHandle USB_out, int First,unsigned short lun) 
+ {
+-	unsigned short ii;
+-	
+ 	if ( First ) 
+ 	{
+-		// The very 1st time this function is called to write
+-		// the 1st sector of data. Do initialization here.
+-
+ 		media_write_lba_next = ((unsigned long)(cbw[CBW_8]>>8))<<24;
+ 		media_write_lba_next |= ((unsigned long)(cbw[CBW_9]&0xFF))<<16;
+ 		media_write_lba_next |= ((unsigned long)(cbw[CBW_9]>>8))<<8;
+@@ -882,49 +931,25 @@ void ExecuteWrite(USB_EpHandle USB_out, int First,unsigned short lun)
+ 
+ 		if(((unsigned long)media_write_lba_count)*0x200L > dCBWDataTransferLength)
+ 			media_write_lba_count = (unsigned short)(dCBWDataTransferLength/0x200L);
+-			
+-			//DEBUGLOG_printfArg2("USB_ep2: WRITE_10 media_write_lba_next = 0x%04X%04X\n",
+-	  		//				    (int)(media_write_lba_next>>16),(int)(media_write_lba_next&0xFFFFL));
+-			//DEBUGLOG_printfArg2("USB_ep2: WRITE_10 media_write_lba_count = 0x%04X\n",
+-	  		//					media_write_lba_count,0);
+-	}	// end of 1st time entry init
++		wrBuf = 0;
++	}
+ 
+ 	if( USB_isTransactionDone(USB_out) ) 
+ 	{
+ 		if ( bMedia_write_pending ) 
+ 		{
+-			bMedia_write_pending = 0;
+-			LogicUnit.writeSec[lun]( media_write_lba, &media_write_buffer[MWB_0], TRUE );
+-
+-			//DEBUGLOG_printfArg2("USB_ep2: WRITE_10 wrote sector 0x%04x, %d remaining\n",
+-			//					(unsigned short)(media_write_lba&0xFFFFL),media_write_lba_count);
+-		}
+-
+-		if ( media_write_lba_count > 0 ) 
+-		{
+-			if(0x200L < dCBWDataTransferLength)
+-				ii = 0x200;
+-			else
+-				ii = (unsigned short)(dCBWDataTransferLength & 0xFFFFL);
+-
+-			dCBWDataTransferLength -= (unsigned long)ii;
+-			csw[CSW_4] = (unsigned short)(dCBWDataTransferLength & 0xFFFFL);
+-			csw[CSW_5] = (unsigned short)(dCBWDataTransferLength >> 16);
++			// A chunk is in: ask for the next one into the other buffer
++			// first, then write this one while it arrives.
++			unsigned short	full = wrBuf;
++			unsigned short	n = wrPendCount;
++			unsigned long	lba = wrPendLba;
+ 
+-			USB_postTransaction(USB_out, ii, &media_write_buffer[0], USB_IOFLAG_NOSHORT);
+-				
+-			bMedia_write_pending = 1;
+-			media_write_lba = media_write_lba_next;
+-			media_write_lba_next++;
+-			media_write_lba_count--;
+-			
+-			//DEBUGLOG_printfArg2("USB_ep2: WRITE_10 TransferLength = 0x%04X%04X\n",
+-			//					(int)(dCBWDataTransferLength>>16),(int)(dCBWDataTransferLength&0xFFFFL));
+-			//DEBUGLOG_printfArg2("USB_ep2: WRITE_10 media_write_lba_next = 0x%04X%04X\n",
+-			//					(int)(media_write_lba_next>>16),(int)(media_write_lba_next&0xFFFFL));
+-			//DEBUGLOG_printfArg2("USB_ep2: WRITE_10 media_write_lba_count = 0x%04X\n",
+-			//					media_write_lba_count,0);
++			bMedia_write_pending = 0;
++			wrBuf ^= 1;
++			if ( media_write_lba_count > 0 ) _postWriteChunk(USB_out);
++			_writeChunk(lun, lba, n, &media_write_buffer[full][MWB_0]);
+ 		}
++		else if ( media_write_lba_count > 0 ) _postWriteChunk(USB_out);
+ 	}
+ }
+ 
 diff --git a/open_src_fw/source/feature.h b/open_src_fw/source/feature.h
 index 37e9d2b..f6ec3fe 100644
 --- a/open_src_fw/source/feature.h
@@ -9645,7 +9888,7 @@ index ba0bb18..b6adeb9 100644
 +;; bobris: keep an even number of characters (Properties appends the USB 2.0
 +;; backpack version after the last packed word).
 +;; bobris: 2.29 = one above the last official release (2.28); the code base is 2.23.
-+_text_OSversion:	.pstring "2.29-bobris3"
++_text_OSversion:	.pstring "2.29-bobris4"
  					.word	0
  
  ;-------------------------------------------------------------------------------

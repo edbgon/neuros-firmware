@@ -35,6 +35,10 @@ WMA made by ffmpeg doesn't play on any Neuros firmware, official ones
 included.
 
 Speed
+- USB transfers about two to three times faster: a new USB driver and
+  16 KB transfers with multi-sector disk access. Reading from the player
+  about 750 kB/s (was about 360), writing up to about 1 MB/s (was about
+  300), close to the USB 1.1 limit; the backpack sets the write speed.
 - Hot drawing code runs from on-chip RAM; faster screen refresh.
 - Multi-sector disk reads and writes, a sector cache (NAND and disk) and
   faster seeking in large files.

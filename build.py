@@ -49,7 +49,9 @@ OPT_FILES = os.environ.get("OPT_FILES", " ".join([
     "LCD_globals", "LCD_invRect", "LCD__loadData", "LCD_loadGraph", "LCD__paintRect",
     "LCD_printFld", "LCD_rdRect", "LCD_scroll", "LCD__wrRect", "LCD_wrRect",
     # bobris: FLAC decoder plug-in (pure computation, no hardware access)
-    "DECODER__flac"])).split()
+    "DECODER__flac",
+    # bobris: USB driver (packet loops; port accesses are ioport = volatile)
+    "USB_d12drv"])).split()
 
 ENV = dict(os.environ, WINEPREFIX=os.path.join(ROOT, "wineprefix"), WINEDEBUG="-all")
 # TI tools find headers/libraries through these, like CCS set them up.
