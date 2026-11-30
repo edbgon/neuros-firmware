@@ -72,6 +72,13 @@ measured against the faulty reading.
 If the player misbehaves after raising Bus Speed, hold **Down** while
 switching it on; that resets Bus Speed to Standard.
 
+## Music database
+
+The Neuros only plays files listed in its database, which is built on a
+computer. [neuros-db](https://github.com/edbgon/neuros-db) builds it from
+MP3, Ogg, WMA, WAV and FLAC files (Linux, Windows, macOS), and warns about
+files the player can't play.
+
 ## Downloads
 
 Put these four files in a folder called `downloads/` next to the scripts.
