@@ -39,7 +39,7 @@ CFLAGS = ["-q", "-u_DEBUG", "-mf", "-aw", "-v548"]
 # touch hardware/interrupt state); override with OPT_DIRS="all" or a list,
 # and OPT="" to turn it off.
 OPT = os.environ.get("OPT", "-o2").split()
-OPT_DIRS = os.environ.get("OPT_DIRS", "UI MENU FONT ICON DB NDB FAT TAG DCACHE").split()
+OPT_DIRS = os.environ.get("OPT_DIRS", "UI MENU FONT ICON DB NDB FAT TAG DCACHE FLAC").split()
 # Single files outside OPT_DIRS that also get the optimiser: the LCD
 # frame-buffer code. LCD_refresh, LCD_power and LCD_contrast drive the display
 # controller (port100d) and LCD_main touches interrupts; they keep the 2004
@@ -47,7 +47,9 @@ OPT_DIRS = os.environ.get("OPT_DIRS", "UI MENU FONT ICON DB NDB FAT TAG DCACHE")
 OPT_FILES = os.environ.get("OPT_FILES", " ".join([
     "LCD__charWidth", "LCD_controls", "LCD__copyBmp", "LCD__copyChar", "LCD_drawRect",
     "LCD_globals", "LCD_invRect", "LCD__loadData", "LCD_loadGraph", "LCD__paintRect",
-    "LCD_printFld", "LCD_rdRect", "LCD_scroll", "LCD__wrRect", "LCD_wrRect"])).split()
+    "LCD_printFld", "LCD_rdRect", "LCD_scroll", "LCD__wrRect", "LCD_wrRect",
+    # bobris: FLAC decoder plug-in (pure computation, no hardware access)
+    "DECODER__flac"])).split()
 
 ENV = dict(os.environ, WINEPREFIX=os.path.join(ROOT, "wineprefix"), WINEDEBUG="-all")
 # TI tools find headers/libraries through these, like CCS set them up.

@@ -46,3 +46,8 @@ form.
 
   The new Ogg page parser in this repository (`DECODER/vorbis/OGGV_stream.c`)
   is new code that uses Tremor's type definitions.
+
+The FLAC decoder (`DECODER/flac/`) is new code written for this firmware
+from the published FLAC format specification; no code from libFLAC or
+other FLAC decoders is used. It is under the same licence as the rest of
+the changes.

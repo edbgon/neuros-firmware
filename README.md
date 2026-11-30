@@ -11,6 +11,10 @@ downloads, so nothing from TI, SanDisk or Microsoft is redistributed here.
 ## What's new compared to 2.23
 
 Playback
+- FLAC playback (new decoder written for this firmware): mono or stereo,
+  8 to 48 kHz, 8 to 24 bit (played as 16 bit), standard block sizes (up
+  to 4608, what every common encoder writes). Fast forward and rewind
+  work. Files outside these limits (96 kHz, multichannel) are skipped.
 - Ogg Vorbis files with large pages or embedded cover art now play (they
   were skipped by every official firmware, 2.28 included).
 - Gapless playback between Ogg tracks and between MP3 tracks.
