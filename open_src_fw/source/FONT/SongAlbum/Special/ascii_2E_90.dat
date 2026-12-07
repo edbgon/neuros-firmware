@@ -1,0 +1,2 @@
+ascii_2E	.WORD	00A01H
+	.WORD	00100H

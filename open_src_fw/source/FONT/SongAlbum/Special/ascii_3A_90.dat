@@ -1,0 +1,2 @@
+ascii_3A	.WORD	00A01H
+	.WORD	02100H

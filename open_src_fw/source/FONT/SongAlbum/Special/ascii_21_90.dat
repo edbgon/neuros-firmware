@@ -1,0 +1,2 @@
+ascii_21	.WORD	00A01H
+	.WORD	0FD00H

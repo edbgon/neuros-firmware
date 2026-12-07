@@ -1,10 +1,17 @@
 /downloads/
-/open_src_fw/
-/buildtools_src/
 /ti/
 /wineprefix/
 /work/
 /out/
-/tools/
+/binutils/
+/work_binutils/
+# native tools build.py compiles from buildtools_src
+/tools/bootversion
+/tools/emuflash
+/tools/hexmerger
+/tools/image
+/tools/compat/
+# prebuilt Neuros libraries, unpacked from firmware.zip by prepare.py (optional)
+/open_src_fw/ccs_projects/Main_APP/Neuros200/LIBs/
 __pycache__/
 /dist/

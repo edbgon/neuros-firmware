@@ -1,0 +1,2 @@
+i_lc	.WORD	00A01H
+	.WORD	0BF00H

@@ -1,0 +1,2 @@
+ascii_7C	.WORD	00A01H
+	.WORD	000C0H

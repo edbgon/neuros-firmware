@@ -1,0 +1,368 @@
+diff -ru binutils-2.34.orig/bfd/coffcode.h binutils-2.34/bfd/coffcode.h
+--- binutils-2.34.orig/bfd/coffcode.h
++++ binutils-2.34/bfd/coffcode.h
+@@ -3499,9 +3499,17 @@
+ 	      /* We do not need to use snprintf here as we have already verfied
+ 		 that string_size is not too big, plus we have an overlarge
+ 		 buffer, just in case.  */
++#ifdef TICOFF
++	      /* bobris: TI writes long section names like long symbol
++		 names: four zero bytes, then the string table offset.  */
++	      (void) s_name_buf;
++	      memset (section.s_name, 0, SCNNMLEN);
++	      H_PUT_32 (abfd, string_size, section.s_name + 4);
++#else
+ 	      sprintf (s_name_buf, "/%lu", (unsigned long) string_size);
+ 	      /* Then strncpy takes care of any padding for us.  */
+ 	      strncpy (section.s_name, s_name_buf, SCNNMLEN);
++#endif
+ 	      string_size += len + 1;
+ 	      long_section_names = TRUE;
+ 	    }
+diff -ru binutils-2.34.orig/bfd/coffgen.c binutils-2.34/bfd/coffgen.c
+--- binutils-2.34.orig/bfd/coffgen.c
++++ binutils-2.34/bfd/coffgen.c
+@@ -96,6 +96,26 @@
+ 	}
+     }
+ 
++  /* bobris: TI's long section names: four zero bytes, then the string
++     table offset (as for symbols).  */
++  if (name == NULL
++      && bfd_get_arch (abfd) == bfd_arch_tic54x
++      && bfd_coff_set_long_section_names (abfd, bfd_coff_long_section_names (abfd))
++      && hdr->s_name[0] == 0 && hdr->s_name[1] == 0
++      && hdr->s_name[2] == 0 && hdr->s_name[3] == 0
++      && H_GET_32 (abfd, hdr->s_name + 4) != 0)
++    {
++      long strindex = H_GET_32 (abfd, hdr->s_name + 4);
++      const char *strings = _bfd_coff_read_string_table (abfd);
++
++      if (strings == NULL || (bfd_size_type) strindex >= obj_coff_strings_len (abfd))
++	return FALSE;
++      name = (char *) bfd_alloc (abfd, (bfd_size_type) strlen (strings + strindex) + 1);
++      if (name == NULL)
++	return FALSE;
++      strcpy (name, strings + strindex);
++    }
++
+   if (name == NULL)
+     {
+       /* Assorted wastage to null-terminate the name, thanks AT&T! */
+diff -ru binutils-2.34.orig/bfd/coff-tic54x.c binutils-2.34/bfd/coff-tic54x.c
+--- binutils-2.34.orig/bfd/coff-tic54x.c
++++ binutils-2.34/bfd/coff-tic54x.c
+@@ -329,6 +329,9 @@
+    BADMAG.  */
+ #define BADMAG(x) COFF2_BADMAG(x)
+ 
++/* bobris: long section names, the TI way (see coffcode.h, coffgen.c).  */
++#define COFF_LONG_SECTION_NAMES
++
+ #ifndef bfd_pe_print_pdata
+ #define bfd_pe_print_pdata	NULL
+ #endif
+diff -ru binutils-2.34.orig/bfd/config.bfd binutils-2.34/bfd/config.bfd
+--- binutils-2.34.orig/bfd/config.bfd
++++ binutils-2.34/bfd/config.bfd
+@@ -427,8 +427,8 @@
+     ;;
+ 
+   c54x*-*-*coff* | tic54x-*-*coff*)
+-    targ_defvec=tic54x_coff1_vec
+-    targ_selvecs="tic54x_coff1_beh_vec tic54x_coff2_vec tic54x_coff2_beh_vec tic54x_coff0_vec tic54x_coff0_beh_vec"
++    targ_defvec=tic54x_coff2_vec
++    targ_selvecs="tic54x_coff1_beh_vec tic54x_coff1_vec tic54x_coff2_beh_vec tic54x_coff0_vec tic54x_coff0_beh_vec"
+     targ_underscore=yes
+     ;;
+ 
+diff -ru binutils-2.34.orig/gas/config/obj-coff.h binutils-2.34/gas/config/obj-coff.h
+--- binutils-2.34.orig/gas/config/obj-coff.h
++++ binutils-2.34/gas/config/obj-coff.h
+@@ -120,7 +120,7 @@
+ 
+ #ifdef TC_TIC54X
+ #include "coff/tic54x.h"
+-#define TARGET_FORMAT "coff1-c54x"
++#define TARGET_FORMAT "coff2-c54x"  /* bobris: TI writes COFF2 */
+ #endif
+ 
+ #ifdef TC_MCORE
+diff -ru binutils-2.34.orig/gas/config/tc-tic54x.c binutils-2.34/gas/config/tc-tic54x.c
+--- binutils-2.34.orig/gas/config/tc-tic54x.c
++++ binutils-2.34/gas/config/tc-tic54x.c
+@@ -445,6 +445,87 @@
+       boundary.
+       (not yet implemented).  */
+ 
++/* bobris: .bss and .usect places the way asm500 does: an aligned item
++   goes to the next aligned offset and the words skipped become a hole;
++   an unaligned item goes into the first hole it fits, else at the end.
++   Returns the offset (words) in SEG and grows SEG as needed.  */
++#define UALLOC_HOLES 64
++struct tic54x_ualloc
++{
++  segT seg;
++  int end;
++  int nholes;
++  int hole_at[UALLOC_HOLES], hole_n[UALLOC_HOLES];
++  struct tic54x_ualloc *next;
++};
++static struct tic54x_ualloc *ualloc_list;
++
++static int
++tic54x_uallocate (segT seg, int words, int align)
++{
++  struct tic54x_ualloc *u;
++  int pos = -1, i;
++
++  /* asm500 aligns on a long word for a 4th argument of 1 as for 2.  */
++  if (align == 1)
++    align = 2;
++  for (u = ualloc_list; u != NULL && u->seg != seg; u = u->next)
++    ;
++  if (u == NULL)
++    {
++      u = XCNEW (struct tic54x_ualloc);
++      u->seg = seg;
++      u->next = ualloc_list;
++      ualloc_list = u;
++    }
++  if (align <= 1)
++    for (i = 0; i < u->nholes; i++)
++      if (words > 0 && u->hole_n[i] >= words)
++	{
++	  pos = u->hole_at[i];
++	  u->hole_at[i] += words;
++	  u->hole_n[i] -= words;
++	  break;
++	}
++  if (pos < 0)
++    {
++      pos = u->end;
++      if (align > 1 && pos % align != 0)
++	{
++	  int pad = align - pos % align;
++
++	  if (u->nholes < UALLOC_HOLES)
++	    {
++	      u->hole_at[u->nholes] = pos;
++	      u->hole_n[u->nholes++] = pad;
++	    }
++	  pos += pad;
++	}
++    }
++  if (pos + words > u->end)
++    {
++      segT cur_seg = now_seg;
++      subsegT cur_subseg = now_subseg;
++      char *p;
++
++      subseg_set (seg, 0);
++      p = frag_var (rs_fill, 1, 1, (relax_substateT) 0, (symbolS *) NULL,
++		    (offsetT) (pos + words - u->end) * OCTETS_PER_BYTE, (char *) 0);
++      *p = 0;
++      subseg_set (cur_seg, cur_subseg);
++      u->end = pos + words;
++    }
++  if (align > 1)
++    {
++      int pow2 = 0;
++
++      while ((1 << pow2) < align)
++	pow2++;
++      record_alignment (seg, pow2);
++    }
++  return pos;
++}
++
+ static void
+ tic54x_bss (int x ATTRIBUTE_UNUSED)
+ {
+@@ -502,18 +583,11 @@
+   else
+     block = align = 0;
+ 
+-  subseg_set (bss_section, 0);
+   symbolP = symbol_find_or_make (name);
+-
+-  if (S_GET_SEGMENT (symbolP) == bss_section)
+-    symbol_get_frag (symbolP)->fr_symbol = (symbolS *) NULL;
+-
+-  symbol_set_frag (symbolP, frag_now);
+-  p = frag_var (rs_org, 1, 1, (relax_substateT) 0, symbolP,
+-		(offsetT) (words * OCTETS_PER_BYTE), (char *) 0);
+-  *p = 0;			/* Fill char.  */
+-
++  (void) p;
+   S_SET_SEGMENT (symbolP, bss_section);
++  symbol_set_frag (symbolP, &zero_address_frag);
++  S_SET_VALUE (symbolP, tic54x_uallocate (bss_section, words, align));
+ 
+   /* The symbol may already have been created with a preceding
+      ".globl" directive -- be careful not to step on storage class
+@@ -521,13 +595,6 @@
+   if (S_GET_STORAGE_CLASS (symbolP) != C_EXT)
+     S_SET_STORAGE_CLASS (symbolP, C_STAT);
+ 
+-  if (align)
+-    {
+-      /* s_align eats end of line; restore it */
+-      s_align_bytes (4);
+-      --input_line_pointer;
+-    }
+-
+   if (block)
+     bss_section->flags |= SEC_TIC54X_BLOCK;
+ 
+@@ -969,6 +1036,8 @@
+   if (type == 'l' || type == 'L')
+     {
+       frag_align (2, 0, 2);
++      /* bobris: asm500 also marks the section 2-word aligned.  */
++      record_alignment (now_seg, 1);
+       /* If there's a label, assign it to the first allocated word.  */
+       if (line_label != NULL)
+ 	{
+@@ -1170,7 +1239,8 @@
+ 	{
+ 	  name = demand_copy_C_string (&len);
+ 	  demand_empty_rest_of_line ();
+-	  name = concat (name, flags, (char *) NULL);
++	  /* bobris: keep the quotes, for TI subsections (".const:name").  */
++	  name = concat ("\"", name, "\"", flags, (char *) NULL);
+ 	}
+       else
+ 	{
+@@ -1393,29 +1463,21 @@
+   seg = subseg_new (name, 0);
+   flags = bfd_section_flags (seg) | SEC_ALLOC;
+ 
+-  if (alignment_flag)
+-    {
+-      /* s_align eats end of line; restore it.  */
+-      s_align_bytes (4);
+-      --input_line_pointer;
+-    }
+-
+-  if (line_label != NULL)
+-    {
+-      S_SET_SEGMENT (line_label, seg);
+-      symbol_set_frag (line_label, frag_now);
+-      S_SET_VALUE (line_label, frag_now_fix ());
+-      /* Set scl to label, since that's what TI does.  */
+-      if (S_GET_STORAGE_CLASS (line_label) != C_EXT)
+-	S_SET_STORAGE_CLASS (line_label, C_LABEL);
+-    }
+-
+   seg_info (seg)->bss = 1;	/* Uninitialized data.  */
++  {
++    int pos = tic54x_uallocate (seg, size, alignment_flag);
+ 
+-  p = frag_var (rs_fill, 1, 1,
+-		(relax_substateT) 0, (symbolS *) line_label,
+-		size * OCTETS_PER_BYTE, (char *) 0);
+-  *p = 0;
++    (void) p;
++    if (line_label != NULL)
++      {
++	S_SET_SEGMENT (line_label, seg);
++	symbol_set_frag (line_label, &zero_address_frag);
++	S_SET_VALUE (line_label, pos);
++	/* Set scl to label, since that's what TI does.  */
++	if (S_GET_STORAGE_CLASS (line_label) != C_EXT)
++	  S_SET_STORAGE_CLASS (line_label, C_LABEL);
++      }
++  }
+ 
+   if (blocking_flag)
+     flags |= SEC_TIC54X_BLOCK;
+@@ -1667,6 +1729,22 @@
+ 
+   ILLEGAL_WITHIN_STRUCT ();
+ 
++  /* bobris: asm500 fills the gap with NOP words (0xF495), in data
++     sections too; GNU filled it with zeros.  */
++  if (count > 0 && (count & (count - 1)) == 0
++      && (bfd_section_flags (now_seg) & SEC_LOAD) != 0)
++    {
++      static const char nop[2] = { (char) 0x95, (char) 0xf4 };
++      int pow2 = 1;
++
++      while ((1 << (pow2 - 1)) < count)
++	pow2++;
++      frag_align_pattern (pow2, nop, 2, 0);
++      /* the section alignment counts words, frag_align octets */
++      record_alignment (now_seg, pow2 - 1);
++      demand_empty_rest_of_line ();
++      return;
++    }
+   s_align_bytes (count << 1);
+ }
+ 
+@@ -1706,6 +1784,16 @@
+     {
+       /* If the expression value is relocatable, the field size *must*
+          be 16.  */
++      if (size == 32)
++	{
++	  /* bobris: a 32-bit field of an address (far function pointers in
++	     TI compiler output): stored like .long.  */
++	  frag_now->tc_frag_data = 0;
++	  emitting_long = 1;
++	  emit_expr (&expn, 4);
++	  emitting_long = 0;
++	  goto getout;
++	}
+       if (size != 16)
+ 	{
+ 	  as_bad (_("field size must be 16 when value is relocatable"));
+@@ -1722,7 +1810,9 @@
+ 
+       value = expn.X_add_number;
+       expn.X_add_number &= fmask;
+-      if (value != (valueT) expn.X_add_number)
++      /* bobris: a negative value that fits (".field -1,16") is fine */
++      if (value != (valueT) expn.X_add_number
++	  && (value | fmask) != (valueT) -1)
+ 	as_warn (_("field value truncated"));
+       value = expn.X_add_number;
+       /* Bits are stored MS first.  */
+@@ -3541,7 +3631,7 @@
+ 	  insn->opcode[1].unresolved = 1;
+ 	}
+     }
+-  else if (strncasecmp (operand->buf, "*sp (", 4) == 0)
++  else if (strncasecmp (operand->buf, "*sp(", 4) == 0 /* bobris: was "*sp (": never matched *SP(k) */)
+     {
+       /* Stack offsets look the same as 7-bit direct addressing.  */
+       return encode_address (insn, operand);
+@@ -4021,7 +4111,7 @@
+ 	       || OPTYPE (insn->operands[i].type) == OP_Sind)
+ 	      && strchr (insn->operands[i].buf, '(')
+ 	      /* Don't mistake stack-relative addressing for lk addressing.  */
+-	      && strncasecmp (insn->operands[i].buf, "*sp (", 4) != 0)
++	      && strncasecmp (insn->operands[i].buf, "*sp(", 4) != 0 /* bobris */)
+ 	    {
+ 	      insn->is_lkaddr = 1;
+ 	      insn->lkoperand = i;
+@@ -4417,8 +4507,19 @@
+     return line;
+ 
+   unsigned char current_char;
++  int in_string = 0;
+   while (!is_end_of_line[(current_char = * (unsigned char *) ptr)])
+     {
++      /* bobris: leave "strings" alone (asm500 substitutes in them only
++	 when forced with :sym:); a '?' in text was made a local label.  */
++      if (current_char == '"')
++	in_string = !in_string;
++      else if (in_string && !forced)
++	{
++	  ++ptr;
++	  continue;
++	}
++
+       /* Need to update this since LINE may have been modified.  */
+       if (eval_line)
+ 	eval_end = strrchr (ptr, ',');

@@ -1,0 +1,668 @@
+load(utils.findFile('assert.tci'));	 // load assert support
+
+// seed file for C:\Projects\NEUROS\CCS_Projects\Main_APP\Neuros200\CCS_Auto_Source\neuros200.cdb.a00424: c:\ti\c5400\bios\include\4.60.22\c54xx.cdb
+prog.load("c:/ti/c5400/bios/include/c54xx.cdb");
+
+prog.module("MEM").instance("EPROG").heapSize = 0
+
+prog.module("MEM").instance("EPROG").len = 0
+
+prog.module("MEM").instance("EPROG").base = 0
+
+// value changed:
+//    old  VECT.base = 65408
+//    new  VECT.base = 32640
+prog.module("MEM").instance("VECT").base = 32640
+
+// value changed:
+//    old  IDATA.len = 8064
+//    new  IDATA.len = 12160
+prog.module("MEM").instance("IDATA").len = 12160
+
+// value changed:
+//    old  IPROG.base = 8192
+//    new  IPROG.base = 12288
+prog.module("MEM").instance("IPROG").base = 12288
+
+// add instance MEM.DARAM4_7
+DARAM4_7 = prog.module("MEM").create("DARAM4_7");
+
+// value changed:
+//    old  DARAM4_7.len = 0
+//    new  DARAM4_7.len = 32768
+prog.module("MEM").instance("DARAM4_7").len = 32768
+
+// value changed:
+//    old  DARAM4_7.base = 0
+//    new  DARAM4_7.base = 32768
+prog.module("MEM").instance("DARAM4_7").base = 32768
+
+// add instance MEM.FLASH32K_0
+FLASH32K_0 = prog.module("MEM").create("FLASH32K_0");
+
+// value changed:
+//    old  FLASH32K_0.create a heap in this memory = 1
+//    new  FLASH32K_0.create a heap in this memory = 0
+prog.module("MEM").instance("FLASH32K_0").createHeap = 0
+
+// value changed:
+//    old  FLASH32K_0.len = 0
+//    new  FLASH32K_0.len = 32768
+prog.module("MEM").instance("FLASH32K_0").len = 32768
+
+// value changed:
+//    old  FLASH32K_0.base = 0
+//    new  FLASH32K_0.base = 6062080
+prog.module("MEM").instance("FLASH32K_0").base = 6062080
+
+// add instance MEM.PFLASH0
+PFLASH0 = prog.module("MEM").create("PFLASH0");
+
+// value changed:
+//    old  PFLASH0.create a heap in this memory = 1
+//    new  PFLASH0.create a heap in this memory = 0
+prog.module("MEM").instance("PFLASH0").createHeap = 0
+
+// value changed:
+//    old  PFLASH0.len = 0
+//    new  PFLASH0.len = 8192
+prog.module("MEM").instance("PFLASH0").len = 8192
+
+// value changed:
+//    old  PFLASH0.base = 0
+//    new  PFLASH0.base = 7110656
+prog.module("MEM").instance("PFLASH0").base = 7110656
+
+// add instance MEM.PFLASH1
+PFLASH1 = prog.module("MEM").create("PFLASH1");
+
+// value changed:
+//    old  PFLASH1.create a heap in this memory = 1
+//    new  PFLASH1.create a heap in this memory = 0
+prog.module("MEM").instance("PFLASH1").createHeap = 0
+
+// value changed:
+//    old  PFLASH1.len = 0
+//    new  PFLASH1.len = 8192
+prog.module("MEM").instance("PFLASH1").len = 8192
+
+// value changed:
+//    old  PFLASH1.base = 0
+//    new  PFLASH1.base = 7241728
+prog.module("MEM").instance("PFLASH1").base = 7241728
+
+// add instance MEM.PFLASH2
+PFLASH2 = prog.module("MEM").create("PFLASH2");
+
+// value changed:
+//    old  PFLASH2.create a heap in this memory = 1
+//    new  PFLASH2.create a heap in this memory = 0
+prog.module("MEM").instance("PFLASH2").createHeap = 0
+
+// value changed:
+//    old  PFLASH2.len = 0
+//    new  PFLASH2.len = 8192
+prog.module("MEM").instance("PFLASH2").len = 8192
+
+// value changed:
+//    old  PFLASH2.base = 0
+//    new  PFLASH2.base = 7372800
+prog.module("MEM").instance("PFLASH2").base = 7372800
+
+// add instance MEM.PFLASH3
+PFLASH3 = prog.module("MEM").create("PFLASH3");
+
+// value changed:
+//    old  PFLASH3.create a heap in this memory = 1
+//    new  PFLASH3.create a heap in this memory = 0
+prog.module("MEM").instance("PFLASH3").createHeap = 0
+
+// value changed:
+//    old  PFLASH3.len = 0
+//    new  PFLASH3.len = 8192
+prog.module("MEM").instance("PFLASH3").len = 8192
+
+// value changed:
+//    old  PFLASH3.base = 0
+//    new  PFLASH3.base = 7503872
+prog.module("MEM").instance("PFLASH3").base = 7503872
+
+// add instance MEM.PFLASH4
+PFLASH4 = prog.module("MEM").create("PFLASH4");
+
+// value changed:
+//    old  PFLASH4.create a heap in this memory = 1
+//    new  PFLASH4.create a heap in this memory = 0
+prog.module("MEM").instance("PFLASH4").createHeap = 0
+
+// value changed:
+//    old  PFLASH4.len = 0
+//    new  PFLASH4.len = 8192
+prog.module("MEM").instance("PFLASH4").len = 8192
+
+// value changed:
+//    old  PFLASH4.base = 0
+//    new  PFLASH4.base = 7634944
+prog.module("MEM").instance("PFLASH4").base = 7634944
+
+// add instance MEM.PFLASH5
+PFLASH5 = prog.module("MEM").create("PFLASH5");
+
+// value changed:
+//    old  PFLASH5.create a heap in this memory = 1
+//    new  PFLASH5.create a heap in this memory = 0
+prog.module("MEM").instance("PFLASH5").createHeap = 0
+
+// value changed:
+//    old  PFLASH5.len = 0
+//    new  PFLASH5.len = 8192
+prog.module("MEM").instance("PFLASH5").len = 8192
+
+// value changed:
+//    old  PFLASH5.base = 0
+//    new  PFLASH5.base = 7766016
+prog.module("MEM").instance("PFLASH5").base = 7766016
+
+// add instance MEM.PFLASH6
+PFLASH6 = prog.module("MEM").create("PFLASH6");
+
+// value changed:
+//    old  PFLASH6.create a heap in this memory = 1
+//    new  PFLASH6.create a heap in this memory = 0
+prog.module("MEM").instance("PFLASH6").createHeap = 0
+
+// value changed:
+//    old  PFLASH6.len = 0
+//    new  PFLASH6.len = 8192
+prog.module("MEM").instance("PFLASH6").len = 8192
+
+// value changed:
+//    old  PFLASH6.base = 0
+//    new  PFLASH6.base = 7897088
+prog.module("MEM").instance("PFLASH6").base = 7897088
+
+// add instance MEM.PFLASH7
+PFLASH7 = prog.module("MEM").create("PFLASH7");
+
+// value changed:
+//    old  PFLASH7.create a heap in this memory = 1
+//    new  PFLASH7.create a heap in this memory = 0
+prog.module("MEM").instance("PFLASH7").createHeap = 0
+
+// value changed:
+//    old  PFLASH7.len = 0
+//    new  PFLASH7.len = 8192
+prog.module("MEM").instance("PFLASH7").len = 8192
+
+// value changed:
+//    old  PFLASH7.base = 0
+//    new  PFLASH7.base = 8028160
+prog.module("MEM").instance("PFLASH7").base = 8028160
+
+// add instance MEM.FLASH32K_1
+FLASH32K_1 = prog.module("MEM").create("FLASH32K_1");
+
+// value changed:
+//    old  FLASH32K_1.create a heap in this memory = 1
+//    new  FLASH32K_1.create a heap in this memory = 0
+prog.module("MEM").instance("FLASH32K_1").createHeap = 0
+
+// value changed:
+//    old  FLASH32K_1.len = 0
+//    new  FLASH32K_1.len = 32768
+prog.module("MEM").instance("FLASH32K_1").len = 32768
+
+// value changed:
+//    old  FLASH32K_1.base = 0
+//    new  FLASH32K_1.base = 6586368
+prog.module("MEM").instance("FLASH32K_1").base = 6586368
+
+// add instance MEM.MEMD_CONST
+MEMD_CONST = prog.module("MEM").create("MEMD_CONST");
+
+// value changed:
+//    old  MEMD_CONST.create a heap in this memory = 1
+//    new  MEMD_CONST.create a heap in this memory = 0
+prog.module("MEM").instance("MEMD_CONST").createHeap = 0
+
+// value changed:
+//    old  MEMD_CONST.len = 0
+//    new  MEMD_CONST.len = 3072
+prog.module("MEM").instance("MEMD_CONST").len = 3072
+
+// value changed:
+//    old  MEMD_CONST.base = 0
+//    new  MEMD_CONST.base = 28672
+prog.module("MEM").instance("MEMD_CONST").base = 28672
+
+// add instance MEM.MEMD_DATA
+MEMD_DATA = prog.module("MEM").create("MEMD_DATA");
+
+// value changed:
+//    old  MEMD_DATA.create a heap in this memory = 1
+//    new  MEMD_DATA.create a heap in this memory = 0
+prog.module("MEM").instance("MEMD_DATA").createHeap = 0
+
+// value changed:
+//    old  MEMD_DATA.len = 0
+//    new  MEMD_DATA.len = 896
+prog.module("MEM").instance("MEMD_DATA").len = 896
+
+// value changed:
+//    old  MEMD_DATA.base = 0
+//    new  MEMD_DATA.base = 31744
+prog.module("MEM").instance("MEMD_DATA").base = 31744
+
+// add instance MEM.MEMP_CONST
+MEMP_CONST = prog.module("MEM").create("MEMP_CONST");
+
+// value changed:
+//    old  MEMP_CONST.create a heap in this memory = 1
+//    new  MEMP_CONST.create a heap in this memory = 0
+prog.module("MEM").instance("MEMP_CONST").createHeap = 0
+
+// value changed:
+//    old  MEMP_CONST.len = 0
+//    new  MEMP_CONST.len = 3072
+prog.module("MEM").instance("MEMP_CONST").len = 3072
+
+// value changed:
+//    old  MEMP_CONST.base = 0
+//    new  MEMP_CONST.base = 28672
+prog.module("MEM").instance("MEMP_CONST").base = 28672
+
+// add instance MEM.MEMP_DATA
+MEMP_DATA = prog.module("MEM").create("MEMP_DATA");
+
+// value changed:
+//    old  MEMP_DATA.create a heap in this memory = 1
+//    new  MEMP_DATA.create a heap in this memory = 0
+prog.module("MEM").instance("MEMP_DATA").createHeap = 0
+
+// value changed:
+//    old  MEMP_DATA.len = 0
+//    new  MEMP_DATA.len = 896
+prog.module("MEM").instance("MEMP_DATA").len = 896
+
+// value changed:
+//    old  MEMP_DATA.base = 0
+//    new  MEMP_DATA.base = 31744
+prog.module("MEM").instance("MEMP_DATA").base = 31744
+
+// add instance MEM.MEMP_SHARED
+MEMP_SHARED = prog.module("MEM").create("MEMP_SHARED");
+
+// value changed:
+//    old  MEMP_SHARED.create a heap in this memory = 1
+//    new  MEMP_SHARED.create a heap in this memory = 0
+prog.module("MEM").instance("MEMP_SHARED").createHeap = 0
+
+// value changed:
+//    old  MEMP_SHARED.len = 0
+//    new  MEMP_SHARED.len = 32768
+prog.module("MEM").instance("MEMP_SHARED").len = 32768
+
+// value changed:
+//    old  MEMP_SHARED.base = 0
+//    new  MEMP_SHARED.base = 229376
+prog.module("MEM").instance("MEMP_SHARED").base = 229376
+
+// add instance MEM.SARAM0_3
+SARAM0_3 = prog.module("MEM").create("SARAM0_3");
+
+// value changed:
+//    old  SARAM0_3.create a heap in this memory = 1
+//    new  SARAM0_3.create a heap in this memory = 0
+prog.module("MEM").instance("SARAM0_3").createHeap = 0
+
+// value changed:
+//    old  SARAM0_3.len = 0
+//    new  SARAM0_3.len = 32768
+prog.module("MEM").instance("SARAM0_3").len = 32768
+
+// value changed:
+//    old  SARAM0_3.base = 0
+//    new  SARAM0_3.base = 163840
+prog.module("MEM").instance("SARAM0_3").base = 163840
+
+// add instance MEM.PFLASH8
+PFLASH8 = prog.module("MEM").create("PFLASH8");
+
+// value changed:
+//    old  PFLASH8.create a heap in this memory = 1
+//    new  PFLASH8.create a heap in this memory = 0
+prog.module("MEM").instance("PFLASH8").createHeap = 0
+
+// value changed:
+//    old  PFLASH8.len = 0
+//    new  PFLASH8.len = 8192
+prog.module("MEM").instance("PFLASH8").len = 8192
+
+// value changed:
+//    old  PFLASH8.base = 0
+//    new  PFLASH8.base = 8159232
+prog.module("MEM").instance("PFLASH8").base = 8159232
+
+// add instance MEM.PFLASH9
+PFLASH9 = prog.module("MEM").create("PFLASH9");
+
+// value changed:
+//    old  PFLASH9.create a heap in this memory = 1
+//    new  PFLASH9.create a heap in this memory = 0
+prog.module("MEM").instance("PFLASH9").createHeap = 0
+
+// value changed:
+//    old  PFLASH9.len = 0
+//    new  PFLASH9.len = 8192
+prog.module("MEM").instance("PFLASH9").len = 8192
+
+// value changed:
+//    old  PFLASH9.base = 0
+//    new  PFLASH9.base = 8290304
+prog.module("MEM").instance("PFLASH9").base = 8290304
+
+// add instance MEM.SRAM0
+SRAM0 = prog.module("MEM").create("SRAM0");
+
+// value changed:
+//    old  SRAM0.create a heap in this memory = 1
+//    new  SRAM0.create a heap in this memory = 0
+prog.module("MEM").instance("SRAM0").createHeap = 0
+
+// value changed:
+//    old  SRAM0.len = 0
+//    new  SRAM0.len = 32768
+prog.module("MEM").instance("SRAM0").len = 32768
+
+// value changed:
+//    old  SRAM0.base = 0
+//    new  SRAM0.base = 360448
+prog.module("MEM").instance("SRAM0").base = 360448
+
+// value changed:
+//    old  SRAM0.comment = "<add comments here>"
+//    new  SRAM0.comment = "This section is overlayed with external data page."
+prog.module("MEM").instance("SRAM0").comment = "This section is overlayed with external data page."
+
+// add instance MEM.SRAM1
+SRAM1 = prog.module("MEM").create("SRAM1");
+
+// value changed:
+//    old  SRAM1.create a heap in this memory = 1
+//    new  SRAM1.create a heap in this memory = 0
+prog.module("MEM").instance("SRAM1").createHeap = 0
+
+// value changed:
+//    old  SRAM1.len = 0
+//    new  SRAM1.len = 32768
+prog.module("MEM").instance("SRAM1").len = 32768
+
+// value changed:
+//    old  SRAM1.base = 0
+//    new  SRAM1.base = 491520
+prog.module("MEM").instance("SRAM1").base = 491520
+
+// add instance MEM.SRAM2
+SRAM2 = prog.module("MEM").create("SRAM2");
+
+// value changed:
+//    old  SRAM2.create a heap in this memory = 1
+//    new  SRAM2.create a heap in this memory = 0
+prog.module("MEM").instance("SRAM2").createHeap = 0
+
+// value changed:
+//    old  SRAM2.len = 0
+//    new  SRAM2.len = 32768
+prog.module("MEM").instance("SRAM2").len = 32768
+
+// value changed:
+//    old  SRAM2.base = 0
+//    new  SRAM2.base = 1146880
+prog.module("MEM").instance("SRAM2").base = 1146880
+
+// add instance MEM.SRAM3
+SRAM3 = prog.module("MEM").create("SRAM3");
+
+// value changed:
+//    old  SRAM3.create a heap in this memory = 1
+//    new  SRAM3.create a heap in this memory = 0
+prog.module("MEM").instance("SRAM3").createHeap = 0
+
+// value changed:
+//    old  SRAM3.len = 0
+//    new  SRAM3.len = 32768
+prog.module("MEM").instance("SRAM3").len = 32768
+
+// value changed:
+//    old  SRAM3.base = 0
+//    new  SRAM3.base = 1277952
+prog.module("MEM").instance("SRAM3").base = 1277952
+
+// add instance MEM.SYS_STACK
+SYS_STACK = prog.module("MEM").create("SYS_STACK");
+
+// value changed:
+//    old  SYS_STACK.create a heap in this memory = 1
+//    new  SYS_STACK.create a heap in this memory = 0
+prog.module("MEM").instance("SYS_STACK").createHeap = 0
+
+// value changed:
+//    old  SYS_STACK.len = 0
+//    new  SYS_STACK.len = 4096
+prog.module("MEM").instance("SYS_STACK").len = 4096
+
+// value changed:
+//    old  SYS_STACK.base = 0
+//    new  SYS_STACK.base = 20480
+prog.module("MEM").instance("SYS_STACK").base = 20480
+
+// add instance IDL.IDL_startup
+IDL_startup = prog.module("IDL").create("IDL_startup");
+
+// value changed:
+//    old  FLASH32K_0.space = "data"
+//    new  FLASH32K_0.space = "code"
+prog.module("MEM").instance("FLASH32K_0").space = "code"
+
+// value changed:
+//    old  PFLASH0.space = "data"
+//    new  PFLASH0.space = "code"
+prog.module("MEM").instance("PFLASH0").space = "code"
+
+// value changed:
+//    old  PFLASH1.space = "data"
+//    new  PFLASH1.space = "code"
+prog.module("MEM").instance("PFLASH1").space = "code"
+
+// value changed:
+//    old  PFLASH2.space = "data"
+//    new  PFLASH2.space = "code"
+prog.module("MEM").instance("PFLASH2").space = "code"
+
+// value changed:
+//    old  PFLASH3.space = "data"
+//    new  PFLASH3.space = "code"
+prog.module("MEM").instance("PFLASH3").space = "code"
+
+// value changed:
+//    old  PFLASH4.space = "data"
+//    new  PFLASH4.space = "code"
+prog.module("MEM").instance("PFLASH4").space = "code"
+
+// value changed:
+//    old  PFLASH5.space = "data"
+//    new  PFLASH5.space = "code"
+prog.module("MEM").instance("PFLASH5").space = "code"
+
+// value changed:
+//    old  PFLASH6.space = "data"
+//    new  PFLASH6.space = "code"
+prog.module("MEM").instance("PFLASH6").space = "code"
+
+// value changed:
+//    old  PFLASH7.space = "data"
+//    new  PFLASH7.space = "code"
+prog.module("MEM").instance("PFLASH7").space = "code"
+
+// value changed:
+//    old  FLASH32K_1.space = "data"
+//    new  FLASH32K_1.space = "code"
+prog.module("MEM").instance("FLASH32K_1").space = "code"
+
+// value changed:
+//    old  MEMP_CONST.space = "data"
+//    new  MEMP_CONST.space = "code"
+prog.module("MEM").instance("MEMP_CONST").space = "code"
+
+// value changed:
+//    old  MEMP_DATA.space = "data"
+//    new  MEMP_DATA.space = "code"
+prog.module("MEM").instance("MEMP_DATA").space = "code"
+
+// value changed:
+//    old  MEMP_SHARED.space = "data"
+//    new  MEMP_SHARED.space = "code"
+prog.module("MEM").instance("MEMP_SHARED").space = "code"
+
+// value changed:
+//    old  SARAM0_3.space = "data"
+//    new  SARAM0_3.space = "code"
+prog.module("MEM").instance("SARAM0_3").space = "code"
+
+// value changed:
+//    old  PFLASH8.space = "data"
+//    new  PFLASH8.space = "code"
+prog.module("MEM").instance("PFLASH8").space = "code"
+
+// value changed:
+//    old  PFLASH9.space = "data"
+//    new  PFLASH9.space = "code"
+prog.module("MEM").instance("PFLASH9").space = "code"
+
+// value changed:
+//    old  SRAM0.space = "data"
+//    new  SRAM0.space = "code"
+prog.module("MEM").instance("SRAM0").space = "code"
+
+// value changed:
+//    old  SRAM1.space = "data"
+//    new  SRAM1.space = "code"
+prog.module("MEM").instance("SRAM1").space = "code"
+
+// value changed:
+//    old  SRAM2.space = "data"
+//    new  SRAM2.space = "code"
+prog.module("MEM").instance("SRAM2").space = "code"
+
+// value changed:
+//    old  SRAM3.space = "data"
+//    new  SRAM3.space = "code"
+prog.module("MEM").instance("SRAM3").space = "code"
+
+// value changed:
+//    old  GBL.Enable All TRC Trace Event Classes = 1
+//    new  GBL.Enable All TRC Trace Event Classes = 0
+prog.module("GBL").ENABLEALLTRC = 0
+
+// value changed:
+//    old  GBL.Enable Real Time Analysis = 1
+//    new  GBL.Enable Real Time Analysis = 0
+prog.module("GBL").ENABLEINST = 0
+
+// value changed:
+//    old  GBL.Function Call Model = "near"
+//    new  GBL.Function Call Model = "far"
+prog.module("GBL").CALLMODEL = "far"
+
+// value changed:
+//    old  GBL.SWWSR = 521
+//    new  GBL.SWWSR = 28728
+prog.module("GBL").SWWSR = 28728
+
+// value changed:
+//    old  GBL.PMST(6-0) = 96
+//    new  GBL.PMST(6-0) = 40
+prog.module("GBL").LOWERPMST = 40
+
+// value changed:
+//    old  GBL.Chip Support Library (CSL) = "5402"
+//    new  GBL.Chip Support Library (CSL) = "5416"
+prog.module("GBL").CHIPTYPE = "5416"
+
+// value changed:
+//    old  MEM.Stack Section (.stack) = prog.get("IDATA")
+//    new  MEM.Stack Section (.stack) = prog.get("SYS_STACK")
+prog.module("MEM").STACKSEG = prog.get("SYS_STACK")
+
+// value changed:
+//    old  MEM.User .cmd File For Non-DSP/BIOS Sections = 0
+//    new  MEM.User .cmd File For Non-DSP/BIOS Sections = 1
+prog.module("MEM").USERCOMMANDFILE = 1
+
+// value changed:
+//    old  MEM.Stack Size (MAUs) = 256
+//    new  MEM.Stack Size (MAUs) = 4096
+prog.module("MEM").STACKSIZE = 4096
+
+// value changed:
+//    old  HST.Host Link Type = "RTDX"
+//    new  HST.Host Link Type = "NONE"
+prog.module("HST").HOSTLINKTYPE = "NONE"
+
+// value changed:
+//    old  TSK.Stack segment for dynamic tasks = prog.get("IDATA")
+//    new  TSK.Stack segment for dynamic tasks = prog.get("DARAM4_7")
+prog.module("TSK").STACKSEG = prog.get("DARAM4_7")
+
+// value changed:
+//    old  TSK_idle.Stack Memory Segment = prog.get("IDATA")
+//    new  TSK_idle.Stack Memory Segment = prog.get("DARAM4_7")
+prog.module("TSK").instance("TSK_idle").stackMemSeg = prog.get("DARAM4_7")
+
+// value changed:
+//    old  IDL_startup.Include in CPU load calibration = 1
+//    new  IDL_startup.Include in CPU load calibration = 0
+prog.module("IDL").instance("IDL_startup").calibration = 0
+
+// value changed:
+//    old  IDL_startup.function = prog.decl("FXN_F_nop")
+//    new  IDL_startup.function = prog.decl("SYS_kickoff")
+prog.module("IDL").instance("IDL_startup").fxn = prog.decl("SYS_kickoff")
+
+// value changed:
+//    old  SYS.Trace Buffer Size = 512
+//    new  SYS.Trace Buffer Size = 128
+prog.module("SYS").TRACESIZE = 128
+
+// value changed:
+//    old  CLK.Microseconds/Int = 1000.0000
+//    new  CLK.Microseconds/Int = 5000.0000
+prog.module("CLK").MICROSECONDS = 5000.0000
+
+// value changed:
+//    old  RTDX.Enable Real-Time Data Exchange (RTDX) = 1
+//    new  RTDX.Enable Real-Time Data Exchange (RTDX) = 0
+prog.module("RTDX").ENABLERTDX = 0
+
+// Enable Load Address
+prog.module("MEM").ENABLELOADADDR = 1
+
+// Disable Load Address
+prog.module("MEM").ENABLELOADADDR = 0
+
+// delete instance MEM.EPROG
+prog.module("MEM").instance("EPROG").destroy();
+
+// Enable Load Address
+prog.module("MEM").ENABLELOADADDR = 1
+
+// Disable Load Address
+prog.module("MEM").ENABLELOADADDR = 0
+
+// delete instance MEM.EDATA
+prog.module("MEM").instance("EDATA").destroy();
+
+// check any and all asserts added in the script above
+assert.check();
+
+prog.gen("neuros200");

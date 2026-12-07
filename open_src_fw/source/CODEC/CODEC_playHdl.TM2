@@ -1,0 +1,419 @@
+/*****************************************************************************
+                           C   M O D U L E   F I L E
+
+    Copyright (c) 2003 Neuros Audio LLC, All rights reserved.
+
+******************************************************************************/
+
+/// @file
+///
+/// This module provide Codec PCM handles for normal playback and myfi.
+///
+/// <B>REVISION</B>
+/// @li 11/03/2003 M.GAO	<br>
+///     Initial creation.
+/// @li 02/13/2004 M.GAO	<br>
+///		LinkIt style MyFi hidden feature support.
+/// @li 03/08/2004 M.GAO	<br>
+///		Added MyFi MFT support.
+///
+
+/*-- HEADER FILE INCLUDES ---------------------------------------------------*/
+#include "../system/sys_hardware.h"
+#include "../system/sys_hiddenfeature.h"
+#include "codec.h"
+#include "codec_assert.h"
+#include "../audio/audio.h"
+#include "../fmxmit/xmit_inc.h"
+
+/*-- LOCAL DEFINITIONS ------------------------------------------------------*/
+static int  _speedIsOutputBufferFull(void);
+static int  _speedIn(int *, int *);
+static void _speedOut(int *, int *);
+
+/*-- STATIC DATA ------------------------------------------------------------*/
+
+/*-- GLOBAL DATA ------------------------------------------------------------*/
+// LinkIt mode shares these two globals with Radio.
+extern int * leftChannel;
+extern int * rightChannel;
+
+/*-- FUNCTIONS --------------------------------------------------------------*/
+#pragma CODE_SECTION(CODEC_playPcmPut, ".decoder_code")
+///
+/// Function serves as the normal playback PCM data put handle.
+///
+/// @param pcmBuf
+///			PCM data buffer.
+/// @param len
+///			Pending PCM data length in words.
+///
+void CODEC_playPcmPut(int * pcmBuf, int len)
+{
+	int * pData;
+	int * pRight = pcmBuf+len/2;
+
+	// loop over speed control.
+	while(1)
+	{	
+		if(_speedIsOutputBufferFull()) break;
+
+		/* Setup sample rate conversion output buffer. */
+		// This could be opted out in the future, to have PCM put to a buffer at fixed 
+		// position.
+		SRC_setOutput(&LeftSRC, pcmBuf);				
+		SRC_setOutput(&RightSRC, pRight);       
+	
+		/* check for a change in sample rate and reset SRC if needed */
+		if (Pcm.flag&SAMPLE_RATE_CHANGED) 
+		{
+			/* set sample rate */
+			SRC_setInputRate(&LeftSRC, Pcm.sampleRate);
+			SRC_setInputRate(&RightSRC, Pcm.sampleRate);
+			PCM_samplerateNotChanged();
+		}
+            
+		/* loop over sample rate converter until output buffers are filled */
+		while (SRC_isOutputBufferFull(&LeftSRC) == 0) 
+		{
+			/* get another input block if needed */
+			if (SRC_isInputBufferEmpty(&LeftSRC)) 
+			{
+				pData = Pcm.decode();
+	
+		 		if( NULL == pData)
+		 		{
+		 			// Decoder data is not ready, 
+		 			// Zero sending out.
+		 			GEN_zeroOut((UINT16*)pcmBuf, len);
+					return;
+				}
+				else
+				{
+					SRC_setInput(&LeftSRC, pData);
+					SRC_setInput(&RightSRC, pData + SRC_inputBufferSize());
+				}
+			}
+	
+			/* run the left and right channels */
+			SRC_apply(&LeftSRC);
+			SRC_apply(&RightSRC);
+		}
+
+  		if(_speedIn(pcmBuf, pRight)) break;
+
+	}
+	_speedOut(pcmBuf, pRight);
+	
+	EQ_apply(&LeftEQ,  pcmBuf,  pcmBuf);
+	EQ_apply(&RightEQ, pRight,  pRight);
+}
+
+#pragma CODE_SECTION(CODEC_myfiPcmPut, ".decoder_code")
+///
+/// Function serves as the MyFi playback PCM data put handle.
+///
+/// @param pcmBuf
+///			PCM data buffer.
+/// @param len
+///			Pending PCM data length in words.
+///
+void CODEC_myfiPcmPut(int * pcmBuf, int len)
+{
+	int 	i;
+	int * 	pData;
+	int * 	pDstLeft;
+	int * 	pDstRight;
+
+	if (XMIT_CompressBuffer( &EncoderBuffer ))
+	// if the input buffer has less than the required number of samples
+	// and the output buffer has less than 64 samples ready to go, we need
+	// to decode more MP3 and perform SRC on it.
+	// For the input buffer, there are always 11 extra samples left over
+	// from the previous frame for the taps of the FIR filter.
+	{
+		pDstLeft = EncoderBuffer.pSumInput;
+		pDstRight = EncoderBuffer.pDiffInput;	 			
+		
+		/* Setup sample rate conversion output buffer. */
+		SRC_setOutput(&LeftSRC, pDstLeft);
+		SRC_setOutput(&RightSRC, pDstRight);       
+
+		/* check for a change in sample rate and reset SRC if needed */
+		if (Pcm.flag&SAMPLE_RATE_CHANGED) 
+		{
+			/* set sample rate */
+			SRC_setInputRate(&LeftSRC, Pcm.sampleRate);
+			SRC_setInputRate(&RightSRC, Pcm.sampleRate);
+			PCM_samplerateNotChanged();
+		}
+		
+		/* loop over sample rate converter until output buffers are filled */
+		while (SRC_isOutputBufferFull(&LeftSRC) == 0) 
+		{
+			/* get another input block if needed */
+			if (SRC_isInputBufferEmpty(&LeftSRC)) 
+			{
+				pData = Pcm.decode();
+	
+		 		if( NULL == pData)
+		 		{
+		 			// Decoder data is not ready, 
+		 			// Zero sending out.
+		 			GEN_zeroOut((UINT16*)pcmBuf, len);
+					return;
+				}
+				else
+				{
+					SRC_setInput(&LeftSRC, pData);
+					SRC_setInput(&RightSRC, pData + SRC_inputBufferSize());
+				}
+			}
+	
+			/* run the left and right channels */
+			SRC_apply(&LeftSRC);
+			SRC_apply(&RightSRC);
+		}
+		
+		EncoderBuffer.Samples += PCM_CHANNEL_BUFLEN;					
+	}
+
+	// by the time we get here, we should have at least 26 samples (+11 previous samples)
+	// available in the input buffers.
+	DifSRCData.Input = EncoderBuffer.pDiffOutput;
+	SumSRCData.Input = EncoderBuffer.pSumOutput;
+	DifSRCData.Output = SRCBuffer.pDiffInput;
+	SumSRCData.Output = SRCBuffer.pSumInput;
+
+	while (SRCBuffer.Samples < PCM_CHANNEL_BUFLEN)
+	/* If there are not enough samples after the SRC, then
+	 * we need to run the SRC until there are enough samples */
+	{
+		/* SRC Automatically updates the input and output pointers. */
+		XMIT_SRC(&SumSRCData);
+		XMIT_SRC(&DifSRCData);
+		SRCBuffer.Samples += XMIT_OUTPUT;
+		EncoderBuffer.Samples -= XMIT_SAMPLES;
+	}
+
+	/* Update pointers */			
+	EncoderBuffer.pDiffOutput = DifSRCData.Input;
+	EncoderBuffer.pSumOutput = SumSRCData.Input;
+	SRCBuffer.pDiffInput = DifSRCData.Output;
+	SRCBuffer.pSumInput = SumSRCData.Output;
+	/* Now, enough up-sampled data is in the SRC Output buffers.
+ 	* we can not process the data and put it in the output buffer.
+ 	* Then, we need to compress the SRC Output Buffers. */
+	EnergyInputLeft.pInput =  StereoMod.pSum = SRCBuffer.pSumOutput;
+	EnergyInputRight.pInput = StereoMod.pDiff = SRCBuffer.pDiffOutput;
+			
+	SRCBuffer.pSumOutput += PCM_CHANNEL_BUFLEN;			
+	SRCBuffer.pDiffOutput += PCM_CHANNEL_BUFLEN;
+	SRCBuffer.Samples -= PCM_CHANNEL_BUFLEN;
+
+	pDstLeft = pcmBuf;
+	pDstRight = pcmBuf + len/2;
+
+	//' Now, let's take this data and put it into the EncoderBuffers
+	//' Apply all filters (15kHz and pre-emphasis here)
+	//' Also apply all summing of the left and right channels
+	//' and the difference of the left and right channels.
+	StereoMod.OutputRight = pDstRight;
+	StereoMod.OutputLeft = pDstLeft;
+
+	for (i = 0; i < PCM_CHANNEL_BUFLEN; i++)
+	{
+		// Not enought mips for this.
+		//XMIT_Energy(&EnergyInputLeft);
+		//XMIT_Energy(&EnergyInputRight);
+		#if 0	// 11/13/02
+			FIRPremphasisLeftTaps[0] = *pSrcLeft;
+			FIRPremphasisRightTaps[0] = *pSrcRight;
+			*pSrcLeft++ = XMIT_PreemphasisFIR(&FIRPremphasisLeft);
+			*pSrcRight++ = XMIT_PreemphasisFIR(&FIRPremphasisRight);
+		#endif
+
+		CarrierGen(&Carrier);
+		//XMIT_SumDiff(&StereoMod);
+		XMIT_Modulator(&StereoMod);
+	}
+				
+	XMIT_CompressBuffer(&SRCBuffer);
+				
+	/*remove the EQ apply for MIPs limit*/
+	/* Let's apply EQ here. */
+	/*
+	EQ_apply(&LeftEQ, pDstLeft, pDstLeft);
+	EQ_apply(&RightEQ, pDstRight, pDstRight);
+	*/
+}
+
+
+#pragma CODE_SECTION(CODEC_linkitPcmPut, ".decoder_code")
+///
+/// Function serves as the linkIt mode PCM data put handle.
+///
+/// @param pcmBuf
+///			PCM data buffer.
+/// @param len
+///			Pending PCM data length in words.
+///
+void CODEC_linkitPcmPut(int * pcmBuf, int len)
+{
+	int i;
+	
+	/*if(SYS_HF_myfiTest())
+	{
+		st_AUDIO_OSCILLATOR LeftTestTone;
+		st_AUDIO_OSCILLATOR RightTestTone;
+		
+		// set up oscillators for the test tones
+		// 500 Hz, 95% full-scale sine wave (to prevent clipping due to
+		// rounding)
+		LeftTestTone.Coeff =
+		RightTestTone.Coeff = 32753;
+		LeftTestTone.Tap1 =
+		RightTestTone.Tap1 = 887;
+		LeftTestTone.Tap2 =
+		RightTestTone.Tap2 = 0;
+
+		LeftTestTone.pOutput = leftChannel;
+		RightTestTone.pOutput = rightChannel;
+		AUDIO_toneGen(&LeftTestTone);
+		AUDIO_toneGen(&RightTestTone);
+	}*/
+		
+	StereoMod.pSum = leftChannel;
+	StereoMod.pDiff = rightChannel;
+	StereoMod.OutputLeft = (int *)pcmBuf;
+	StereoMod.OutputRight = (int *)pcmBuf + 64;
+	
+	//if(SYS_HF_myfiTest())
+	{
+		FIRPremphasisLeft.pOutput = leftChannel;
+		FIRPremphasisRight.pOutput = rightChannel;
+	}
+	
+	for (i = 0; i < PCM_CHANNEL_BUFLEN; i++)
+	{
+		//XMIT_Energy(&EnergyInputLeft);
+		//XMIT_Energy(&EnergyInputRight);
+
+		CarrierGen(&Carrier);
+		
+		//if(SYS_HF_myfiTest())
+		{
+		 	XMIT_preemphasisFIR(&FIRPremphasisLeft);
+			XMIT_preemphasisFIR(&FIRPremphasisRight);
+		}
+			
+		XMIT_Modulator(&StereoMod);
+	}
+}
+
+#pragma CODE_SECTION(CODEC_linkitPcmGet, ".decoder_code")
+/// 
+/// Function serves as the linkIt mode PCM data get handle.
+///
+/// @param pcmBuf
+///			PCM data buffer.
+/// @param len
+///			Available PCM data length in words.
+///
+void CODEC_linkitPcmGet(int * pcmBuf, int len)
+{
+	leftChannel  = pcmBuf;
+	rightChannel = pcmBuf + len/2;
+}
+
+
+#define _NORMAL_SPEED 470
+#pragma DATA_SECTION( speedL, ".idata_resident")
+#pragma DATA_SECTION( speedR, ".idata_resident")
+int speedL[64+64];
+int speedR[64+64];
+unsigned int sampleCount = 0;
+unsigned int sampleIdx = 0;
+unsigned int block = 0;
+unsigned int speed = _NORMAL_SPEED;
+unsigned int actvRate = 44100;
+
+#pragma CODE_SECTION(_speedIsOutputBufferFull, ".decoder_code")
+static int  _speedIsOutputBufferFull(void)
+{
+	unsigned int outRate;
+	
+	if(sampleCount >= 64)
+	{
+		sampleCount -= 64;
+		return 1;
+	}
+	
+	outRate = (_NORMAL_SPEED != speed)? 48000: 44100;
+
+	if(actvRate != outRate)
+	{
+		LeftSRC_params.outputRate 		= 
+	  	RightSRC_params.outputRate 		= outRate;
+		
+	  	SRC_algInit(&LeftSRC, LeftSRC_memRec, NULL, &LeftSRC_params);
+	  	SRC_algInit(&RightSRC, RightSRC_memRec, NULL, &RightSRC_params);
+	  	actvRate = outRate;
+	}
+
+	return 0;		
+}
+
+#pragma CODE_SECTION(_speedIn, ".decoder_code")
+static int _speedIn(int * pLeft, int * pRight)
+{
+	unsigned int 	step;
+	int * 			pL = speedL + sampleCount;
+	int * 			pR = speedR + sampleCount;
+	int             x1, x2, y1, y2;
+
+	if( _NORMAL_SPEED == speed) return 1;
+	
+	// Low pass filter.
+	//AUDIO_speedFIR(pLeft, pRight);
+	
+	while(1)
+	{			
+		step = ((unsigned long)sampleIdx<<9)/speed - 64*block;
+		if(step >= 63) break;
+		
+		//x1 = *(pLeft + step);
+		//x2 = *(pLeft + step + 1);
+		y1 = *(pRight + step);
+		y2 = *(pRight + step + 1);
+		
+		//*pL++ = *(pLeft + step);
+		//*pR++ = *(pRight + step);
+		//*pL++ = x1+ ((long)((long)(x2-x1)*(((long)sampleIdx<<9)%speed)))/speed;
+		*pR++ = y1+ ((long)((long)(y2-y1)*(( ((long)sampleIdx<<9)-(((long)sampleIdx<<9)/speed)*speed ))))/speed;
+		
+		sampleCount++;
+		sampleIdx++;
+	}
+	
+	
+	sampleIdx %= speed;
+	block++;
+	block &= 0x07;
+	
+	return 0;
+}
+
+#pragma CODE_SECTION(_speedOut, ".decoder_code")
+static void _speedOut(int * pLeft, int * pRight)
+{
+	if( _NORMAL_SPEED == speed) return;
+	memcpy(pLeft, speedL, 64);
+	memcpy(pRight, speedR, 64);
+	memcpy(speedL, speedL+64, sampleCount);
+	memcpy(speedR, speedR+64, sampleCount);
+}
+
+/*****************************************************************************
+				Neuros Audio LLC. Confidential Proprietary
+ *****************************************************************************/

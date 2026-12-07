@@ -1,0 +1,95 @@
+---------------------------  Neuros200.pjt - Debug  ---------------------------
+"c:\ti\c5400\cgtools\bin\cl500" -@"Debug.lkf"
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 331: warning: 
+               (.profiler_code) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 333: warning: 
+               (.tag_code) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 689: warning: 
+               (.audiomenu_mark) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 970: warning: 
+               (.tuner_code) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1123: warning: 
+               DECODER__wavfirst.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1124: warning: 
+               DECODER__wav.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1125: warning: 
+               DECODER__wavmedia.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1140: warning: 
+               DECODER__mp3.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1156: warning: 
+               DECODER__wma.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1157: warning: 
+               DECODER__wmafirst.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1158: warning: 
+               DECODER__wmamedia.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1198: warning: 
+               (.wav_init_end_mark) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1223: warning: 
+               LCD_globals.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1230: warning: 
+               MENU_globals.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1245: warning: 
+               (.disk_init_start_mark) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1246: warning: 
+               FAT_globals.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1247: warning: 
+               HDD_globals.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1248: warning: 
+               NAND_globals.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1249: warning: 
+               (.disk_init_end_mark) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1255: warning: 
+               SYS_diskDb.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1262: warning: 
+               DB_globals.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1283: warning: 
+               USB_D12.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1285: warning: 
+               USB_fxn.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1288: warning: 
+               USB_traffic.obj(.cinit) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1316: warning: 
+               DECODER__wav.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1317: warning: 
+               DECODER__wavmedia.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1333: warning: 
+               DECODER__mp3FindSync.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1334: warning: 
+               DECODER__mp3.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1335: warning: 
+               DECODER__mp3media.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1336: warning: 
+               DECODER__mp3first.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1355: warning: 
+               DECODER__wma.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1356: warning: 
+               DECODER__wmafirst.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1357: warning: 
+               DECODER__wmamedia.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1402: warning: 
+               USB_control.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1403: warning: 
+               USB_D12.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1405: warning: 
+               USB_fxn.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1406: warning: 
+               USB_main.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1407: warning: 
+               USB_msc.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1408: warning: 
+               USB_traffic.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1409: warning: 
+               ..\..\..\source\usb\usb54x.lib(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1422: warning: 
+               UI_PSF_autosync.obj(.const) not found
+>> F:\Projects\CVSNEUROS\ccs_projects\Main_APP\Neuros200\Private_Source\Neuros200.cmd, line 1436: warning: 
+               SYS_diskDB.obj(.const) not found
+>> warning: load address of UNION_6 ignored
+>> warning: load address of uninitialized member .tuner_code_sect of GROUP_10
+            ignored
+>> warning: load address of uninitialized member .sync_const of GROUP_13 ignored
+>> warning: load address of uninitialized member .diskdb_const of UNION_20
+            ignored
+
+Build Complete,
+  0 Errors, 46 Warnings, 0 Remarks.

@@ -1,22 +1,24 @@
 # Third-party parts
 
-This repository contains none of the files below; they come from the
-downloads listed in README.md. A built `woid.hex` contains them in compiled
-form.
+## In this repository
 
-- **Neuros Audio**: the firmware source (Neuros licence, see LICENSE.md) and
-  prebuilt libraries that ship with it without source: MP3, Ogg, WMA,
-  MyFi/NeuroCast, autoscan and utility libraries. (The prebuilt USB
-  library is no longer linked; see below.)
-- **Texas Instruments**: DSP/BIOS 5.31 kernel, the C54x run-time library
-  and the chip support library, linked into the image; the C54x compiler
-  and DSP/BIOS tools used to build it. TI's own licence terms apply.
-- **SanDisk**: NAND error correction code (`NAND/eccutil.c` in the Neuros
-  source). Its notice forbids redistributing it as source or linkable
-  object, so this repository does not include or patch it.
-- **Microsoft**: the WMA decoder library in the Neuros source.
-- **Xiph.Org Foundation**: the Ogg Vorbis decoder in Neuros's `ogg.lib` is
-  based on Tremor:
+- **Neuros Audio** (and its parent company Digital Innovations): the
+  firmware source in `open_src_fw/`, released by Neuros in 2004 under the
+  Neuros licence (see LICENSE.md and `Firmware License.html`). Many files
+  still carry their old "Confidential Proprietary" banners from before
+  that release. Three prebuilt images from the release are included
+  unchanged because no source exists: the boot loaders
+  `ccs_projects/Boot_Loader/boot100/build/output/boot100.hex` (the updater,
+  which Neuros built with TI's DSP/BIOS) and
+  `source/BASICBOOT/Debug/basicboot.hex`, and the manufacturing test block
+  `ccs_projects/Main_APP/Neuros200/build/mfg.hex`.
+- **Neuros build tools** (`buildtools_src/`): the post-processing tools
+  (bootversion, emuflash, hexmerger, image), whose source Neuros released
+  in 2005, with the Linux port by nerochiaro. The `image` tool's section
+  limit is raised here. No licence was stated with that release.
+- **Xiph.Org Foundation**: the Ogg Vorbis decoder (`DECODER/vorbis/`) is a
+  port of Tremor's lowmem branch. Those files keep Xiph's headers, which
+  refer to Tremor's `COPYING`; its licence is:
 
       Copyright (c) 2002, Xiph.org Foundation
 
@@ -45,14 +47,39 @@ form.
       (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
       OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-  The new Ogg page parser in this repository (`DECODER/vorbis/OGGV_stream.c`)
-  is new code that uses Tremor's type definitions.
+Everything else in the default image is new code written for this
+firmware, under the same licence as the rest of the changes: the MP3,
+WMA and FLAC decoders, the MP3 and FLAC encoders, the FM channel search
+and MyFi code, the USB driver (from the Philips PDIUSBD12 data sheet), the
+NAND error correction, the C run-time and float helpers, the C headers
+and the kernel. The WMA and FLAC decoders and the encoders were written
+from the published format descriptions; FFmpeg and libFLAC served only as
+references on the PC, and none of their code is used. The MP3 decoder
+follows the structure of minimp3 (public domain, CC0) with its own
+fixed-point arithmetic.
 
-The FLAC decoder (`DECODER/flac/`) is new code written for this firmware
-from the published FLAC format specification; no code from libFLAC or
-other FLAC decoders is used. It is under the same licence as the rest of
-the changes.
+The default build links no TI, SanDisk or Microsoft library (`build.py`
+reports `0 words from 0 libraries`). The only exception is inside
+Neuros's prebuilt `boot100.hex`.
 
-The USB driver (`USB/USB_d12drv.c`) is new code written for this firmware
-from the Philips PDIUSBD12 data sheet; it replaces the prebuilt USB library
-and is under the same licence as the rest of the changes.
+## Used only to build
+
+- **Texas Instruments**: the C54x C compiler `cl500` (CCS 3.3), run under
+  Wine, downloaded by you. TI's licence terms apply to it; it is not part
+  of the image.
+- **GNU binutils 2.34** (GPL v3 or later), downloaded from ftp.gnu.org by
+  `prepare.py` and built with `tools/binutils-tic54x.patch` for the
+  assembler.
+
+## Not in this repository
+
+The files of the 2.23 release that may not be redistributed (SanDisk's
+`NAND/eccutil.c`, TI's `TISTD/` WMA headers and `USB/` code) are not
+included; the firmware has its own code in their place. Neuros's prebuilt
+libraries (`LIBs/`: MP3, MP3 encoder, Ogg, WMA with Microsoft code,
+autoscan, MyFi, utilities) and the prebuilt outputs of Neuros's own build
+are not included either. `prepare.py` unpacks the libraries from
+`firmware.zip` if you download it; `MP3=ti`, `WMA=ti`, `MPR=ti`,
+`AUTOSCAN=closed` and `MYFI=closed` link them, and `RTS=ti`, `FLT=ti` and
+`OS=ti` link TI's run-time library and DSP/BIOS kernel. Images built that
+way contain those parts under their owners' terms.

@@ -1,0 +1,2 @@
+dot	.WORD	00601H
+	.WORD	00800H

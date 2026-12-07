@@ -1,8 +1,10 @@
 # Licence
 
-The bobris changes (`bobris.patch`, `build.py`, `prepare.py`, `port/`) are
-modifications of the Neuros Digital Audio Computer Firmware and are
-distributed under the same licence:
+The firmware in this repository (`open_src_fw/`, with the bobris changes)
+is the Neuros Digital Audio Computer Firmware, modified. It and the bobris
+build scripts and tools (`build.py`, `prepare.py`, `port/`, `tools/` except
+`tools/binutils-tic54x.patch`) are distributed under the Neuros licence
+(the original text is in `Firmware License.html`):
 
     Copyright (c) 2004 Neuros Audio, LLC. All rights reserved.
     Copyright (c) 2026 bobris
@@ -39,5 +41,11 @@ distributed under the same licence:
     ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
     THE POSSIBILITY OF SUCH DAMAGE.
 
-Source: this repository plus the Neuros 2.23 open source release (see
-README.md, Downloads).
+Source: this repository. The unmodified Neuros 2.23 release is
+`firmware.zip` (see README.md, Downloads).
+
+Third-party parts (the Tremor-based Ogg decoder, the Neuros build tools in
+`buildtools_src/`) are listed in NOTICE.md.
+
+`tools/binutils-tic54x.patch` is a change to GNU binutils and, like
+binutils, is under the GNU General Public License version 3 or later.

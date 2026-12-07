@@ -1,0 +1,9 @@
+;!!b1f1a90
+icon_memindicator:
+	.WORD 05H, 03H, 0, 05H
+
+	.WORD 08000H
+	.WORD 0C000H
+	.WORD 0E000H
+	.WORD 0C000H
+	.WORD 08000H
