@@ -112,6 +112,10 @@ measured against the faulty reading.
 
 ## Installing on the player
 
+**2.29-bobris6 (this source) has not been released yet:** it has not been
+tried on the player as one image. Until it is, the latest release zip is
+2.29-bobris5; building this source yourself gives an untested image.
+
 Take `woid.hex` from the release zip (or build it, below). Copy it to the
 `firmware` folder on the player's flash drive (`firmware/woid.hex`), then
 unmount, unplug and update the way you would with an official Neuros
