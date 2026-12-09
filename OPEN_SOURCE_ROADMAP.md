@@ -50,8 +50,10 @@ Prebuilt **images** merged into `woid.hex`:
 **Build tools:** `cl500` and `asm500` are TI's closed tools
 (`hex500` replaced by `tools/hex54.py`, `lnk500` by `tools/lnk54.py`,
 2026-12-07; `asm500` can be replaced by GNU as with `ASM=gnu`)
-(free of charge), run under Wine. The post-processing tools are community
-source we already build natively.
+(free of charge), run under Wine. The post-processing tools (image,
+hexmerger, bootversion, emuflash; `image` was Digital Innovations code
+marked "all rights reserved") are replaced by our `tools/image54.py`
+(2026-12-09, step 10).
 
 Not linked, so no work needed: CSL, RTDX, `usb54x.lib`, `OGGV_framing`.
 
@@ -310,12 +312,21 @@ replaces ogg.lib in the build (closed code down to 163,718 words).
   partition divisors in a `char`, which overflows with 6 partitions and a
   4-dimensional phrasebook; ours never had that bug. Heap: the PC build
   gave beta4-test 10580 of 12928 cells, but the PC's sizes are not the
-  DSP's. **Measured in sim54 (2026-12-07), the DSP heap is too small for
-  the setup header of five Xiph vectors:** test-short, lsp-test,
-  lsp-test2, lsp-test3 and beta4-test each need a temporary codebook
-  table of 5-8K longs on top of 9-12.7K already used, of 12928. The
-  player would report a bad header for them. The other 16 vectors fit
-  (peak 6.3-10K longs). Code: +0x6c2 words, the Ogg overlay
+  DSP's. **Measured in sim54 (2026-12-07/09), with the framing's buffers:**
+  the 16 playable Xiph vectors peak at 8.4-12.1K longs. Five pre-1.0
+  vectors (test-short, lsp-test, lsp-test2, lsp-test3, beta4-test) need
+  16.5K longs or more: their codebook decode tables alone are up to
+  12.7K longs, and they stop with a bad header (or no memory for the
+  decode buffers). 2026-12-09: the heap grew from 0x6500 to 0x7030 words
+  (14360 longs; .ogg_data now 0x707E, just under .flac_data, so the
+  decoder union does not grow), and 16/16 decode trees are built straight
+  into their table (no 32-bit temporary of up to 16K words). Output is
+  unchanged (PC and sim54, all vectors); the headroom over the largest
+  playable vector went from about 800 to 2250 longs. The five old vectors
+  still do not fit; that would need a smaller decode-table layout.
+  **Decided 2026-12-09: pre-1.0 (beta encoder) files are not supported;**
+  no work on the decode-table layout.
+  Code: +0x6c2 words, the Ogg overlay
   ends at 0x3f554 of MEMP_SHARED (0x40000). Stock ogg.lib had floor 0 too,
   so this only brings back what 2.23 could do. Not tried on the player.
 - Not done: gapless and seek checks on the player.
@@ -564,6 +575,20 @@ map and text in the hex files; no loader code was read):
   application's boot table can come out in a different order from one build
   to the next (same sections and contents; the player loads it the same).
   A build compared with an earlier one can differ there and only there.
+- Post-build tools: **done 2026-12-09.** `tools/image54.py` replaces
+  Neuros's `image` (whose source is Digital Innovations code marked "all
+  rights reserved, confidential"), `hexmerger`, `bootversion` and
+  `emuflash`. Written from the firmware's own source (`FLASH/flash.h`,
+  `BTLDR/BTLDR_backup.c`: sectors, parameter header, its checksum), TI's
+  boot table format and comparing outputs; image.exe's code was not used.
+  `woid.hex` is the same, byte for byte, in the default build and test
+  builds (checked in the development tree, which can still run both and
+  compare; the old tools are not in this repository). The image is: two parameter headers
+  (0x2000, 0x3000) with five entries (boot loader, its second copy, test
+  code, application, data: address, length, checksum, description); from
+  0x4000 the boot loader, test code, application boot table, the second
+  boot loader copy and one 0 word, packed; the paged data from the data
+  address. Checksums make the words sum to 0.
 - Assembler: **done 2026-12-07**, the default since the same day
   (`ASM=gnu`; prepare.py builds binutils; `ASM=ti` for TI's). GNU as
   2.34 with our patch (`tools/binutils-tic54x.patch`, built by

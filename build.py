@@ -4,9 +4,9 @@
 TI's C54x compiler and assembler (from CCS 3.3) run under Wine with a
 private prefix; linking and hex conversion use our own tools/lnk54.py and
 tools/hex54.py (LINK=ti / HEX=ti for TI's). DSP/BIOS 5.31.09 (the last with
-C54x support) is needed only for OS=ti (its tconf, headers and kernel). The community
-post-processing tools (emuflash, hexmerger, image, bootversion) are built
-natively from buildtools_src. Set-up: ./prepare.py (see README.md).
+C54x support) is needed only for OS=ti (its tconf, headers and kernel). The
+post-processing (image, merge, boot loader version, emuflash) is our own
+tools/image54.py. Set-up: ./prepare.py (see README.md).
 
 The source tree is never modified: each build copies open_src_fw to work/.
 
@@ -556,39 +556,16 @@ def compile_all(proj):
     return jobs, failed, warnings
 
 
-def make_tools():
-    """Build the community post-processing tools natively (once)."""
-    src = os.path.join(ROOT, "buildtools_src")
-    compat = os.path.join(TOOLS, "compat")
-    os.makedirs(compat, exist_ok=True)
-    for t in ("bootversion", "emuflash", "hexmerger"):
-        if not os.path.exists(os.path.join(TOOLS, t)):
-            subprocess.run(["gcc", "-std=gnu89", "-O2", "-w", "-o", os.path.join(TOOLS, t),
-                            os.path.join(src, t, "main.c")], check=True)
-    if not os.path.exists(os.path.join(TOOLS, "image")):
-        img = os.path.join(src, "image")
-        # Windows-only headers: empty stand-ins, lower/mixed-case aliases,
-        # and MSVC's _strdate/_strtime.
-        for h in ("dos.h", "io.h", "conio.h"):
-            open(os.path.join(compat, h), "w").close()
-        for h in os.listdir(img):
-            if h.lower().endswith(".h"):
-                for alias in {h.lower(), "calcChecksum.h"} if h.lower() == "calcchecksum.h" else {h.lower()}:
-                    dst = os.path.join(compat, alias)
-                    if not os.path.lexists(dst):
-                        os.symlink(os.path.join(img, h), dst)
-        with open(os.path.join(compat, "winshim.h"), "w") as f:
-            f.write("#include <time.h>\n"
-                    "static inline char *_strdate(char *b) { time_t t = time(0); strftime(b, 9, \"%m/%d/%y\", localtime(&t)); return b; }\n"
-                    "static inline char *_strtime(char *b) { time_t t = time(0); strftime(b, 9, \"%H:%M:%S\", localtime(&t)); return b; }\n")
-        cpps = [os.path.join(img, f) for f in os.listdir(img) if f.endswith(".cpp")]
-        subprocess.run(["g++", "-O2", "-w", "-I" + compat, "-include", os.path.join(compat, "winshim.h"),
-                        "-o", os.path.join(TOOLS, "image"), *cpps], check=True)
-
-
-def native(tool, *args, cwd):
-    p = subprocess.run([os.path.join(TOOLS, tool), *args], cwd=cwd, capture_output=True, text=True, errors="replace")
+def image54(cmd, *args, cwd):
+    p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "image54.py"), cmd, *args],
+                       cwd=cwd, capture_output=True, text=True, errors="replace")
     return p.returncode, p.stdout + p.stderr
+
+
+def post_tool(tool, *args, cwd):
+    """One post-build step, by tools/image54.py."""
+    own = {"hexmerger": "merge", "bootversion": "bootversion", "emuflash": "emuflash", "image": "image"}[tool]
+    check(f"image54 {own}", *image54(own, *args, cwd=cwd))
 
 
 def check(step, rc, out):
@@ -644,14 +621,6 @@ def link(proj):
     return out
 
 
-def to_unix_cmd(src, dst, repl=()):
-    """Copy a tool command file with Windows paths made Unix-style."""
-    text = open(src, errors="replace").read().replace("\\", "/")
-    for a, b in repl:
-        text = text.replace(a, b)
-    open(dst, "w").write(text)
-
-
 def post_process(proj):
     out_dir = os.path.join(proj, "build", "output")
     os.makedirs(out_dir, exist_ok=True)
@@ -659,8 +628,7 @@ def post_process(proj):
     # Same sequence as the 2005 buildneuros script: toggle, link, hex (noload);
     # toggle back, link, hex (load).
     for variant in ("noload", "load"):
-        rc, out = native("emuflash", cmd, cwd=proj)
-        check("emuflash", rc, out)
+        post_tool("emuflash", cmd, cwd=proj)
         print(f"[ link + hex ({variant}) ]")
         warn = link(proj)
         n = warn.lower().count("warning")
@@ -684,21 +652,11 @@ def post_process(proj):
                 sys.exit(1)
     print("[ merge, image, bootloader, version ]")
     o = "build/output/"
-    check("hexmerger", *native("hexmerger", o + "neuros_load.hex", o + "neuros_noload.hex", o + "neuros200.hex", cwd=proj))
-    # The image tool lower-cases file names (harmless on Windows).
-    loader_dir = os.path.join(proj, "..", "..", "boot_loader")
-    if not os.path.exists(loader_dir):
-        os.symlink("Boot_Loader", loader_dir)
-    boot = "../../boot_loader/boot100/build/output/boot100.hex"
-    to_unix_cmd(os.path.join(proj, "build", "image.cmd"), os.path.join(proj, "build", "image_unix.cmd"),
-                [("../../boot_loader/boot100/build/output/boot100.hex", boot)])
-    rc, out = native("image", "build/image_unix.cmd", cwd=proj)
-    # bobris: a crash (it overflowed MAX_SECTIONS) left a short file behind
-    if rc != 0 or not os.path.exists(os.path.join(proj, o + "neuros_flash.hex")):
-        check("image", rc or 1, out)
+    post_tool("hexmerger", o + "neuros_load.hex", o + "neuros_noload.hex", o + "neuros200.hex", cwd=proj)
+    post_tool("image", "build/image.cmd", cwd=proj)
     basic = os.path.relpath(resolve_ci(proj, "../../../source/BASICBOOT/Debug/basicboot.hex"), proj)
-    check("hexmerger boot", *native("hexmerger", basic, o + "neuros_flash.hex", o + "neuros_flashall.hex", cwd=proj))
-    check("bootversion", *native("bootversion", o + "neuros_flashall.hex", cwd=proj))
+    post_tool("hexmerger", basic, o + "neuros_flash.hex", o + "neuros_flashall.hex", cwd=proj)
+    post_tool("bootversion", o + "neuros_flashall.hex", cwd=proj)
     os.makedirs(OUT, exist_ok=True)
     final = os.path.join(OUT, "woid.hex")
     shutil.copy(os.path.join(proj, o + "neuros_flashall.hex"), final)
@@ -978,7 +936,6 @@ def main():
         print(f"--- {rel}\n{out[:1500]}")
     if failed or stop == "compile":
         return 1 if failed else 0
-    make_tools()
     final = post_process(proj)
     try:
         verify_overlays(final, os.path.join(OUT, "Neuros200.map"))

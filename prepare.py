@@ -8,8 +8,8 @@ Checks the downloads, unpacks TI's C54x compiler and chip support library
 creates a private Wine prefix in wineprefix/ and builds GNU binutils 2.34
 for the C54x assembler. Run it once, then ./build.py.
 
-The firmware source (open_src_fw/) and the Neuros build tools
-(buildtools_src/) are in this repository. If Neuros's firmware.zip is in
+The firmware source (open_src_fw/) is in this repository; the post-build
+steps are tools/image54.py. If Neuros's firmware.zip is in
 the downloads folder too, its prebuilt codec libraries are unpacked as
 well; they are only used by the comparison switches (MP3=ti and so on),
 never by the default build.
@@ -76,7 +76,7 @@ def sha256(path):
 
 
 def check_requirements():
-    missing = [t for t in ("wine", "cabextract", "gcc", "g++", "make", "patch", "curl") if not shutil.which(t)]
+    missing = [t for t in ("wine", "cabextract", "gcc", "make", "patch", "curl") if not shutil.which(t)]
     if missing:
         die("missing programs: " + ", ".join(missing))
 

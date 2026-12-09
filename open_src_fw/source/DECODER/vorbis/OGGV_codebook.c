@@ -126,9 +126,18 @@ static ogg_int16_t _determine_leaf_words(ogg_int16_t nodeb, ogg_int16_t leafwidt
   return 1;
 }
 
+/* bobris: the tree in 32-bit words (leaf flag in bit 31), or with w16 in
+   16-bit words (flag in bit 15): what the 16/16 repack would make of the
+   32-bit one, so those books need no 32-bit temporary (up to 16K words
+   for a 4096-entry book; the heap had no room for it) */
+#define RGET(i)		(w16 ? (ogg_uint32_t)((ogg_uint16_t *)r)[i] : ((ogg_uint32_t *)r)[i])
+#define RSET(i,v)	do{ if(w16) ((ogg_uint16_t *)r)[i]=(ogg_uint16_t)(v); \
+					    else ((ogg_uint32_t *)r)[i]=(v); }while(0)
+#define LEAF		(w16 ? 0x8000UL : 0x80000000UL)
+
 /* given a list of word lengths, number of used entries, and byte
    width of a leaf, generate the decode table */
-static ogg_int16_t _make_words(ogg_int16_t *l,ogg_int32_t n,ogg_uint32_t *r,
+static ogg_int16_t _make_words(ogg_int16_t *l,ogg_int32_t n,void *r,ogg_int16_t w16,
                                ogg_int32_t quantvals,codebook *b,
                                oggpack_buffer *opb,ogg_int16_t maptype){
   ogg_int32_t i,j,count=0;
@@ -136,7 +145,7 @@ static ogg_int16_t _make_words(ogg_int16_t *l,ogg_int32_t n,ogg_uint32_t *r,
   ogg_uint32_t marker[33];
 
   if(n<2){
-    r[0]=0x80000000UL;
+    RSET(0,LEAF);
   }else{
     for(i=0;i<33;i++)marker[i]=0;
 
@@ -152,21 +161,21 @@ static ogg_int16_t _make_words(ogg_int16_t *l,ogg_int32_t n,ogg_uint32_t *r,
           ogg_int16_t bit=(ogg_int16_t)((entry>>(length-j-1))&1);
           if(chase>=top){
             top++;
-            r[chase*2]=top;
-            r[chase*2+1]=0;
+            RSET(chase*2,top);
+            RSET(chase*2+1,0);
           }else
-            if(!r[chase*2+bit])
-              r[chase*2+bit]=top;
-          chase=r[chase*2+bit];
+            if(!RGET(chase*2+bit))
+              RSET(chase*2+bit,top);
+          chase=RGET(chase*2+bit);
         }
         {
           ogg_int16_t bit=(ogg_int16_t)((entry>>(length-j-1))&1);
           if(chase>=top){
             top++;
-            r[chase*2+1]=0;
+            RSET(chase*2+1,0);
           }
-          r[chase*2+bit]= decpack(i,count++,quantvals,b,opb,maptype) |
-            0x80000000UL;
+          RSET(chase*2+bit, decpack(i,count++,quantvals,b,opb,maptype) |
+               LEAF);
         }
 
         /* Look to see if the next shorter marker points to the node
@@ -207,33 +216,33 @@ static ogg_int16_t _make_decode_table(codebook *s,ogg_int16_t *lengthlist,
     /* +1 (rather than -2) is to accommodate 0 and 1 sized books,
        which are specialcased to nodeb==4 */
     if(_make_words(lengthlist,s->entries,
-                   s->dec_table,quantvals,s,opb,maptype))return 1;
+                   s->dec_table,0,quantvals,s,opb,maptype))return 1;
 
     return 0;
   }
 
-  /* 16-bit nodes: build the tree in 32 bits first, then repack. The
-     table is taken first: the temporary goes back before anything
-     else of stack 0 */
+  /* 16-bit nodes. One-word leaves: the tree straight into the table */
   s->dec_table=_ogg_alloc(DEC_STACK,(s->used_entries*(s->dec_leafw+1)-2)*
                           sizeof(ogg_uint16_t));
+  if(!s->dec_table)return 1;
+  if(s->dec_leafw==1)
+    return _make_words(lengthlist,s->entries,s->dec_table,1,quantvals,s,opb,maptype)?1:0;
+
+  /* two-word leaves: build the tree in 32 bits first, then repack. The
+     table is taken first: the temporary goes back before anything
+     else of stack 0 */
   work=_ogg_alloc(TMP_STACK,(s->used_entries*2-2)*sizeof(*work));
-  if(!s->dec_table || !work){
+  if(!work){
     _ogg_free(work);
     return 1;
   }
-  if(_make_words(lengthlist,s->entries,work,quantvals,s,opb,maptype)){
+  if(_make_words(lengthlist,s->entries,work,0,quantvals,s,opb,maptype)){
     _ogg_free(work);
     return 1;
   }
 
-  if(s->dec_leafw==1){
-    for(i=0;i<s->used_entries*2-2;i++)
-      ((ogg_uint16_t *)s->dec_table)[i]=(ogg_uint16_t)
-        (((work[i] & 0x80000000UL) >> 16) | work[i]);
-  }else{
-    /* more complex; we have to do a two-pass repack that updates the
-       node indexing. */
+  {
+    /* a two-pass repack that updates the node indexing. */
     ogg_int32_t top=s->used_entries*3-2;
     ogg_uint16_t *out=(ogg_uint16_t *)s->dec_table;
     for(i=s->used_entries*2-4;i>=0;i-=2){

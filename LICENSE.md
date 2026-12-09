@@ -44,8 +44,8 @@ build scripts and tools (`build.py`, `prepare.py`, `port/`, `tools/` except
 Source: this repository. The unmodified Neuros 2.23 release is
 `firmware.zip` (see README.md, Downloads).
 
-Third-party parts (the Tremor-based Ogg decoder, the Neuros build tools in
-`buildtools_src/`) are listed in NOTICE.md.
+Third-party parts (the Tremor-based Ogg decoder, the prebuilt boot loaders)
+are listed in NOTICE.md.
 
 `tools/binutils-tic54x.patch` is a change to GNU binutils and, like
 binutils, is under the GNU General Public License version 3 or later.

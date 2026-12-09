@@ -13,12 +13,12 @@ copies it to `work/`.
 | C54x compiler, assembler, linker (and hex500, only for `HEX=ti`/`check`) v4.2.0 | `CCS_3.3.83.20_Platinum.zip` → `CodeGeneration_C5400.CAB` | `ti/c5400/cgtools` (run under Wine) |
 | Chip support library (`csl5416x.lib`) | same zip → `CSL_C5400.CAB` | `ti/c5400/csl` |
 | DSP/BIOS 5.31.09 (last with C54x), **only for `OS=ti`** | `dsp_bios_setuplinux_5_31_09_16.sh` (TI legacy page) | `ti/bios_5_31_09` |
-| emuflash, hexmerger, bootversion, image | `buildtools_src` (built natively) | `tools/` |
 
 ### Open replacements (step 10 of OPEN_SOURCE_ROADMAP.md)
 
 | TI tool | Replacement | Switch | Checked |
 |---|---|---|---|
+| Neuros's `image`, `hexmerger`, `bootversion`, `emuflash` | `tools/image54.py` | always | byte for byte (`woid.hex`), default and test builds |
 | `hex500` | `tools/hex54.py` | `HEX=own` (default), `HEX=ti`, `HEX=check` (both, compared) | byte for byte |
 | `lnk500` | `tools/lnk54.py` (reads the same `.lkf`/`.cmd` files) | `LINK=own` (default), `LINK=ti`, `LINK=check` (both, compared with `tools/lnkcmp54.py`) | every section the same (addresses, flags, words), both variants; `OS=ti` and `WMA=ti` still use lnk500 |
 | `asm500` (and the assembler step of `cl500`) | GNU as 2.34 with `tools/binutils-tic54x.patch`, run by `tools/gas54.py` | `ASM=gnu` (default), `ASM=ti` | all 395 objects equal to TI's (`tools/objcmp54.py`); the firmware image has the same sections and contents |
@@ -49,8 +49,8 @@ is the DSP/BIOS download needed.
   strings (which only reach a debug trace buffer) the firmware fits its
   memory map again. Margins are tight: IPROG 6 words, MEMD_CONST 9 words.
 - **Linker syntax:** `(NOLOAD)` → `, type = NOLOAD`.
-- **Build tools:** `emuflash` built as C89; `image` built with header
-  shims and `_strdate`/`_strtime` stand-ins (`tools/compat`).
+- **Build tools:** Neuros's post-processing tools are replaced by
+  `tools/image54.py` (same output).
 
 ## Status
 

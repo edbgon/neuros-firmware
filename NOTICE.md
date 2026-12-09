@@ -12,10 +12,6 @@
   which Neuros built with TI's DSP/BIOS) and
   `source/BASICBOOT/Debug/basicboot.hex`, and the manufacturing test block
   `ccs_projects/Main_APP/Neuros200/build/mfg.hex`.
-- **Neuros build tools** (`buildtools_src/`): the post-processing tools
-  (bootversion, emuflash, hexmerger, image), whose source Neuros released
-  in 2005, with the Linux port by nerochiaro. The `image` tool's section
-  limit is raised here. No licence was stated with that release.
 - **Xiph.Org Foundation**: the Ogg Vorbis decoder (`DECODER/vorbis/`) is a
   port of Tremor's lowmem branch. Those files keep Xiph's headers, which
   refer to Tremor's `COPYING`; its licence is:

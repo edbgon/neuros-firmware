@@ -32,7 +32,11 @@
 #define SWI_ENABLE()	SWI_enable()
 #endif
 
-#define OGG_HEAP_SIZE         0x6500
+#ifndef OGG_HEAP_SIZE		/* tools/sim54 measures with a larger one */
+/* bobris: 0x7030 (was 0x6500) makes .ogg_data 0x707E words, just under
+   .flac_data (0x7080), so the decoder union in DARAM4_7 does not grow */
+#define OGG_HEAP_SIZE         0x7030
+#endif
 
 extern void *_ogg_bzero(void *s, ogg_uint32_t n);
 extern void *_ogg_alloc(int stack,ogg_uint32_t n);

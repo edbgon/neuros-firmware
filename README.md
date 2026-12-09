@@ -137,12 +137,12 @@ files the player can't play.
 ### What you need
 
 Python 3.8 or newer, `wine` with 32-bit support (a normal wow64 or
-multilib install), `cabextract`, `gcc`, `g++`, `make`, `patch` and `curl`.
+multilib install), `cabextract`, `gcc`, `make`, `patch` and `curl`.
 
 On Debian or Ubuntu, for example:
 
     sudo dpkg --add-architecture i386 && sudo apt update
-    sudo apt install python3 wine wine32 cabextract gcc g++ make patch curl
+    sudo apt install python3 wine wine32 cabextract gcc make patch curl
 
 ### Downloads
 
@@ -197,8 +197,8 @@ the same compiler.
 
 `prepare.py` unpacks the TI compiler, sets up the Wine prefix and builds
 GNU binutils 2.34 for the C54x from ftp.gnu.org (about a minute). The
-firmware source is `open_src_fw/` and the Neuros post-processing tools
-(`buildtools_src/`) are built by `build.py`. Each build works on a copy of
+firmware source is `open_src_fw/`; the post-processing (flash image, boot
+loader version) is our `tools/image54.py`. Each build works on a copy of
 the source in `work/`, so `open_src_fw/` is never changed.
 
 Other ways to run it:
