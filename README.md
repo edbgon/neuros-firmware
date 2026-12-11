@@ -1,3 +1,5 @@
+![bobris firmware for the Neuros Digital Audio Computer](docs/banner.png)
+
 # bobris firmware for the Neuros Digital Audio Computer (1st gen)
 
 A reworked Neuros firmware 2.23 (open-sourced by Neuros in 2004) for the
