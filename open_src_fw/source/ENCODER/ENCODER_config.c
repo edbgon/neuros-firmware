@@ -52,6 +52,9 @@ EncoderInputBitstream  eib = { 0, 0, 1, 0 };
 EncoderOutputBitstream eob = { 0, 0, 1 };
 
 extern ULONG	sram_frameQ;
+#ifdef MIC_CLEAN
+extern void MIC_close(void);	// bobris: CODEC/MIC_ctl.c, the mic delay ring
+#endif
 extern short	sram_wrptr;
 extern short	sram_rdptr;
 extern short	sram_frameNum;
@@ -230,6 +233,9 @@ void ENCODER_releaseObj(void)
 		GEN_free(sram_frameQ);
 		sram_frameQ = 0L;
 	}
+#ifdef MIC_CLEAN
+	MIC_close();
+#endif
 }
 
 #pragma CODE_SECTION(ENCODER_mediaInit, ".sram0_resident")

@@ -18,13 +18,14 @@ source we can publish.
 - Every old part is still selectable for comparison (`MP3=ti`, `WMA=ti`,
   `OS=ti`, ...; see README.md).
 
-## Before a release (bobris6)
+## Released: bobris6 (2026-12-14)
 
-- **Run the default build on the player as one image.** Each part ran on
-  the player on its own, but not all together, and not with our C headers
-  (`HDR=own`), the larger Ogg heap or image54.
-- **FLAC recording** is not approved yet: try a new recording with the
-  trailing-zero fix and check it with `flac -t`.
+- The default build ran on the player as one image (own kernel, our C
+  headers, the larger Ogg heap, image54): music (MP3, FLAC and others),
+  FM, mic recording, menus. Two kernel fixes came out of it: a task
+  that lowers its own priority keeps the CPU (the song cache had been left
+  above the UI), and the sound buffers can't get out of step.
+- FLAC recording works (plays back, `flac -t` passes).
 
 ## What's left
 

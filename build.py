@@ -108,6 +108,20 @@ if REC_FLAC:
     CFLAGS = CFLAGS + ["-dREC_FLAC", "-adREC_FLAC"]
     OPT_FILES = OPT_FILES + ["FLAC_enc", "ENCODER__flac"]
 
+# bobris: MIC=clean: mic recording clean-up (source/CODEC/MIC_clean.asm,
+# MIC_ctl.c, CODEC_recordHdl.c): the 689 Hz whine of the player's own block
+# activity and a ~120 Hz hum of the mic circuit learnt and subtracted, an
+# 80 Hz high-pass in place of the old DC filter, Neuros's low-pass. The
+# default since 2026-12-14 (whine gone, hum ~20 dB lower, no stop click on
+# the player); MIC=old builds Neuros's mic path.
+MIC_CLEAN = os.environ.get("MIC", "clean") != "old"
+# bobris: METER=1 (test aid, OS=own only): the kernel samples what runs at
+# each 5 ms tick; Settings > Properties shows the last 5 s (see OS_kernel.c).
+if os.environ.get("METER", "") == "1":
+    CFLAGS = CFLAGS + ["-dOS_METER"]
+if MIC_CLEAN:
+    CFLAGS = CFLAGS + ["-dMIC_CLEAN"]
+
 # bobris: our MP3 encoder (source/ENCODER/mp3enc, OPEN_SOURCE_ROADMAP.md step
 # 6B) in place of TI's mpr_far.lib for MP3 recording. The default since
 # 2026-12-07 (recording and load checked on the player); MPR=ti links the
@@ -183,6 +197,9 @@ def fm_sources(proj):
     if MYFI_OWN:
         d = resolve_ci(proj, "../../../source/FMXMIT")
         r += [os.path.join(d, f) for f in ("MYFI_own.c", "MYFI_dsp.asm")]
+    if MIC_CLEAN:
+        d = resolve_ci(proj, "../../../source/CODEC")
+        r += [os.path.join(d, f) for f in ("MIC_ctl.c", "MIC_clean.asm", "MIC_coef.asm")]
     if AUTOSCAN_OWN:
         d = resolve_ci(proj, "../../../source/AUTOSCAN")
         r += [os.path.join(d, f) for f in ("AUTOSCAN_own.c", "AUTOSCAN_loop.asm")]

@@ -47,6 +47,8 @@ void CODEC_pcm(void)
 		/* did a PCM DMA interrupt occur? */
 		if ( Pcm.flag & STARTED_NEXT_BLOCK )
 		{		
+			// bobris: clear first, so a TX interrupt during the rest is kept.
+			Pcm.flag &= ~STARTED_NEXT_BLOCK;
 			// Following is to make sure the transmitter works while
 			// the DMA4 is disabled, for example, under mp3 play back mode.
 			//if( (Pcm.codecMode == COP_MUSIC)||(Pcm.codecMode == COP_FMXMIT) )
@@ -56,7 +58,6 @@ void CODEC_pcm(void)
 			}		
 			 	 
 			/* yes */
-			Pcm.flag &= ~STARTED_NEXT_BLOCK;
 
 			/* did DMA underflow? */
 			if( Pcm.flag & HAVE_NEXT_BLOCK )

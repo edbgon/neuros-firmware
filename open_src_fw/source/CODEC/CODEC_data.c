@@ -26,6 +26,7 @@
 
 /*-- LOCAL DEFINITIONS ------------------------------------------------------*/
 static void _sortChannel(int *);
+static int * _inputHalf(void);
 
 /*-- STATIC DATA ------------------------------------------------------------*/
 
@@ -33,6 +34,35 @@ static void _sortChannel(int *);
 int ChannelBuf[BUF_OUTPUTSIZE/2];	/* channel data buffer. */
 
 /*-- FUNCTIONS --------------------------------------------------------------*/
+#pragma CODE_SECTION(_inputHalf, ".saram0_3_resident")
+// bobris: the half of the input buffer that DMA4 is not writing, read from
+// its destination address (DMDST4). The old way trusted UPPER_HALF_BUF, which
+// CODEC_isrRx flips at each half: one missed or merged interrupt (two halves
+// in one) left it the wrong way round for good, and every block then came
+// from the half being written: the FM / line-in / mic "laser" warble, set off
+// by a key press or the backlight. A half lasts only 1.45 ms. Falls back to
+// the flag if the address is outside the buffer.
+static int * _inputHalf(void)
+{
+	unsigned int	i, sa, a;
+	unsigned int	base = (unsigned int)BUF_output;
+
+	i = HWI_disable();
+	sa = DMSBAR;					/* keep any sub-address in use */
+	DMSBAR = DMDST4_SUBADDR;
+	a = DMSBAN;
+	DMSBAR = sa;
+	HWI_restore(i);
+
+	a -= base;
+	if(a < BUF_OUTPUTSIZE)
+	{
+		/* DMA in the upper half: the lower one is complete, and the other way */
+		return (a >= BUF_OUTPUTSIZE/2)? &BUF_output[0]: &BUF_output[BUF_OUTPUTSIZE/2];
+	}
+	return (Pcm.flag & UPPER_HALF_BUF)? &BUF_output[0]: &BUF_output[BUF_OUTPUTSIZE/2];
+}
+
 #pragma CODE_SECTION(CODEC_data, ".saram0_3_resident")
 ///
 /// Function serves as the data task handle to fetch data from codec ADC. 
@@ -53,16 +83,7 @@ void CODEC_data( void )
 		#endif
 		{		
 			/* which part of the buffer is valid??? */
-			if( Pcm.flag & UPPER_HALF_BUF )
-			{						
-				/* upper half. */
-				pData = &BUF_output[0];
-			}
-			else
-			{
-				/* lower half. */
-				pData = &BUF_output[BUF_OUTPUTSIZE/2];
-			}   
+			pData = _inputHalf();
 			_sortChannel(pData);
 			Pcm.getFunc(ChannelBuf, BUF_OUTPUTSIZE/2);
 		}	

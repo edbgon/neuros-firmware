@@ -34,6 +34,30 @@
 /*-- GLOBAL DATA ------------------------------------------------------------*/
 
 /*-- FUNCTIONS --------------------------------------------------------------*/
+#ifdef OS_METER
+// bobris: test aid (build.py METER=1): the kernel meter (OS_kernel.c) as
+// "I45 S20 1-40": a letter or priority, then a two-digit percent of the
+// last 5 s. One character a word (as GEN_createSizeString).
+extern unsigned int OS_meter[12];
+#pragma CODE_SECTION(_meter, ".menu_code")
+static void _meter(char *w, const char *tag, const int *idx, int n)
+{
+	int		i, k = 0, v;
+
+	for(i = 0; i < n; i++)
+	{
+		v = OS_meter[idx[i]];
+		if(v > 99) v = 99;
+		if(i) w[k++] = ' ';
+		w[k++] = tag[i];
+		if(tag[i] >= '1' && tag[i] <= '9') w[k++] = '-';
+		w[k++] = '0' + v / 10;
+		w[k++] = '0' + v % 10;
+	}
+	w[k] = 0;
+}
+#endif
+
 #pragma CODE_SECTION(MENU__createPropertiesMenu, ".menu_code")
 ///
 /// Function creates the properties menu display. 
@@ -95,6 +119,18 @@ void MENU__createPropertiesMenu(HMENU menu )
 	pFld->dptr = (ULONG)str;
 	LCD_printFld(pFld, NULL);
 	
+#ifdef OS_METER
+	{
+		// I idle, S sound SWIs/interrupts, 1..7 tasks of that priority
+		// (7 decoder, 6 disk/system, 5 keys, 4 UI, 3 screen, 2 UI busy, 1 cache)
+		static const int a[3] = { 0, 1, 2 }, b[3] = { 8, 7, 6 }, c[3] = { 5, 4, 3 };
+		char m1[16], m2[16], m3[16];
+
+		_meter(m1, "IS1", a, 3); pFld = &pTmplt->fld[2]; pFld->dptr = (ULONG)m1; LCD_printFld(pFld, NULL);
+		_meter(m2, "765", b, 3); pFld = &pTmplt->fld[4]; pFld->dptr = (ULONG)m2; LCD_printFld(pFld, NULL);
+		_meter(m3, "432", c, 3); pFld = &pTmplt->fld[6]; pFld->dptr = (ULONG)m3; LCD_printFld(pFld, NULL);
+	}
+#endif
 	if(SYS_isNeurosPro())
 	{
 		unsigned short owner[6];

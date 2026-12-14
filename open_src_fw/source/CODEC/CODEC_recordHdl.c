@@ -25,6 +25,14 @@
 /*-- LOCAL DEFINITIONS ------------------------------------------------------*/
 extern int 	CODEC_micLPF(FIR_FILTER *);
 
+#ifdef MIC_CLEAN
+/* bobris (MIC=clean): mic clean-up in place of CODEC_micLPF, one 64-sample
+   block (BUF_OUTPUTSIZE/4) at a time, delayed by 150 ms: see MIC_ctl.c.
+   ENCODER_releaseObj calls MIC_close. */
+extern void MIC_reset(void);
+extern int * MIC_block(int * buf, int paused);
+#endif
+
 /*-- STATIC DATA ------------------------------------------------------------*/
 
 /*-- GLOBAL DATA ------------------------------------------------------------*/
@@ -68,6 +76,20 @@ void CODEC_micPcmGet(int * pcmBuf, int len)
 	}
 	else
 	{	
+#ifdef MIC_CLEAN
+		len = len/2;
+		// a block from 150 ms ago, or none yet (MIC_ctl.c)
+		pcmBuf = MIC_block(pcmBuf, Encoder.encode.nested);
+		if(0 == pcmBuf) return;
+		for (i = 0; i < len; i++)
+		{
+			*pDstLeft = *pDstRight++ = *pcmBuf++;
+			LeftInputEnergy.pFrame =
+			RightInputEnergy.pFrame = pDstLeft++;
+			AUDIO_energy(&LeftInputEnergy);
+			AUDIO_energy(&RightInputEnergy);
+		}
+#else
 		len = len/2;	
 		for (i = 0; i < len; i++)
 	    {    
@@ -82,6 +104,7 @@ void CODEC_micPcmGet(int * pcmBuf, int len)
 			AUDIO_energy(&LeftInputEnergy);
 			AUDIO_energy(&RightInputEnergy);
 	    }
+#endif
 		ENCODER_putInputBuf();
 	}
 }
@@ -172,6 +195,9 @@ void CODEC_recordHdlReset(void)
 		//	for FIR_PreemphasisFIR
 		FIRMicRecord.Delay =  &FIRMicTaps[sizeof(FIRMicTaps)-2];
 		for (i = 0; i < sizeof(FIRMicTaps); i++) FIRMicTaps[i] = 0;
+#ifdef MIC_CLEAN
+		MIC_reset();
+#endif
 	}
 	
 	AUDIO_energyInit(&LeftInputEnergy, 1);

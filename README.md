@@ -24,7 +24,8 @@ the only thing to download yourself is TI's free C compiler.
   track start; Now Playing menu (right key) with Browse Artist / Browse
   Album.
 - **Recording:** FLAC at 8, 44.1 and 48 kHz beside MP3 and WAV; new MP3
-  encoder (64-160 kbps).
+  encoder (64-160 kbps); cleaner mic recordings (the player's own 689 Hz
+  whine and the mic circuit's hum removed, no click at the end).
 - **Speed:** USB 2-3x faster (reads ~750 kB/s, writes up to ~1 MB/s);
   multi-sector disk access and sector caches; faster NAND, so faster
   database browsing; optimised UI and file system code; key repeat speeds
@@ -33,7 +34,10 @@ the only thing to download yourself is TI's free C compiler.
   battery as icon, voltage or percentage, with calibration.
 - **Fixes:** no freeze after a Linux eject; bugs from building with newer
   TI tools fixed (WMA right-channel crackle, battery reading, overlays,
-  stack, clock register).
+  stack, clock register); the sound buffers can no longer get out of step
+  after a late interrupt (a "laser" warble on FM, line-in and mic, or with
+  heavy FLAC files on a key press); SRAM and flash reads no longer hold off
+  interrupts.
 - **From 2.28:** FM in 0.1 MHz steps, MyFi renamed NeuroCast, NAND revive
   fix, HiSi removed (its button can start a recording).
 
@@ -60,9 +64,9 @@ start with the 2.23 behaviour. Coming from 2.29-bobris1: reset Battery Cal
 
 ## Installing
 
-**2.29-bobris6 (this source) is not released yet:** it has not run on the
-player as one image. The latest release zip is 2.29-bobris5; building this
-source gives an untested image.
+The latest release is **2.29-bobris6** (zip on the GitHub releases page):
+the first fully open build, tested on the player as one image. Building
+this source gives exactly the release's `woid.hex`.
 
 Copy `woid.hex` (from a release zip, or built below) to `firmware/woid.hex`
 on the player, unmount, unplug and update as with an official firmware. If
@@ -125,7 +129,7 @@ comparison.
 - Firmware: `MP3=ti`, `WMA=ti`, `MPR=ti` (MP3 encoder), `AUTOSCAN=closed`,
   `MYFI=closed` (these need `firmware.zip`, then `./prepare.py` again);
   `OS=ti` (DSP/BIOS), `FLT=ti`, `RTS=ti` (both need `OS=ti`); `REC=wav`
-  (no FLAC recording).
+  (no FLAC recording); `MIC=old` (Neuros's mic path, no clean-up).
 - Tools: `LINK` and `HEX` = `own`, `ti` or `check` (both, stop if they
   differ); `ASM=ti` (asm500 instead of GNU as); `HDR=ti` (TI's headers).
 - Optimisation: `OPT` (default `-o2`), `OPT_DIRS`, `OPT_FILES`.

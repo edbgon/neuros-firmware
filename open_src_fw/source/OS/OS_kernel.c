@@ -54,6 +54,16 @@ extern void	OS_startTimer(void);
 extern void	OS_cmode(void);		/* OVM, FRCT, C16 off, SXM on */
 
 SWI_Obj	SWI_codecData = { CODEC_data, 3, 3, 0 };
+
+#ifdef OS_METER
+/* test aid (build.py METER=1): at each tick count what was running:
+   0 idle task, 1 an SWI or interrupt, 2..8 a task of priority 1..7 (8: 7+).
+   Every 1000 ticks (5 s) OS_meter gets the percentages [0..8], then
+   CODEC_pcm runs/s [9], CODEC_data runs/s [10], task switches/s [11].
+   MENU__properties.c shows them. */
+Uns		OS_meter[12];
+static Uns	mCnt[9], mPcm, mData, mSw, mTicks;
+#endif
 SWI_Obj	SWI_pcm = { CODEC_pcm, 0, 0, 0 };
 
 /*-- queues (interrupts off) --*/
@@ -104,6 +114,9 @@ void OS_sched(void)
 	for(p = 15; !ready[p].head; p--) ;		/* (TSK_idle is always ready) */
 	t = ready[p].head;
 	if(t == OS_cur) return;
+#ifdef OS_METER
+	mSw++;
+#endif
 	old = OS_cur;
 	OS_cur = t;
 	OS_switch(&old->sp, t->sp, t->env ? *(int *)t->env : 0);
@@ -141,6 +154,9 @@ void OS_swis(void)
 
         s->posted = 0;
         s->mailbox = s->initial;
+#ifdef OS_METER
+        if (s == &SWI_pcm) mPcm++; else mData++;
+#endif
         swiWait = swiPending();
 
         OS_cmode();
@@ -322,6 +338,19 @@ Void TSK_exit(void)
 	}
 }
 
+/* The running task keeps the CPU unless a higher task is ready (as DSP/BIOS):
+   it goes first in its new level, not last. Last let the system task (6) run
+   in the middle of the new cache task's first NAND_lock (7 -> 6 -> 7), set it
+   to 1 there, and the unlock put it back to 7: the song cache then ran above
+   the keys, UI and screen (UI stuck ~35 s at each song, glitches). */
+static void putFirst(OS_Queue *q, TSK_Obj *t)
+{
+	t->queue = q;
+	t->next = q->head;
+	if(!q->head) q->tail = t;
+	q->head = t;
+}
+
 Int TSK_setpri(TSK_Handle t, Int pri)
 {
 	Uns	i = HWI_disable();
@@ -331,7 +360,11 @@ Int TSK_setpri(TSK_Handle t, Int pri)
 	{
 		if(!t->waiting) cut(t);
 		t->pri = pri;
-		if(!t->waiting && pri >= 0) put(&ready[pri], t);
+		if(!t->waiting && pri >= 0)
+		{
+			if(t == OS_cur) putFirst(&ready[pri], t);
+			else put(&ready[pri], t);
+		}
 		OS_sched();
 	}
 	HWI_restore(i);
@@ -417,6 +450,21 @@ void OS_tick(void)
 	TSK_Obj	*t;
 
 	ticks++;
+#ifdef OS_METER
+	{
+		Int	c, i;
+		if(OS_nest > 1) c = 1;
+		else if(OS_cur == &TSK_idle) c = 0;
+		else c = OS_cur->pri < 1 ? 2 : (OS_cur->pri > 7 ? 8 : OS_cur->pri + 1);
+		mCnt[c]++;
+		if(++mTicks == 1000)
+		{
+			for(i = 0; i < 9; i++) { OS_meter[i] = mCnt[i] / 10; mCnt[i] = 0; }
+			OS_meter[9] = mPcm / 5; OS_meter[10] = mData / 5; OS_meter[11] = mSw / 5;
+			mPcm = mData = mSw = mTicks = 0;
+		}
+	}
+#endif
 	for(t = all; t; t = t->all)
 		if(t->timeout && --t->timeout == 0)
 		{
@@ -594,6 +642,11 @@ void OS_start(void)
 	for(none = 0; none < 16; none++) ready[none].head = NULL;
 	all = OS_cur = NULL;
 	ticks = 0;
+#ifdef OS_METER
+	for(none = 0; none < 12; none++) OS_meter[none] = 0;
+	for(none = 0; none < 9; none++) mCnt[none] = 0;
+	mPcm = mData = mSw = mTicks = 0;
+#endif
 	MEM_define(heap, HEAPLEN, NULL);
 	semInit(&SEM_sysaudio, 0);
 	lckInit(&LCK_diskdb); lckInit(&LCK_nand); lckInit(&LCK_fatnand);

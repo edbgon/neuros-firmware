@@ -33,7 +33,13 @@
 void CODEC_isrTx( void )
 {
    	//Set flag to start next block
-   	Pcm.flag ^= STARTED_NEXT_BLOCK;
+   	// bobris: set, not toggled. DMA3 interrupts once per finished block
+   	// (autoinit, end of block), so the flag means "a block has started,
+   	// load the next one". Toggled, two interrupts before CODEC_pcm ran
+   	// cancelled out: no new frame was loaded and the DMA kept replaying one
+   	// block until another double put it right (FM glitch for a while,
+   	// then fine). Now a late CODEC_pcm costs at most one repeated block.
+   	Pcm.flag |= STARTED_NEXT_BLOCK;
     SWI_post(&SWI_pcm);
 }
         

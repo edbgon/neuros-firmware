@@ -512,8 +512,17 @@ __readXdata_ext:
 		
 		bc      __readXdata_d2d, AEQ
 				
-		rpt	*(BL)
-			reada	*AR3+                   
+		; bobris: interruptible, like GEN_writeXdata: RPT/READA held off
+		; every interrupt for the whole copy (~17 cycles a word from SRAM or
+		; flash), so long reads (menus, FLAC ring) made the sound DMA late:
+		; a short "laser" blip with heavy FLAC on a key press.
+		stlm	B, BRC
+		nop
+		nop
+		rptb	#__readXdata_ext_end -1
+			reada	*AR3+
+			add		#1, A
+__readXdata_ext_end:
 		b 		_readXdata_finish
 
 __readXdata_d2d:
