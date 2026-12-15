@@ -27,7 +27,11 @@
 
 /*-- GLOBAL DATA ------------------------------------------------------------*/
 st_PCM Pcm;   
-int pcmPipeBuf[PCM_PIPE_FRAMELEN*2+4];
+// bobris: two frames, as Neuros had. CODEC_config queues the first two
+// frames in a way that only works with two (a three-frame try, pipe3, wrote
+// into the frame being played on every block: the FM laser).
+#define PCM_PIPE_FRAMES	2
+int pcmPipeBuf[(PCM_PIPE_FRAMELEN+2)*PCM_PIPE_FRAMES];
 
 #pragma DATA_SECTION(BUF_output, ".cirbuf")
 /* Circular Buffer, needs to be aligned. */
@@ -56,8 +60,8 @@ void CODEC_init( void )
 	GEN_zeroOut( (UINT16 *)&Pcm, sizeof(st_PCM) ); 	
 	
 	/* Create pcm pipe, this pipe will be resident as long as device is on. */
-	if( PIPE_init( &Pcm.pipe, PCM_PIPE_FRAMELEN, 2, 
-				pcmPipeBuf, PCM_PIPE_FRAMELEN*2+4 ) == 0 ) SYS_die(CODEC_INIT);    
+	if( PIPE_init( &Pcm.pipe, PCM_PIPE_FRAMELEN, PCM_PIPE_FRAMES, 
+				pcmPipeBuf, (PCM_PIPE_FRAMELEN+2)*PCM_PIPE_FRAMES ) == 0 ) SYS_die(CODEC_INIT);    
 
 	Pcm.codecMode 	= COP_POWERDOWN;
 	Pcm.flag 		= 0;

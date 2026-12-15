@@ -51,11 +51,13 @@ void CODEC_pcm(void)
 			Pcm.flag &= ~STARTED_NEXT_BLOCK;
 			// Following is to make sure the transmitter works while
 			// the DMA4 is disabled, for example, under mp3 play back mode.
-			//if( (Pcm.codecMode == COP_MUSIC)||(Pcm.codecMode == COP_FMXMIT) )
-			if( Pcm.codecMode & (COP_MUSIC|COP_FMXMIT) )
-			{				
-		  		SWI_andn(&SWI_data, 1);
-			}		
+			// bobris: in every mode with the DAC on, not only music: with the
+			// input interrupt as the second key, CODEC_data ran at the input's
+			// phase, and when FM started with that late in the output block it
+			// had only a sliver of the 1.45 ms left to fill the next frame (a
+			// short glitch on menu redraws). Now it runs right after this, with
+			// the whole block; _inputHalf takes the input halves in turn.
+			SWI_andn(&SWI_data, 1);
 			 	 
 			/* yes */
 

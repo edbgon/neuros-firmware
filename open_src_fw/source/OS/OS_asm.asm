@@ -8,6 +8,7 @@
 	.def	_c_int00, _OS_switch, _OS_runSwis, _OS_frame, _OS_startTimer
 	.def	_OS_cmode, _HWI_disable, _HWI_enable, _HWI_restore
 	.ref	_main, _OS_start, _OS_taskMain, _OS_sched, _OS_swis, _OS_tick
+	.ref	_OS_ints
 	.ref	_OS_nest, _OS_need, _CPY_SWWSR, cinit, GBL_stackbeg, GBL_stackend
 	.ref	_HDD_bpIsr, _USB_isr, _SYS_rtcIsr, _BAT_monitorIsr, _CODEC_isrTx, _CODEC_isrRx
 
@@ -61,6 +62,9 @@ isr_tab:
 ; were lost (crackles, repeated blocks), more so when the backlight pulled
 ; the battery down.
 isr_nmi:
+		PSHM	ST0
+		ADDM	#1, *(_OS_ints)		; (HWI_disable)
+		POPM	ST0
 		NOP
 		NOP
 		FRETE
@@ -121,6 +125,7 @@ isr:
 		RSBX	CMPT
 		SSBX	SXM
 		LD		#0, ASM
+		ADDM	#1, *(_OS_ints)		; (HWI_disable)
 		MVMM	SP, AR6				; (the C functions keep AR1, AR6, AR7)
 		LD		*(_OS_nest), A
 		ADDM	#1, *(_OS_nest)
@@ -137,16 +142,13 @@ isr_call:
 		NOP
 		DLD		*AR7, A
 		FCALA	A
-		SSBX	INTM				; (the function may have turned it on)
-		NOP
-		NOP
+		FCALL	_HWI_disable		; (the function may have turned them on; not
+									; SSBX INTM: see HWI_disable)
 		LD		*(_OS_nest), A
 		SUB		#1, A
 		BC		isr_inner, ANEQ
 		FCALL	_OS_swis
-		SSBX	INTM
-		NOP
-		NOP
+		FCALL	_HWI_disable
 isr_inner:
 		ADDM	#-1, *(_OS_nest)
 		MVMM	AR6, SP
@@ -284,9 +286,7 @@ _OS_runSwis:
 		NOP
 		NOP
 		FCALL	_OS_swis
-		SSBX	INTM
-		NOP
-		NOP
+		FCALL	_HWI_disable
 		ADDM	#-1, *(_OS_nest)
 		MVMM	AR6, SP
 		NOP
@@ -308,11 +308,32 @@ _OS_cmode:
 		FRET
 
 ; Uns HWI_disable(void): the old INTM; void HWI_restore(Uns old); void HWI_enable(void)
+; An interrupt can still be taken in the cycles after SSBX INTM, before it is
+; in effect, and its return (FRETE) turns interrupts on again: the caller then
+; ran its critical section with interrupts on (an interrupt came in right
+; after HWI_disable returned), and wrong old values left tasks running with
+; interrupts off (sound blocks late when scrolling fast in the song list).
+; So: count the interrupts taken (the dispatcher and the NMI add to OS_ints);
+; if one came in, interrupts were on, and set INTM again until none does.
 _HWI_disable:
+		LD		*(_OS_ints), B		; interrupts taken so far
 		LDM		ST1, A
 		NOP							; SSBX INTM right after the read sets INTM
 		NOP							; before ST1 is read (TI: hwi.h54): every
 		SSBX	INTM				; HWI_restore then left interrupts off
+hd_chk:
+		NOP
+		NOP
+		NOP
+		NOP
+		NOP							; INTM is in effect by now
+		SUB		*(_OS_ints), B
+		BC		hd_ok, BEQ
+		LD		#0, A				; one came in: they were on, and may be again
+		LD		*(_OS_ints), B
+		SSBX	INTM
+		B		hd_chk
+hd_ok:
 		AND		#0800h, A
 		NOP
 		FRET

@@ -64,9 +64,9 @@ start with the 2.23 behaviour. Coming from 2.29-bobris1: reset Battery Cal
 
 ## Installing
 
-The latest release is **2.29-bobris6** (zip on the GitHub releases page):
-the first fully open build, tested on the player as one image. Building
-this source gives exactly the release's `woid.hex`.
+The latest release is **2.29-bobris7** (zip on the GitHub releases page):
+fully open, tested on the player as one image. Building this source gives
+exactly the release's `woid.hex`.
 
 Copy `woid.hex` (from a release zip, or built below) to `firmware/woid.hex`
 on the player, unmount, unplug and update as with an official firmware. If

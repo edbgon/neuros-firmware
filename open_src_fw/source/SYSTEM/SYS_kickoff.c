@@ -66,14 +66,15 @@ void SYS_kickoff( void )
 	{
 	    SYS_clearBusy();
 #ifdef OS_OWN
-		// bobris: never sleep with interrupts off: IDLE 1 with INTM set does
-		// not wake for an interrupt that is already pending (the sound DMA
-		// would then repeat blocks).
-		asm(" RSBX INTM");
-		asm(" NOP");
-		asm(" NOP");
-#endif
+		// bobris: no IDLE 1 under the own kernel. The sound DMA block
+		// interrupt did not get the CPU out of it in time: late blocks came in
+		// right after IDLE 1 or as the 5 ms timer woke a sleeping task
+		// up to 5 ms late (glitches, worse the more the player idles). The
+		// idle task just returns, interrupts on.
+		{ extern void HWI_enable(void); HWI_enable(); }
+#else
 	    asm( " IDLE 1"); 	    
+#endif
 	    return;
 	}
 	

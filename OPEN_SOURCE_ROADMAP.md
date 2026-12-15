@@ -1,6 +1,6 @@
 # Open-source roadmap
 
-Started 2026-12-01 from bobris5 (`244854d`). Updated 2026-12-10.
+Started 2026-12-01 from bobris5 (`244854d`). Updated 2026-12-15.
 
 **Goal:** everything bobris5 does, with every line in `woid.hex` built from
 source we can publish.
@@ -17,6 +17,15 @@ source we can publish.
   `OS=ti` and `WMA=ti`.
 - Every old part is still selectable for comparison (`MP3=ti`, `WMA=ti`,
   `OS=ti`, ...; see README.md).
+
+## Released: bobris7 (2026-12-15)
+
+- No more sound glitches with the own kernel when scrolling fast through
+  the song list (music and FM). An interrupt taken in the few cycles before
+  "interrupts off" takes effect turned them back on; `HWI_disable` now
+  checks for that. Also: tasks come back from a wait with interrupts on,
+  deleting a semaphore or mailbox takes waiting tasks off first, and the
+  idle task no longer sleeps the CPU (that delayed the sound interrupt).
 
 ## Released: bobris6 (2026-12-14)
 

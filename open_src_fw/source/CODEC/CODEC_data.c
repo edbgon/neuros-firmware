@@ -27,6 +27,7 @@
 /*-- LOCAL DEFINITIONS ------------------------------------------------------*/
 static void _sortChannel(int *);
 static int * _inputHalf(void);
+static unsigned int _dmaRx(void);
 
 /*-- STATIC DATA ------------------------------------------------------------*/
 
@@ -34,18 +35,11 @@ static int * _inputHalf(void);
 int ChannelBuf[BUF_OUTPUTSIZE/2];	/* channel data buffer. */
 
 /*-- FUNCTIONS --------------------------------------------------------------*/
-#pragma CODE_SECTION(_inputHalf, ".saram0_3_resident")
-// bobris: the half of the input buffer that DMA4 is not writing, read from
-// its destination address (DMDST4). The old way trusted UPPER_HALF_BUF, which
-// CODEC_isrRx flips at each half: one missed or merged interrupt (two halves
-// in one) left it the wrong way round for good, and every block then came
-// from the half being written: the FM / line-in / mic "laser" warble, set off
-// by a key press or the backlight. A half lasts only 1.45 ms. Falls back to
-// the flag if the address is outside the buffer.
-static int * _inputHalf(void)
+#pragma CODE_SECTION(_dmaRx, ".saram0_3_resident")
+// bobris: DMA4's destination address (DMDST4) as an offset into BUF_output.
+static unsigned int _dmaRx(void)
 {
 	unsigned int	i, sa, a;
-	unsigned int	base = (unsigned int)BUF_output;
 
 	i = HWI_disable();
 	sa = DMSBAR;					/* keep any sub-address in use */
@@ -53,14 +47,56 @@ static int * _inputHalf(void)
 	a = DMSBAN;
 	DMSBAR = sa;
 	HWI_restore(i);
+	return a - (unsigned int)BUF_output;
+}
 
-	a -= base;
-	if(a < BUF_OUTPUTSIZE)
+static int rxNext = -1;			/* half to take next: 0 lower, 1 upper; -1 not yet */
+
+#pragma CODE_SECTION(_inputHalf, ".saram0_3_resident")
+// bobris: the next complete half of the input buffer.
+// - Not UPPER_HALF_BUF alone: CODEC_isrRx flips it at each half, and one
+//   missed or merged interrupt left it the wrong way round for good (every
+//   block from the half being written: the FM / line-in / mic "laser").
+// - Not DMDST4 alone either (fmhalf..pipe3): when FM started with the input
+//   and output interrupts nearly in step, the moment CODEC_data runs jitters
+//   around the input's half boundary, and taking "the half not being written"
+//   then repeated one half and skipped the next, half the time, until FM was
+//   restarted (tools/pcmmodel/halves.py).
+// So the halves are taken strictly in turn, and DMDST4 only checks it: if the
+// half due is still being written and nearly done, wait for it (at most
+// HALF_NEAR words, ~0.2 ms); if it is far from done, we are a whole half
+// early, so repeat the last one and keep the turn. Falls back to the flag if
+// the address is outside the buffer (DMA4 off).
+#define HALF		(BUF_OUTPUTSIZE/2)
+#define HALF_NEAR	16
+static int * _inputHalf(void)
+{
+	unsigned int	a, n;
+	int				w, h;
+
+	a = _dmaRx();
+	if(a >= BUF_OUTPUTSIZE)
+		return (Pcm.flag & UPPER_HALF_BUF)? &BUF_output[0]: &BUF_output[HALF];
+
+	w = (a >= HALF);				/* half being written */
+	if(rxNext < 0) rxNext = !w;
+	if(rxNext == w)
 	{
-		/* DMA in the upper half: the lower one is complete, and the other way */
-		return (a >= BUF_OUTPUTSIZE/2)? &BUF_output[0]: &BUF_output[BUF_OUTPUTSIZE/2];
+		if((a & (HALF-1)) >= HALF - HALF_NEAR)
+		{
+			/* nearly done: wait for DMA4 to leave it (bounded) */
+			for(n = 2000; n && (_dmaRx() >= HALF) == w; n--) ;
+			h = rxNext;
+		}
+		else
+		{
+			return w? &BUF_output[0]: &BUF_output[HALF];	/* early: repeat the last half */
+		}
 	}
-	return (Pcm.flag & UPPER_HALF_BUF)? &BUF_output[0]: &BUF_output[BUF_OUTPUTSIZE/2];
+	else
+		h = rxNext;
+	rxNext = !h;
+	return h? &BUF_output[HALF]: &BUF_output[0];
 }
 
 #pragma CODE_SECTION(CODEC_data, ".saram0_3_resident")

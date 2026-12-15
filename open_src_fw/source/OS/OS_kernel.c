@@ -18,10 +18,12 @@
 #pragma DATA_SECTION(OS_cur, ".sysdata")
 #pragma DATA_SECTION(OS_need, ".sysdata")
 #pragma DATA_SECTION(OS_nest, ".sysdata")
+#pragma DATA_SECTION(OS_ints, ".sysdata")
 #endif
 TSK_Obj	*OS_cur;
 Int		OS_need;			/* look for another task at the end of the interrupt */
 Int		OS_nest;			/* > 0: on the system stack (interrupt or SWI) */
+Uns		OS_ints;			/* interrupts taken (counts on; HWI_disable) */
 
 static Int		tskOff, swiOff, swiRun, swiWait;
 static OS_Queue	ready[16];
@@ -87,7 +89,8 @@ static void cut(TSK_Obj *t)
 		q->head = t->next;
 		return;
 	}
-	for(p = q->head; p->next != t; p = p->next) ;
+	for(p = q->head; p && p->next != t; p = p->next) ;
+	if(!p) return;		/* (not in it: never walk past the end) */
 	p->next = t->next;
 	if(q->tail == t) q->tail = p;
 }
@@ -393,10 +396,20 @@ Bool SEM_pend(SEM_Handle s, Uns timeout)
 
 	if(s->count > 0) s->count--;
 	else if(timeout == 0 || OS_nest) ok = FALSE;
-	else ok = block(s, timeout);
+	else
+	{
+		ok = block(s, timeout);
+		i = 0;	/* see below */
+	}
 	HWI_restore(i);
 	return ok;
 }
+/* bobris: a task that had to wait comes back with interrupts on, even if it
+   came in with them off (other tasks ran meanwhile with them on anyway). A
+   task that waited with them off by mistake (see HWI_disable in OS_asm.asm)
+   came back with them off and ran on that way: the system task its whole
+   next message, 1.3 ms, and the sound DMA block came late (fast scrolling in
+   the song list). */
 
 Void SEM_post(SEM_Handle s)
 {
@@ -427,7 +440,34 @@ SEM_Handle SEM_create(Int count, SEM_Attrs *a)
 	return s;
 }
 
-Void SEM_delete(SEM_Handle s) { MEM_free(0, s, 0); }
+/* Tasks still waiting on a semaphore that goes away are taken off it and stay
+   parked (AUDIO_shutdown deletes SEM_coder etc. before the tasks waiting on
+   them). Before, the later TSK_delete walked the freed semaphore's queue: once
+   the block was reused that was a walk through junk with interrupts off
+   (milliseconds: the sound skipped, worse over time) and then a stray write. */
+static void semDetach(SEM_Obj *s)
+{
+	TSK_Obj	*t;
+
+	while((t = s->wait.head) != NULL)
+	{
+		s->wait.head = t->next;
+		t->queue = NULL;
+		t->next = NULL;
+		t->timeout = 0;
+	}
+}
+
+Void SEM_delete(SEM_Handle s)
+{
+	Uns	i;
+
+	if(!s) return;
+	i = HWI_disable();
+	semDetach(s);
+	HWI_restore(i);
+	MEM_free(0, s, 0);
+}
 
 Void TSK_sleep(Uns n)
 {
@@ -439,6 +479,7 @@ Void TSK_sleep(Uns n)
 		never.count = 0;
 		if(!asleep) { never.wait.head = NULL; asleep = 1; }
 		block(&never, n);
+		i = 0;	/* back with interrupts on (see SEM_pend) */
 	}
 	HWI_restore(i);
 }
@@ -509,6 +550,10 @@ MBX_Handle MBX_create(Uns size, Uns len, Ptr attrs)
 
 Void MBX_delete(MBX_Handle m)
 {
+	Uns	i = HWI_disable();
+	semDetach(&m->data);
+	semDetach(&m->room);
+	HWI_restore(i);
 	MEM_free(0, m->buf, 0);
 	MEM_free(0, m, 0);
 }
