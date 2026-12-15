@@ -346,6 +346,7 @@ typedef struct
 	int		calTrue1;		///< bobris: Battery Cal point 1: real voltage (V * 4096).
 	int		calRaw2;		///< bobris: Battery Cal point 2: raw reading.
 	int		calTrue2;		///< bobris: Battery Cal point 2: real voltage.
+	int		crossfeed;		///< bobris: headphone crossfeed, 1 = off, 2 = low, 3 = high.
 } st_SYSPARAM;
 
 ///

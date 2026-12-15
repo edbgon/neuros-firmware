@@ -748,6 +748,42 @@ _TMPLT_BATCAL:
 	.long _text_calHint2
 
 ;;------------------------------------------------------------------------------
+;; bobris: Xtra Gear > Guitar Tuner (MENU__gtuner.c). The needle field is
+;; drawn by the code, so 5 of the 6 fields are printed.
+	.align 2	; templates are long-word aligned
+	.def _TMPLT_GTUNER
+
+_TMPLT_GTUNER:
+	.long	_MENU__createGTunerMenu
+	.long	_MENU__gtunerAction
+	.word 6, 5
+	.word 0, 0, 127, 113
+	; Title
+	.word 0, 	0, 	127, 	12
+	.word ALIGN_HCENT|ALIGN_TOP|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_MAIN14
+	.long _text_gtuner
+	; note
+	.word 24,	20,	103,	34
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_MAIN14
+	.long 0
+	; frequency
+	.word 4,	38,	124,	48
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; cents
+	.word 4,	51,	124,	61
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; hint
+	.word 4,	88,	124,	98
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long _gtPlay
+	; needle (drawn in MENU__gtuner.c)
+	.word 8,	66,	119,	80
+	.word 0,	0
+	.long 0
+
+;;------------------------------------------------------------------------------
 	.def _TMPLT_CONTRAST
 
 _TMPLT_CONTRAST:
@@ -1312,6 +1348,7 @@ _VMENU_SETTINGS:		.word _VMENU_SETTINGS_SIZE, 0
 	.def _VMENU_BUSSPEED
 	.def _VMENU_BATDISPLAY
 	.def _VMENU_CHARGER
+	.def _VMENU_CROSSFEED
 
 _text_xtraGear:		.pstring "Xtra Gear"
 					.word ENDL
@@ -1353,6 +1390,12 @@ _text_batPercent:	.pstring "Percent"
 					.word ENDL
 _text_charger:		.pstring "Charger"
 					.word ENDL
+_text_crossfeed:	.pstring "Crossfeed"
+					.word ENDL
+_text_xfLow:		.pstring "Low"
+					.word ENDL
+_text_xfHigh:		.pstring "High"
+					.word ENDL
 _text_chgDetect:	.pstring "Detect"
 					.word ENDL
 _text_chgIgnore:	.pstring "Ignore"
@@ -1374,8 +1417,23 @@ _text_calActual:	.pstring "Battery is"
 					.word ENDL
 _text_calHint2:		.pstring "Select saves a point"
 					.word ENDL
+_text_gtuner:		.pstring "Guitar Tuner"
+					.word ENDL
+	.def _gtPlay, _gtBusy, _gtRadio, _gtInTune, _gtUp, _gtDown
+_gtPlay:			.pstring "Play one string"
+					.word ENDL
+_gtBusy:			.pstring "Stopping the music"
+					.word ENDL
+_gtRadio:			.pstring "Turn the radio off"
+					.word ENDL
+_gtInTune:			.pstring "In tune"
+					.word ENDL
+_gtUp:				.pstring "Flat: tune up"
+					.word ENDL
+_gtDown:			.pstring "Sharp: tune down"
+					.word ENDL
 	.align 2	; bobris: .word,.word then .long must stay contiguous
-_VMENU_XTRAGEAR:	.word 12, 0
+_VMENU_XTRAGEAR:	.word 14, 0
 					.long _text_xtraGear
 					.long _text_scrollWrap
 					.long _text_granularity
@@ -1388,6 +1446,8 @@ _VMENU_XTRAGEAR:	.word 12, 0
 					.long _text_batDisplay
 					.long _text_charger
 					.long _text_batCal
+					.long _text_crossfeed
+					.long _text_gtuner
 _VMENU_SCROLLWRAP:	.word 3, 0
 					.long _text_scrollWrap
 					.long _text_on
@@ -1427,6 +1487,11 @@ _VMENU_CHARGER:		.word 3, 0
 					.long _text_charger
 					.long _text_chgDetect
 					.long _text_chgIgnore
+_VMENU_CROSSFEED:	.word 4, 0
+					.long _text_crossfeed
+					.long _text_off
+					.long _text_xfLow
+					.long _text_xfHigh
 
 ;;------------------------------------------------------------------------------
 ;; bobris: lock switch value menu template (1 = On, 2 = Off/ignored).

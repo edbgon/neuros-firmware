@@ -154,6 +154,7 @@ void SYS_defaultParams( void )
 	sysParam.charger = 1;
 	sysParam.calRaw1 = sysParam.calTrue1 = 0;
 	sysParam.calRaw2 = sysParam.calTrue2 = 0;
+	sysParam.crossfeed = 1;
 	
 	SYS_loadDefaultEq();
 }
@@ -264,6 +265,8 @@ void SYS_validateParams(void)
 		sysParam.calRaw1 = sysParam.calTrue1 = 0;
 	if( (sysParam.calRaw2 <= 0) || (sysParam.calTrue2 < 8192) || (sysParam.calTrue2 > 20480) )
 		sysParam.calRaw2 = sysParam.calTrue2 = 0;
+	if( (sysParam.crossfeed < 1) || (sysParam.crossfeed > 3) )
+		sysParam.crossfeed = 1;
 }
 
 

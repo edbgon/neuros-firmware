@@ -287,6 +287,12 @@ PARENT_STATE UI_PSF_play( st_MSG * msgIN )
 	    		}
 	    		return P_PLAY;
 	    	}
+	    	case SSTOPPLAY:
+	    	{
+	    		// bobris: the guitar tuner needs the codec (MENU__gtuner.c)
+	    		_stopPlay();
+	    		return P_NULL;
+	    	}
 	    	case SSHUFFLECHANGED:
 	    	{
 	    		GAPLESS_disarm();	// bobris

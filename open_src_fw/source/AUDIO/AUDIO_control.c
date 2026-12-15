@@ -62,6 +62,7 @@
 #include "../ui/ui.h"
 #include "audio.h"
 #include "audio_eq.h"			// bobris: own EQ (replaces TI's)
+#include "audio_xfeed.h"		// bobris: headphone crossfeed
 
 /*-- LOCAL DEFINITIONS ------------------------------------------------------*/
 ///
@@ -543,6 +544,7 @@ static _audioConfig( BOOL isDecode, AUDIO_FORMAT format )
 	unsigned int	buf[64];
 	
 	AEQ_reset();
+	AXF_reset();	// bobris: crossfeed
 	AUDIO_setEQ(NULL);
 	 	
 	if(nandSysParam.eq.curEqIdx>=2)

@@ -108,7 +108,8 @@ typedef enum
 	DP_SYNCLOG,
 	DP_VOLUME,
 	DP_XIMTXT,
-	DP_BATCAL	// bobris: Xtra Gear > Battery Cal (keep last, see tmplt_table.inc)
+	DP_BATCAL,	// bobris: Xtra Gear > Battery Cal
+	DP_GTUNER	// bobris: Xtra Gear > Guitar Tuner (keep last, see tmplt_table.inc)
 } DISPPATTERN;
 
 ///
@@ -563,6 +564,8 @@ HMENU 			MENU__createHdl(int);
 void			MENU__createContrastMenu(HMENU);
 void			MENU__createBatCalMenu(HMENU);
 void			MENU__batCalAction(HMENU, MENUACTION);
+void			MENU__createGTunerMenu(HMENU);
+void			MENU__gtunerAction(HMENU, MENUACTION);
 void 			MENU__createPlayMenu(HMENU);
 void 			MENU__createShadow( st_RECT *);
 int 			MENU__getIdx(HMENU);

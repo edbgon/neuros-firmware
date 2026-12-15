@@ -153,7 +153,8 @@ typedef enum
 	TBACKLIGHTOFF		= 21,
 	THDDPOWEROFF		= 22,
 	THFKEYSEQUENCE		= 23,
-	TTXTSCROLL			= 24
+	TTXTSCROLL			= 24,
+	TGTUNER				= 25	///< bobris: guitar tuner look.
 	
 } TIMER_MSG;
 

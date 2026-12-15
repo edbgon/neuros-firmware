@@ -57,6 +57,7 @@ extern void VMENU_HISIKEY ( void );
 extern void VMENU_BUSSPEED ( void );
 extern void VMENU_BATDISPLAY ( void );
 extern void VMENU_CHARGER ( void );
+extern void VMENU_CROSSFEED ( void );
 extern void VMENU_RECORDQUALITY( void );
 extern void VMENU_EQ		( void );
 extern void VMENU_AUDIO		( void );

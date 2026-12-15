@@ -65,6 +65,7 @@ _TMPLT_TABLE:
 	.long _TMPLT_VOLUME
 	.long _TMPLT_XIMTXT
 	.long _TMPLT_BATCAL		; bobris
+	.long _TMPLT_GTUNER		; bobris
 	
 	.def _MSGBX_TABLE
 

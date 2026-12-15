@@ -161,6 +161,8 @@ typedef enum
 	MENU_BATDISPLAY,	// bobris: Xtra Gear > Battery.
 	MENU_CHARGER,		// bobris: Xtra Gear > Charger.
 	MENU_BATCAL,		// bobris: Xtra Gear > Battery Cal.
+	MENU_CROSSFEED,		// bobris: Xtra Gear > Crossfeed.
+	MENU_GTUNER,		// bobris: Xtra Gear > Guitar Tuner.
 	MENU_NULL			= 0x7FFF
 
 } MENU_STATE;
@@ -335,6 +337,8 @@ STATE			UI_MSF_busSpeed(st_MSG *);
 void			UI_MENU_batDisplay(void);
 void			UI_MENU_charger(void);
 void			UI_MENU_batCal(void);
+void			UI_MENU_crossfeed(void);
+void			UI_MENU_gtuner(void);
 void 			UI_MENU_diag_hdd(void);
 
 void 			UI_menuBrowse(MSG_DATA,MSG_DATA,MENU_STATE);

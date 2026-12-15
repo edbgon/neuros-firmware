@@ -27,6 +27,7 @@
 #include "codec_assert.h"
 #include "../audio/audio.h"
 #include "../audio/audio_eq.h"
+#include "../audio/audio_xfeed.h"
 #include "../fmxmit/xmit_inc.h"
 
 /*-- LOCAL DEFINITIONS ------------------------------------------------------*/
@@ -116,6 +117,7 @@ void CODEC_playPcmPut(int * pcmBuf, int len)
 	
 	AEQ_apply(0, pcmBuf, PCM_CHANNEL_BUFLEN);
 	AEQ_apply(1, pRight, PCM_CHANNEL_BUFLEN);
+	AXF_apply(pcmBuf, pRight, PCM_CHANNEL_BUFLEN);	// bobris: crossfeed
 	
 	#ifdef MIXER_SUPPORT
 	{

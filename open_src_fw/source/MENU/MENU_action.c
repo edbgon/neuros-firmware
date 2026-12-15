@@ -116,6 +116,7 @@ void MENU_action(HMENU menu, MENUACTION actID)
 			MENU__vbarDelete(pTmplt->share.contrast.vbar); 
 			break;
 		case DP_XIMTXT:
+		case DP_GTUNER:		// bobris: the tuner switches the mic off
 			pTmplt->action(menu, actID);
 			break;
 		}

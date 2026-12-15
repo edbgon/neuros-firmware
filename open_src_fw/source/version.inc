@@ -254,7 +254,7 @@
 ;; bobris: keep an even number of characters (Properties appends the USB 2.0
 ;; backpack version after the last packed word).
 ;; bobris: 2.29 = one above the last official release (2.28); the code base is 2.23.
-_text_OSversion:	.pstring "2.29-bobris7"
+_text_OSversion:	.pstring "2.29-bobris8"
 					.word	0
 
 ;-------------------------------------------------------------------------------

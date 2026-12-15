@@ -88,7 +88,9 @@ MENUFHDL	MENUFHDL_TABLE[] =
 			UI_MSF_busSpeed,	// bobris: bus speed.
 			UI_MSF_stay,		// bobris: battery display.
 			UI_MSF_stay,		// bobris: charger (BAT_main re-reads the plug sense every 0.5 s).
-			UI_MSF_goup			// bobris: battery cal (Select saves and goes back).
+			UI_MSF_goup,		// bobris: battery cal (Select saves and goes back).
+			UI_MSF_stay,		// bobris: crossfeed (AXF_apply reads it every block).
+			UI_MSF_stay			// bobris: guitar tuner (MENU__gtuner.c does it all).
 };
 
 // Menu creation handle definitions.
@@ -143,7 +145,9 @@ MENUHDL		MENUHDL_TABLE[] =
 			UI_MENU_busSpeed,
 			UI_MENU_batDisplay,
 			UI_MENU_charger,
-			UI_MENU_batCal
+			UI_MENU_batCal,
+			UI_MENU_crossfeed,
+			UI_MENU_gtuner
 };
 
 // Menu code index table.
@@ -198,7 +202,9 @@ int			MENUCODE_IDX[] =
 			BKPKSWAP_CODE,		// bobris: bus speed.
 			BKPKSWAP_CODE,		// bobris: battery display.
 			BKPKSWAP_CODE,		// bobris: charger.
-			BKPKSWAP_CODE		// bobris: battery cal.
+			BKPKSWAP_CODE,		// bobris: battery cal.
+			BKPKSWAP_CODE,		// bobris: crossfeed.
+			BKPKSWAP_CODE		// bobris: guitar tuner.
 };
 
 // User interface globals.

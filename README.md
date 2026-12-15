@@ -30,6 +30,9 @@ the only thing to download yourself is TI's free C compiler.
   multi-sector disk access and sector caches; faster NAND, so faster
   database browsing; optimised UI and file system code; key repeat speeds
   up; optional faster memory timing.
+- **New:** guitar tuner on the built-in mic (note, Hz, cents and a needle;
+  reads within a few cents of a standalone tuner) and headphone crossfeed
+  (bs2b-style, Low or High), both under Settings > Xtra Gear.
 - **Screen:** long Now Playing lines scroll; average bitrate shown;
   battery as icon, voltage or percentage, with calibration.
 - **Fixes:** no freeze after a Linux eject; bugs from building with newer
@@ -56,6 +59,8 @@ the only thing to download yourself is TI's free C compiler.
 | Charger | Ignore: for a charge port that reports a charger when none is in |
 | Battery Cal | two-point calibration against a multimeter |
 | Lock Switch | Off ignores a worn hold switch |
+| Crossfeed | headphones: Off (default), Low or High; some of each channel goes to the other ear, as from speakers |
+| Guitar Tuner | chromatic tuner on the built-in mic (stops the music when opened) |
 
 If the player misbehaves after raising Bus Speed, hold **Down** while
 switching on: it goes back to Standard. Settings survive updates; new ones
@@ -64,7 +69,7 @@ start with the 2.23 behaviour. Coming from 2.29-bobris1: reset Battery Cal
 
 ## Installing
 
-The latest release is **2.29-bobris7** (zip on the GitHub releases page):
+The latest release is **2.29-bobris8** (zip on the GitHub releases page):
 fully open, tested on the player as one image. Building this source gives
 exactly the release's `woid.hex`.
 

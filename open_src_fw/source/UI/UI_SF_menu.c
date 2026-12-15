@@ -279,6 +279,9 @@ STATE UI_SF_menu( st_MSG * msgIN )
     		case TTXTSCROLL:
     			mMENU_action(menu, MENU_TXTSCROLL);
     			return S_MENU;
+    		case TGTUNER:	// bobris: the guitar tuner's next look
+    			if(MENU_GTUNER == curMenu) mMENU_action(menu, MENU_TIME_UPDT);
+    			return S_MENU;
     	
     	}
     	break;

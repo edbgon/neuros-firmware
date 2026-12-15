@@ -217,6 +217,11 @@ SECTIONS
 			 		UI_PSF_autosync.obj (.bss)
 			 	}
 			}	
+			/* bobris: the guitar tuner's tables (UI task only). */
+			.gtu_sramdata
+			{
+				* (.gtu_sram)
+			}
 		 }		 
 	} > SRAMDATA PAGE 2	
 
@@ -256,6 +261,14 @@ SECTIONS
 	   	.autoscan_sect0
 	   	{
 	   		.\LIBS\autoscan.lib (.autoscan_global)
+	   	}
+
+	   	/* bobris: the guitar tuner's window (AUDIO_gtuner.c), used only
+	   	** while no codec runs. Below 8000h: the mic interrupt writes it
+	   	** whatever task it interrupts (their DROM settings differ). */
+	   	.gtu_data
+	   	{
+	   		* (.gtu_global)
 	   	}
 	}
 

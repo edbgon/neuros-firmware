@@ -72,7 +72,8 @@ typedef enum
 	TMR_BACKLIGHT		= 22,	///< Backlight auto-off timer.
 	TMR_HDDPOWEROFF		= 23,	///< HDD power off timer.
 	TMR_HFKEYSEQUENCE	= 24,	///< Hidden feature key sequence timer.
-	TMR_TXTSCROLL		= 25	///< Text scroll timer.
+	TMR_TXTSCROLL		= 25,	///< Text scroll timer.
+	TMR_GTUNER			= 26	///< bobris: guitar tuner looks.
 	
 } TMR_ID;
 

@@ -184,6 +184,8 @@ STATE UI_MSF_xtraGear( st_MSG * msgIN )
 			case 9: GEN_pushStack(MENU_BATDISPLAY);		return S_MENU;
 			case 10: GEN_pushStack(MENU_CHARGER);		return S_MENU;
 			case 11: GEN_pushStack(MENU_BATCAL);		return S_MENU;
+			case 12: GEN_pushStack(MENU_CROSSFEED);	return S_MENU;
+			case 13: GEN_pushStack(MENU_GTUNER);		return S_MENU;
 		}
 		GEN_popStack();
 	}
@@ -195,8 +197,8 @@ STATE UI_MSF_xtraGear( st_MSG * msgIN )
 void UI_MENU_xtraGear ( void )
 {
 	static UINT hiliteItem = 0;
-	if((xgActvItem < 1) || (xgActvItem > 11)) xgActvItem = 1;
-	if((hiliteItem < 1) || (hiliteItem > 11)) hiliteItem = xgActvItem;
+	if((xgActvItem < 1) || (xgActvItem > 13)) xgActvItem = 1;
+	if((hiliteItem < 1) || (hiliteItem > 13)) hiliteItem = xgActvItem;
 	UI_setupTextMenu(	(ULONG)VMENU_XTRAGEAR, 
 						(UINT*)&xgActvItem, 
 						(UINT*)&hiliteItem,
@@ -309,6 +311,26 @@ void UI_MENU_charger ( void )
 						(UINT*)&sysParam.charger, 
 						(UINT*)&hiliteItem,
 						ITEM_NO_ICON);
+}
+
+#pragma CODE_SECTION(UI_MENU_crossfeed, ".bkpkswap_code")
+/// bobris: Crossfeed value menu (Off / Low / High): headphone crossfeed on
+/// music (AUDIO_xfeed.c), applied from the next sound block.
+void UI_MENU_crossfeed ( void )
+{
+	static UINT hiliteItem = 0;
+	if((hiliteItem < 1) || (hiliteItem > 3)) hiliteItem = sysParam.crossfeed;
+	UI_setupTextMenu(	(ULONG)VMENU_CROSSFEED, 
+						(UINT*)&sysParam.crossfeed, 
+						(UINT*)&hiliteItem,
+						ITEM_NO_ICON);
+}
+
+#pragma CODE_SECTION(UI_MENU_gtuner, ".bkpkswap_code")
+/// bobris: Guitar Tuner screen (MENU__gtuner.c).
+void UI_MENU_gtuner ( void )
+{
+	MENU_buf[0] = DP_GTUNER;
 }
 
 #pragma CODE_SECTION(UI_MSF_busSpeed, ".bkpkswap_code")
