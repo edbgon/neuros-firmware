@@ -62,13 +62,13 @@ source we can publish.
 | `ogg.lib` | 46,374 | Tremor lowmem port (`DECODER/vorbis`) | 2026-12-01 | ok |
 | `mp3_far.lib` | 22,608 | `DECODER/mp3dec` | 2026-12-02 | ok |
 | `autoscan.lib`, `myfi.lib` | 5,251 | `AUTOSCAN/`, `FMXMIT/` | 2026-12-02 | ok |
-| — (new) | | FLAC recording (`ENCODER/flacenc`) | 2026-12-02 | not approved |
+| — (new) | | FLAC recording (`ENCODER/flacenc`) | 2026-12-02 | ok |
 | `mpr_far.lib` | 68,125 | `ENCODER/mp3enc` | 2026-12-07 | ok |
 | `rts500EXT.lib` float part | | `RTS/RTS_float.c` (`FLT=own`) | 2026-12-07 | ok |
 | `bios.a54f` + tconf config | 7,065 | own kernel (`source/OS`) | 2026-12-07 | ok |
 | `wma_tni...l54` | 58,986 | `DECODER/wmadec` | 2026-12-07 | ok |
 | hex500, lnk500, asm500 | | `tools/hex54.py`, `lnk54.py`, GNU as | 2026-12-07 | same image |
-| TI C headers | | `source/INCLUDE` | 2026-12-07 | not yet |
+| TI C headers | | `source/INCLUDE` | 2026-12-07 | ok |
 | image, hexmerger, bootversion, emuflash | | `tools/image54.py` | 2026-12-09 | same image |
 
 "ok" = that part ran on the player in its own test build.
