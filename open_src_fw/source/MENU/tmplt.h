@@ -54,7 +54,7 @@ extern void VMENU_AUTOSCANMUTE ( void );
 extern void VMENU_HIGHLIGHT ( void );
 extern void VMENU_PLAYCACHE ( void );
 extern void VMENU_HISIKEY ( void );
-extern void VMENU_BUSSPEED ( void );
+extern void VMENU_TOOLS ( void );
 extern void VMENU_BATDISPLAY ( void );
 extern void VMENU_CHARGER ( void );
 extern void VMENU_CROSSFEED ( void );

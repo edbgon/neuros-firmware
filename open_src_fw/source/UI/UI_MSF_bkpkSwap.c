@@ -180,12 +180,10 @@ STATE UI_MSF_xtraGear( st_MSG * msgIN )
 			case 5: GEN_pushStack(MENU_LOCKSWITCH);		return S_MENU;
 			case 6: GEN_pushStack(MENU_PLAYCACHE);		return S_MENU;
 			case 7: GEN_pushStack(MENU_HISIKEY);		return S_MENU;
-			case 8: GEN_pushStack(MENU_BUSSPEED);		return S_MENU;
-			case 9: GEN_pushStack(MENU_BATDISPLAY);		return S_MENU;
-			case 10: GEN_pushStack(MENU_CHARGER);		return S_MENU;
-			case 11: GEN_pushStack(MENU_BATCAL);		return S_MENU;
-			case 12: GEN_pushStack(MENU_CROSSFEED);	return S_MENU;
-			case 13: GEN_pushStack(MENU_GTUNER);		return S_MENU;
+			case 8: GEN_pushStack(MENU_BATDISPLAY);		return S_MENU;
+			case 9: GEN_pushStack(MENU_CHARGER);		return S_MENU;
+			case 10: GEN_pushStack(MENU_BATCAL);		return S_MENU;
+			case 11: GEN_pushStack(MENU_CROSSFEED);	return S_MENU;
 		}
 		GEN_popStack();
 	}
@@ -197,8 +195,8 @@ STATE UI_MSF_xtraGear( st_MSG * msgIN )
 void UI_MENU_xtraGear ( void )
 {
 	static UINT hiliteItem = 0;
-	if((xgActvItem < 1) || (xgActvItem > 13)) xgActvItem = 1;
-	if((hiliteItem < 1) || (hiliteItem > 13)) hiliteItem = xgActvItem;
+	if((xgActvItem < 1) || (xgActvItem > 11)) xgActvItem = 1;
+	if((hiliteItem < 1) || (hiliteItem > 11)) hiliteItem = xgActvItem;
 	UI_setupTextMenu(	(ULONG)VMENU_XTRAGEAR, 
 						(UINT*)&xgActvItem, 
 						(UINT*)&hiliteItem,
@@ -242,7 +240,7 @@ void UI_MENU_autoscanMute ( void )
 }
 
 #pragma CODE_SECTION(UI_MENU_highlight, ".bkpkswap_code")
-/// bobris: Highlight value menu (Songs / Artists).
+/// bobris: Now Playing value menu (Songs / Artists on the top line).
 void UI_MENU_highlight ( void )
 {
 	static UINT hiliteItem = 0;
@@ -266,22 +264,9 @@ void UI_MENU_playCache ( void )
 						ITEM_NO_ICON);
 }
 
-#pragma CODE_SECTION(UI_MENU_busSpeed, ".bkpkswap_code")
-/// bobris: Bus Speed value menu: wait states for the external SRAM
-/// (Standard 14 = 2.23, Fast 12, Faster 10, Fastest 8). The boot flash
-/// keeps 14. Holding Down at power-up resets it to Standard.
-void UI_MENU_busSpeed ( void )
-{
-	static UINT hiliteItem = 0;
-	if((hiliteItem < 1) || (hiliteItem > BUSSPEED_MAX)) hiliteItem = sysParam.busSpeed;
-	UI_setupTextMenu(	(ULONG)VMENU_BUSSPEED, 
-						(UINT*)&sysParam.busSpeed, 
-						(UINT*)&hiliteItem,
-						ITEM_NO_ICON);
-}
 
 #pragma CODE_SECTION(UI_MENU_batDisplay, ".bkpkswap_code")
-/// bobris: Battery value menu: status bar shows the icon (2.23), the
+/// bobris: Battery Display value menu: status bar shows the icon (2.23), the
 /// voltage ("4.02") or a rough percentage ("85%").
 void UI_MENU_batDisplay ( void )
 {
@@ -294,14 +279,14 @@ void UI_MENU_batDisplay ( void )
 }
 
 #pragma CODE_SECTION(UI_MENU_batCal, ".bkpkswap_code")
-/// bobris: Battery Cal screen (MENU__batCal.c).
+/// bobris: Battery Calibration screen (MENU__batCal.c).
 void UI_MENU_batCal ( void )
 {
 	MENU_buf[0] = DP_BATCAL;
 }
 
 #pragma CODE_SECTION(UI_MENU_charger, ".bkpkswap_code")
-/// bobris: Charger value menu: Detect (2.23) or Ignore the plug sense line
+/// bobris: Charger Switch value menu: Detect (2.23) or Ignore the plug sense line
 /// (for a charge port that reads "plugged" with nothing connected).
 void UI_MENU_charger ( void )
 {
@@ -333,12 +318,58 @@ void UI_MENU_gtuner ( void )
 	MENU_buf[0] = DP_GTUNER;
 }
 
-#pragma CODE_SECTION(UI_MSF_busSpeed, ".bkpkswap_code")
-/// bobris: apply the new Bus Speed as soon as it is picked.
-STATE UI_MSF_busSpeed( st_MSG * msgIN )
+#pragma CODE_SECTION(UI_MENU_songmap, ".bkpkswap_code")
+/// bobris: Song Map screen (MENU__songmap.c).
+void UI_MENU_songmap ( void )
 {
-	if( (KBD_MSG_ID == msgIN->id)&&(KEY_SELECT == msgIN->d1) ) SYS_setBusSpeed();
+	MENU_buf[0] = DP_SONGMAP;
+}
+
+#pragma CODE_SECTION(UI_MENU_metro, ".bkpkswap_code")
+/// bobris: Metronome screen (MENU__metro.c).
+void UI_MENU_metro ( void )
+{
+	MENU_buf[0] = DP_METRO;
+}
+
+#pragma CODE_SECTION(UI_MENU_spectrum, ".bkpkswap_code")
+/// bobris: Spectrum screen (MENU__spectrum.c).
+void UI_MENU_spectrum ( void )
+{
+	MENU_buf[0] = DP_SPECTRUM;
+}
+
+#pragma CODE_SECTION(UI_MSF_tools, ".bkpkswap_code")
+/// bobris: Main menu > Tools: extra features that aren't settings.
+static UINT toolsActvItem = 1;
+
+STATE UI_MSF_tools( st_MSG * msgIN )
+{
+	if( (KBD_MSG_ID == msgIN->id)&&(KEY_SELECT == msgIN->d1) )
+	{
+		GEN_pushStack(MENU_TOOLS);
+		switch(toolsActvItem)
+		{
+			case 1: GEN_pushStack(MENU_GTUNER);		return S_MENU;
+			case 2: GEN_pushStack(MENU_METRO);		return S_MENU;
+			case 3: GEN_pushStack(MENU_SPECTRUM);	return S_MENU;
+		}
+		GEN_popStack();
+	}
 	return S_MENU_STAY;
+}
+
+#pragma CODE_SECTION(UI_MENU_tools, ".bkpkswap_code")
+/// bobris: sets up the Tools menu display.
+void UI_MENU_tools ( void )
+{
+	static UINT hiliteItem = 0;
+	if((toolsActvItem < 1) || (toolsActvItem > 3)) toolsActvItem = 1;
+	if((hiliteItem < 1) || (hiliteItem > 3)) hiliteItem = toolsActvItem;
+	UI_setupTextMenu(	(ULONG)VMENU_TOOLS, 
+						(UINT*)&toolsActvItem, 
+						(UINT*)&hiliteItem,
+						ITEM_DIR_ICON);
 }
 
 #pragma CODE_SECTION(UI_MENU_hisiKey, ".bkpkswap_code")

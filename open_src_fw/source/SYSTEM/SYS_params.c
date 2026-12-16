@@ -60,17 +60,18 @@ st_NDSYSPARAM 	nandSysParam;
 int SYS_swwsrProg = 0x0038;
 
 #pragma CODE_SECTION(SYS_setBusSpeed, ".saram0_3_resident")
-/// bobris: apply Xtra Gear > Bus Speed. 2.23 runs every external program
+/// bobris: set the external bus speed. 2.23 runs every external program
 /// access at 14 wait states (SWWSR program upper field 7, SWCR x2), sized
 /// for the boot flash (AT49BV8192A, up to 120 ns). The SRAM is 55 ns. With
 /// XPA = 1 the lower program field covers 000000-3FFFFF (SRAM0/1/3; no
 /// flash is linked there) and the upper field 400000-7FFFFF (the flash,
 /// kept at 14). Runs from on-chip RAM.
-void SYS_setBusSpeed(void)
+/// bobris: always Fastest (8 wait states) now, no menu; fast = FALSE
+/// gives the 2.23 setting (Down held at power-up, for that boot only).
+void SYS_setBusSpeed(int fast)
 {
 	int prog = 0x0038;
-	if( (sysParam.busSpeed > 1) && (sysParam.busSpeed <= BUSSPEED_MAX) )
-		prog = (int)(0x8000 | 0x0038 | (7 - (sysParam.busSpeed - 1)));
+	if(fast) prog = (int)(0x8000 | 0x0038 | (7 - (BUSSPEED_MAX - 1)));
 	asm(" SSBX INTM");
 	SYS_swwsrProg = prog;
 	CPY_SWWSR = (CPY_SWWSR & 0x7FC0) | prog;

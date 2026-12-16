@@ -157,12 +157,15 @@ typedef enum
 	MENU_HIGHLIGHT,
 	MENU_PLAYCACHE,		// bobris: Xtra Gear > Play Cache.
 	MENU_HISIKEY,		// bobris: Xtra Gear > HiSi Key.
-	MENU_BUSSPEED,		// bobris: Xtra Gear > Bus Speed.
-	MENU_BATDISPLAY,	// bobris: Xtra Gear > Battery.
-	MENU_CHARGER,		// bobris: Xtra Gear > Charger.
-	MENU_BATCAL,		// bobris: Xtra Gear > Battery Cal.
+	MENU_TOOLS,			// bobris: Main menu > Tools (was Bus Speed, now always Fastest).
+	MENU_BATDISPLAY,	// bobris: Xtra Gear > Battery Display.
+	MENU_CHARGER,		// bobris: Xtra Gear > Charger Switch.
+	MENU_BATCAL,		// bobris: Xtra Gear > Battery Calibration.
 	MENU_CROSSFEED,		// bobris: Xtra Gear > Crossfeed.
-	MENU_GTUNER,		// bobris: Xtra Gear > Guitar Tuner.
+	MENU_GTUNER,		// bobris: Tools > Guitar Tuner.
+	MENU_SONGMAP,		// bobris: Now Playing > Song Map.
+	MENU_METRO,			// bobris: Tools > Metronome.
+	MENU_SPECTRUM,		// bobris: Tools > Spectrum.
 	MENU_NULL			= 0x7FFF
 
 } MENU_STATE;
@@ -332,13 +335,16 @@ void			UI_MENU_autoscanMute(void);
 void			UI_MENU_highlight(void);
 void			UI_MENU_playCache(void);
 void			UI_MENU_hisiKey(void);
-void			UI_MENU_busSpeed(void);
-STATE			UI_MSF_busSpeed(st_MSG *);
+void			UI_MENU_tools(void);
+STATE			UI_MSF_tools(st_MSG *);
 void			UI_MENU_batDisplay(void);
 void			UI_MENU_charger(void);
 void			UI_MENU_batCal(void);
 void			UI_MENU_crossfeed(void);
 void			UI_MENU_gtuner(void);
+void			UI_MENU_songmap(void);
+void			UI_MENU_metro(void);
+void			UI_MENU_spectrum(void);
 void 			UI_MENU_diag_hdd(void);
 
 void 			UI_menuBrowse(MSG_DATA,MSG_DATA,MENU_STATE);

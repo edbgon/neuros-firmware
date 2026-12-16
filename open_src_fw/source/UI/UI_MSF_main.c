@@ -116,6 +116,10 @@ STATE UI_MSF_main( st_MSG * msgIN )
 			case 4+_Q: // Settings.  					
 				GEN_pushStack(MENU_MAIN);				
 				GEN_pushStack(MENU_SETTINGS);	return S_MENU;
+
+			case 5+_Q: // bobris: Tools.
+				GEN_pushStack(MENU_MAIN);
+				GEN_pushStack(MENU_TOOLS);		return S_MENU;
 				
 			#ifdef M3U_SUPPORT
 			case 2: // Play Queue

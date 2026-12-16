@@ -132,14 +132,9 @@ void SYS_kickoff( void )
         // Power system up normally. 
         SYS_notDiagnosisMode();
         
-        // bobris: Xtra Gear > Bus Speed. Holding Down at power-up puts it
-        // back to the 2.23 setting.
-        if( (sysParam.busSpeed != 1) && (TRUE == KBD_isKeyDown(KDOWN)) )
-        {
-        	sysParam.busSpeed = 1;
-        	SYS_saveParams();
-        }
-        SYS_setBusSpeed();
+        // bobris: bus always Fastest; holding Down at power-up runs this
+        // boot at the 2.23 speed.
+        SYS_setBusSpeed(TRUE != KBD_isKeyDown(KDOWN));
         mMSG_send(sysMsgQ, SYS_MSG_ID, SINITSTATUSBAR, DONTCARE, SYS_FOREVER);
         UI_menuBrowse(SENDOFMENU, DONTCARE, MENU_MAIN);
 

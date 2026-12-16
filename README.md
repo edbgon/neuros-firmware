@@ -22,17 +22,22 @@ the only thing to download yourself is TI's free C compiler.
   files with large pages or cover art play (every official firmware
   skipped them); gapless MP3 and Ogg; WAV files with tags in front; faster
   track start; Now Playing menu (right key) with Browse Artist / Browse
-  Album.
+  Album and Song Map: the whole song as a loudness picture, FF/REW or
+  Up/Down move a cursor, Right jumps there (the maps come from a
+  [neuros-db](https://github.com/edbgon/neuros-db) sync; without one the
+  screen still jumps, over a flat line).
 - **Recording:** FLAC at 8, 44.1 and 48 kHz beside MP3 and WAV; new MP3
   encoder (64-160 kbps); cleaner mic recordings (the player's own 689 Hz
   whine and the mic circuit's hum removed, no click at the end).
 - **Speed:** USB 2-3x faster (reads ~750 kB/s, writes up to ~1 MB/s);
   multi-sector disk access and sector caches; faster NAND, so faster
   database browsing; optimised UI and file system code; key repeat speeds
-  up; optional faster memory timing.
-- **New:** guitar tuner on the built-in mic (note, Hz, cents and a needle;
-  reads within a few cents of a standalone tuner) and headphone crossfeed
-  (bs2b-style, Low or High), both under Settings > Xtra Gear.
+  up; faster memory timing.
+- **New:** a Tools menu (main menu) with a guitar tuner on the built-in mic
+  (note, Hz, cents and a needle; reads within a few cents of a standalone
+  tuner), a metronome (40-240 BPM, tap tempo, accent) and a spectrum
+  analyzer on the mic; headphone crossfeed (bs2b-style, Low or High) under
+  Settings > Xtra Gear.
 - **Screen:** long Now Playing lines scroll; average bitrate shown;
   battery as icon, voltage or percentage, with calibration.
 - **Fixes:** no freeze after a Linux eject; bugs from building with newer
@@ -51,25 +56,32 @@ the only thing to download yourself is TI's free C compiler.
 | Scroll Wrap | lists wrap from last to first (2.23) or stop at the ends |
 | Granularity | FM step of 100 or 200 kHz |
 | Autoscan Mute | mutes the headphones during the NeuroCast autoscan |
-| Highlight | top line of Now Playing shows the song or the artist |
+| Now Playing | top line of Now Playing shows the song or the artist |
 | Play Cache | Off reads straight from the disk, not via the NAND cache (good for SSDs) |
 | HiSi Key | Record: HiSi starts a recording |
-| Bus Speed | external RAM timing: Standard (2.23), Fast, Faster, Fastest |
-| Battery | status bar shows an icon, the voltage or a percentage |
-| Charger | Ignore: for a charge port that reports a charger when none is in |
-| Battery Cal | two-point calibration against a multimeter |
+| Battery Display | status bar shows an icon, the voltage or a percentage |
+| Charger Switch | Ignore: for a charge port that reports a charger when none is in |
+| Battery Calibration | two-point calibration against a multimeter |
 | Lock Switch | Off ignores a worn hold switch |
 | Crossfeed | headphones: Off (default), Low or High; some of each channel goes to the other ear, as from speakers |
-| Guitar Tuner | chromatic tuner on the built-in mic (stops the music when opened) |
 
-If the player misbehaves after raising Bus Speed, hold **Down** while
-switching on: it goes back to Standard. Settings survive updates; new ones
-start with the 2.23 behaviour. Coming from 2.29-bobris1: reset Battery Cal
-(step below 2.00 V to Reset, then Select).
+The external RAM always runs at the fastest timing (8 wait states). If the
+player misbehaves, hold **Down** while switching on: that boot runs at the
+2.23 timing. Settings survive updates; new ones start with the 2.23
+behaviour. Coming from 2.29-bobris1: reset Battery Calibration (step below
+2.00 V to Reset, then Select).
+
+### Tools (main menu)
+
+| Item | What it does |
+|---|---|
+| Guitar Tuner | chromatic tuner on the built-in mic (stops the music when opened) |
+| Metronome | clicks in the headphones, 40-240 BPM, exact to the codec clock. Play starts/stops, Up/Down tempo, Select taps the tempo (it clicks along from the second tap), FF/REW beats a bar (1-8, the first beat higher; 1 = no accent), FF/REW held: volume |
+| Spectrum | spectrum analyzer on the built-in mic: 20 bars, 86 Hz-16 kHz in thirds of an octave, 1 dB a pixel, peak marks. Up/Down gain 0 to +36 dB, Play holds the picture |
 
 ## Installing
 
-The latest release is **2.29-bobris8** (zip on the GitHub releases page):
+The latest release is **2.29-bobris9** (zip on the GitHub releases page):
 fully open, tested on the player as one image. Building this source gives
 exactly the release's `woid.hex`.
 

@@ -70,7 +70,7 @@ _mbx_text_asserthw:		.pstring "Hardware is not compatible! "
 	.def _VMENU_MAIN
 
 ; bobris: HiSi removed from the main menu (its web service no longer exists).
-_VMENU_MAIN:			.word 	5+M3U_SUPPORT, 0
+_VMENU_MAIN:			.word 	6+M3U_SUPPORT, 0	; bobris: + Tools
 						.long		_text_myzbox
 						.long 		_text_audio
 						.if M3U_SUPPORT
@@ -79,6 +79,7 @@ _VMENU_MAIN:			.word 	5+M3U_SUPPORT, 0
 						.long		_text_fmradio
 						.long		_text_pcaudio
 						.long		_text_setup
+						.long		_text_tools
 						.long		_text_nowplaying
 
 ;;------------------------------------------------------------------------------

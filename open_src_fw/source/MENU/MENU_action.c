@@ -117,6 +117,8 @@ void MENU_action(HMENU menu, MENUACTION actID)
 			break;
 		case DP_XIMTXT:
 		case DP_GTUNER:		// bobris: the tuner switches the mic off
+		case DP_METRO:		// bobris: the metronome stops the clicks
+		case DP_SPECTRUM:	// bobris: the analyzer switches the mic off
 			pTmplt->action(menu, actID);
 			break;
 		}

@@ -109,7 +109,10 @@ typedef enum
 	DP_VOLUME,
 	DP_XIMTXT,
 	DP_BATCAL,	// bobris: Xtra Gear > Battery Cal
-	DP_GTUNER	// bobris: Xtra Gear > Guitar Tuner (keep last, see tmplt_table.inc)
+	DP_GTUNER,	// bobris: Tools > Guitar Tuner
+	DP_SONGMAP,	// bobris: Now Playing > Song Map
+	DP_METRO,	// bobris: Tools > Metronome
+	DP_SPECTRUM	// bobris: Tools > Spectrum (keep last, see tmplt_table.inc)
 } DISPPATTERN;
 
 ///

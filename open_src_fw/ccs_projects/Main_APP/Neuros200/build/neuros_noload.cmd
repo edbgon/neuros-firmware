@@ -22,6 +22,7 @@ SECTIONS
 	.tmplt_volume
 	.tmplt_ximtxt
 	.tmplt_hisi
+	.tmplt_bobris
 	.font_table
 	.font_sect
 	

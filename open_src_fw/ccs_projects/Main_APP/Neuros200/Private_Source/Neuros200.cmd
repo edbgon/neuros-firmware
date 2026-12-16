@@ -216,12 +216,17 @@ SECTIONS
 			 	{
 			 		UI_PSF_autosync.obj (.bss)
 			 	}
+				/* bobris: the guitar tuner's and the spectrum analyzer's
+				** tables (UI task only, each only while its screen is open). */
+				.gtu_sramdata
+				{
+					* (.gtu_sram)
+				}
+				.spa_sramdata
+				{
+					* (.spa_sram)
+				}
 			}	
-			/* bobris: the guitar tuner's tables (UI task only). */
-			.gtu_sramdata
-			{
-				* (.gtu_sram)
-			}
 		 }		 
 	} > SRAMDATA PAGE 2	
 
@@ -270,6 +275,16 @@ SECTIONS
 	   	{
 	   		* (.gtu_global)
 	   	}
+	   	/* bobris: the metronome's state (AUDIO_metro.c), the same way. */
+	   	.met_data
+	   	{
+	   		* (.met_global)
+	   	}
+	   	/* bobris: the spectrum analyzer's window (AUDIO_spa.c), the same way. */
+	   	.spa_data
+	   	{
+	   		* (.spa_global)
+	   	}
 	}
 
 	UNION: run = IDATA PAGE 1
@@ -302,6 +317,7 @@ SECTIONS
 	.tmplt_volume: 		{} > PFLASH2 PAGE 0 	
 	.tmplt_ximtxt: 		{} > PFLASH2 PAGE 0 	
 	.tmplt_hisi:		{} > PFLASH2 PAGE 0 
+	.tmplt_bobris:		{} > PFLASH3 PAGE 0 	/* bobris: PFLASH0/2 are full */
 	.font_table:		{} > PFLASH3 PAGE 0	
 	.font_sect:			{} > PFLASH3 PAGE 0	
 /* END OF FLASHING SUPPORT MARK. */
@@ -319,6 +335,7 @@ SECTIONS
 	.tmplt_volume: 		{} > PFLASH2 PAGE 0 (NOLOAD)	
 	.tmplt_ximtxt: 		{} > PFLASH2 PAGE 0 (NOLOAD)	
 	.tmplt_hisi:		{} > PFLASH2 PAGE 0 (NOLOAD)	
+	.tmplt_bobris:		{} > PFLASH3 PAGE 0 (NOLOAD)	
 	.font_table:		{} > PFLASH3 PAGE 0	(NOLOAD)
 	.font_sect:			{} > PFLASH3 PAGE 0	(NOLOAD)
 

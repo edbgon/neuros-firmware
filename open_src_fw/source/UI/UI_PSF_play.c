@@ -1110,6 +1110,11 @@ static PARENT_STATE _ximAction(UINT ximID)
 			mMENU_action(menu, MENU_CLOSE);	
 			UI_menuBrowse(SENDOFMENU, DONTCARE, MENU_SHUFFLE);
 			break;
+
+		case XIM_DEV_SONGMAP:	// bobris
+			mMENU_action(menu, MENU_CLOSE);	
+			UI_menuBrowse(SENDOFMENU, DONTCARE, MENU_SONGMAP);
+			break;
 			
 		case XIM_DEV_FMOUT:
 			mMENU_action(menu, MENU_CLOSE);	

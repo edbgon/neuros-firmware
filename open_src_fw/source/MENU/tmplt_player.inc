@@ -784,6 +784,140 @@ _TMPLT_GTUNER:
 	.long 0
 
 ;;------------------------------------------------------------------------------
+;; bobris: Now Playing > Song Map (MENU__songmap.c). In .tmplt_bobris (PFLASH3):
+;; own section: the flash blocks of .tmplt_player/2 (PFLASH0/2) are full.
+	.sect ".tmplt_bobris"
+	.align 2
+_text_songmap:		.pstring "Song Map"
+					.word ENDL
+	.def _smJump, _smNoMap
+_smJump:			.pstring "Right: jump here"
+					.word ENDL
+_smNoMap:			.pstring "No map: sync with neuros-db"
+					.word ENDL
+	.def _TMPLT_SONGMAP
+	.ref _MENU__createSongmapMenu
+	.ref _MENU__songmapAction
+	.align 2
+_TMPLT_SONGMAP:
+	.long	_MENU__createSongmapMenu
+	.long	_MENU__songmapAction
+	.word 4, 3
+	.word 0, 0, 127, 113
+	; Title
+	.word 0, 	0, 	127, 	12
+	.word ALIGN_HCENT|ALIGN_TOP|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_MAIN14
+	.long _text_songmap
+	; time at the cursor / length
+	.word 0,	92,	127,	102
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; hint
+	.word 0,	103,	127,	113
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; picture (drawn in MENU__songmap.c), cursor marks 3 rows above and below
+	.word 0,	18,	127,	87
+	.word 0,	0
+	.long 0
+;;------------------------------------------------------------------------------
+;; bobris: Main menu > Tools (moved here from .tmplt_player2, which is full).
+	.align 2
+_VMENU_TOOLS:		.word 4, 0
+					.long _text_tools
+					.long _text_gtuner
+					.long _text_metro
+					.long _text_spectrum
+_text_metro:		.pstring "Metronome"
+					.word ENDL
+_text_spectrum:		.pstring "Spectrum"
+					.word ENDL
+
+;;------------------------------------------------------------------------------
+;; bobris: Tools > Metronome (MENU__metro.c).
+	.def _metStart, _metTap, _metKeys
+_metStart:			.pstring "Play: start"
+					.word ENDL
+_metTap:			.pstring "Select: tap the tempo"
+					.word ENDL
+_metKeys:			.pstring "FF/REW: beats, hold: volume"
+					.word ENDL
+	.def _TMPLT_METRO
+	.ref _MENU__createMetroMenu
+	.ref _MENU__metroAction
+	.align 2
+_TMPLT_METRO:
+	.long	_MENU__createMetroMenu
+	.long	_MENU__metroAction
+	.word 6, 4
+	.word 0, 0, 127, 113
+	; Title
+	.word 0, 	0, 	127, 	12
+	.word ALIGN_HCENT|ALIGN_TOP|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_MAIN14
+	.long _text_metro
+	; beats a bar, volume
+	.word 0,	51,	127,	61
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; hint
+	.word 0,	88,	127,	98
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long _metStart
+	; keys
+	.word 0,	103,	127,	113
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long _metKeys
+	; tempo digits (drawn in MENU__metro.c)
+	.word 0,	16,	127,	47
+	.word 0,	0
+	.long 0
+	; beat boxes (drawn)
+	.word 4,	66,	123,	82
+	.word 0,	0
+	.long 0
+
+;;------------------------------------------------------------------------------
+;; bobris: Tools > Spectrum (MENU__spectrum.c).
+_spLo:				.pstring "100"
+					.word ENDL
+_spMid:				.pstring "1k"
+					.word ENDL
+_spHi:				.pstring "10k"
+					.word ENDL
+	.def _TMPLT_SPECTRUM
+	.ref _MENU__createSpectrumMenu
+	.ref _MENU__spectrumAction
+	.align 2
+_TMPLT_SPECTRUM:
+	.long	_MENU__createSpectrumMenu
+	.long	_MENU__spectrumAction
+	.word 6, 5
+	.word 0, 0, 127, 113
+	; Title
+	.word 0, 	0, 	127, 	12
+	.word ALIGN_HCENT|ALIGN_TOP|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_MAIN14
+	.long _text_spectrum
+	; scale: 100 Hz under band 0-1, 1 kHz under band 9, 10 kHz under band 18
+	.word 0,	89,	24,	99
+	.word ALIGN_LEFT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long _spLo
+	.word 48,	89,	72,	99
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long _spMid
+	.word 102,	89,	127,	99
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long _spHi
+	; hint
+	.word 0,	103,	127,	113
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; bars (drawn): scale ticks at x 0-1, 20 bars x 4-123, y 15-86
+	.word 0,	15,	127,	87
+	.word 0,	0
+	.long 0
+	.sect ".tmplt_player2"
+
+;;------------------------------------------------------------------------------
 	.def _TMPLT_CONTRAST
 
 _TMPLT_CONTRAST:
@@ -1345,7 +1479,7 @@ _VMENU_SETTINGS:		.word _VMENU_SETTINGS_SIZE, 0
 	.def _VMENU_HIGHLIGHT
 	.def _VMENU_PLAYCACHE
 	.def _VMENU_HISIKEY
-	.def _VMENU_BUSSPEED
+	.def _VMENU_TOOLS
 	.def _VMENU_BATDISPLAY
 	.def _VMENU_CHARGER
 	.def _VMENU_CROSSFEED
@@ -1362,7 +1496,7 @@ _text_fm200k:		.pstring "200 kHz"
 					.word ENDL
 _text_autoscanMute:	.pstring "Autoscan Mute"
 					.word ENDL
-_text_highlight:	.pstring "Highlight"
+_text_highlight:	.pstring "Now Playing"
 					.word ENDL
 _text_playCache:	.pstring "Play Cache"
 					.word ENDL
@@ -1370,17 +1504,7 @@ _text_hisiKey:		.pstring "HiSi Key"
 					.word ENDL
 _text_hisiRecord:	.pstring "Record"
 					.word ENDL
-_text_busSpeed:		.pstring "Bus Speed"
-					.word ENDL
-_text_bus14:		.pstring "Standard"
-					.word ENDL
-_text_bus12:		.pstring "Fast"
-					.word ENDL
-_text_bus10:		.pstring "Faster"
-					.word ENDL
-_text_bus8:			.pstring "Fastest"
-					.word ENDL
-_text_batDisplay:	.pstring "Battery"
+_text_batDisplay:	.pstring "Battery Display"
 					.word ENDL
 _text_batIcon:		.pstring "Icon"
 					.word ENDL
@@ -1388,7 +1512,7 @@ _text_batVoltage:	.pstring "Voltage"
 					.word ENDL
 _text_batPercent:	.pstring "Percent"
 					.word ENDL
-_text_charger:		.pstring "Charger"
+_text_charger:		.pstring "Charger Switch"
 					.word ENDL
 _text_crossfeed:	.pstring "Crossfeed"
 					.word ENDL
@@ -1400,7 +1524,7 @@ _text_chgDetect:	.pstring "Detect"
 					.word ENDL
 _text_chgIgnore:	.pstring "Ignore"
 					.word ENDL
-_text_batCal:		.pstring "Battery Cal"
+_text_batCal:		.pstring "Battery Calibration"
 					.word ENDL
 _text_calReads:		.pstring "Raw reading"
 					.word ENDL
@@ -1419,6 +1543,8 @@ _text_calHint2:		.pstring "Select saves a point"
 					.word ENDL
 _text_gtuner:		.pstring "Guitar Tuner"
 					.word ENDL
+_text_tools:		.pstring "Tools"
+					.word ENDL
 	.def _gtPlay, _gtBusy, _gtRadio, _gtInTune, _gtUp, _gtDown
 _gtPlay:			.pstring "Play one string"
 					.word ENDL
@@ -1433,7 +1559,7 @@ _gtUp:				.pstring "Flat: tune up"
 _gtDown:			.pstring "Sharp: tune down"
 					.word ENDL
 	.align 2	; bobris: .word,.word then .long must stay contiguous
-_VMENU_XTRAGEAR:	.word 14, 0
+_VMENU_XTRAGEAR:	.word 12, 0
 					.long _text_xtraGear
 					.long _text_scrollWrap
 					.long _text_granularity
@@ -1442,12 +1568,10 @@ _VMENU_XTRAGEAR:	.word 14, 0
 					.long _text_lockSwitch
 					.long _text_playCache
 					.long _text_hisiKey
-					.long _text_busSpeed
 					.long _text_batDisplay
 					.long _text_charger
 					.long _text_batCal
 					.long _text_crossfeed
-					.long _text_gtuner
 _VMENU_SCROLLWRAP:	.word 3, 0
 					.long _text_scrollWrap
 					.long _text_on
@@ -1472,12 +1596,6 @@ _VMENU_HISIKEY:		.word 3, 0
 					.long _text_hisiKey
 					.long _text_hisiRecord
 					.long _text_off
-_VMENU_BUSSPEED:	.word 5, 0
-					.long _text_busSpeed
-					.long _text_bus14
-					.long _text_bus12
-					.long _text_bus10
-					.long _text_bus8
 _VMENU_BATDISPLAY:	.word 4, 0
 					.long _text_batDisplay
 					.long _text_batIcon

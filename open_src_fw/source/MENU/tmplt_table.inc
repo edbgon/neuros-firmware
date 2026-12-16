@@ -66,6 +66,9 @@ _TMPLT_TABLE:
 	.long _TMPLT_XIMTXT
 	.long _TMPLT_BATCAL		; bobris
 	.long _TMPLT_GTUNER		; bobris
+	.long _TMPLT_SONGMAP	; bobris
+	.long _TMPLT_METRO		; bobris
+	.long _TMPLT_SPECTRUM	; bobris
 	
 	.def _MSGBX_TABLE
 

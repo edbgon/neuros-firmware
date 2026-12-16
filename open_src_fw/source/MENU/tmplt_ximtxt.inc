@@ -58,6 +58,10 @@ _text_xim_browseartist: .word	8				; bobris
 _text_xim_browsealbum: .word	7				; bobris
 							.pstring "Browse Album"
 							.word		ENDL
+
+_text_xim_songmap: .word	5				; bobris
+							.pstring "Song Map"
+							.word		ENDL
 								
 _text_xim_shuffle:	.word		5
 							.pstring "Shuffle"
@@ -166,7 +170,7 @@ _TMPLT_XIMTXT:
 _XIM_PLAYER:
 	
 	.word 0								;	reserved
-	.word XIM_SIM_TXT | (9+DJ_SUPPORT)	;  dspTmplt | itemNum
+	.word XIM_SIM_TXT | (10+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map)
 	
 	; Stop play
 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
@@ -203,6 +207,12 @@ _XIM_PLAYER:
 	.word XIM_ACT_DEV | XIM_DEV_BROWSEALBUM	; type | actionID
 	.word 0
 	.long _text_xim_browsealbum					; pDspData
+	.long 0											; pActionData
+
+	; bobris: Song Map of the playing track.
+	.word XIM_ACT_DEV | XIM_DEV_SONGMAP		; type | actionID
+	.word 0
+	.long _text_xim_songmap						; pDspData
 	.long 0											; pActionData
 
 	; eq.
@@ -237,7 +247,7 @@ _XIM_PLAYER:
 _XIM_PLAYER_ADD2MYMIX:
 	
 	.word 0								;	reserved
-	.word XIM_SIM_TXT | (10+DJ_SUPPORT)	;  dspTmplt | itemNum
+	.word XIM_SIM_TXT | (11+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map)
 	
 	; Stop play
 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
@@ -274,6 +284,12 @@ _XIM_PLAYER_ADD2MYMIX:
 	.word XIM_ACT_DEV | XIM_DEV_BROWSEALBUM	; type | actionID
 	.word 0
 	.long _text_xim_browsealbum					; pDspData
+	.long 0											; pActionData
+
+	; bobris: Song Map of the playing track.
+	.word XIM_ACT_DEV | XIM_DEV_SONGMAP		; type | actionID
+	.word 0
+	.long _text_xim_songmap						; pDspData
 	.long 0											; pActionData
 
 	; eq.
@@ -313,7 +329,7 @@ _XIM_PLAYER_ADD2MYMIX:
 _XIM_PLAYERQ:
 	
 	.word 0								;	reserved
-	.word XIM_SIM_TXT | (10+DJ_SUPPORT)	;  dspTmplt | itemNum
+	.word XIM_SIM_TXT | (11+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map)
 	
 	; Stop play
 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
@@ -350,6 +366,12 @@ _XIM_PLAYERQ:
 	.word XIM_ACT_DEV | XIM_DEV_BROWSEALBUM	; type | actionID
 	.word 0
 	.long _text_xim_browsealbum					; pDspData
+	.long 0											; pActionData
+
+	; bobris: Song Map of the playing track.
+	.word XIM_ACT_DEV | XIM_DEV_SONGMAP		; type | actionID
+	.word 0
+	.long _text_xim_songmap						; pDspData
 	.long 0											; pActionData
 
 	; eq.

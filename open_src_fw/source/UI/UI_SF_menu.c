@@ -182,6 +182,7 @@ STATE UI_SF_menu( st_MSG * msgIN )
 	    	case SAUDIOTIME_UPDT:
 	    	{
 	    		if(MENU_DJ == curMenu) mMENU_action(menu, MENU_TIME_UPDT);
+	    		if(MENU_SONGMAP == curMenu) mMENU_action(menu, MENU_TIME_UPDT);	// bobris
 	    		break;
 	    	}
 	    	#endif
@@ -189,6 +190,22 @@ STATE UI_SF_menu( st_MSG * msgIN )
     	break;
     	
     case KBD_MSG_ID:
+    	// bobris: Metronome and Spectrum keep Play and FF/REW (Play would
+    	// start the music, FF/REW skip tracks): short FF/REW = MENU_FWD/RWD,
+    	// held = MENU_TNEXT/TPREV, Play = MENU_TSELECT.
+    	if((MENU_METRO == curMenu) || (MENU_SPECTRUM == curMenu))
+    	{
+    		switch(d1)
+    		{
+    			case KEY_PLAY:		mMENU_action(menu, MENU_TSELECT);	return S_MENU;
+    			case KEY_FORWARD:	mMENU_action(menu, MENU_FWD);		return S_MENU;
+    			case KEY_REWIND:	mMENU_action(menu, MENU_RWD);		return S_MENU;
+    			case KEY_HFORWARD:
+    			case KEY_RFORWARD:	mMENU_action(menu, MENU_TNEXT);		return S_MENU;
+    			case KEY_HREWIND:
+    			case KEY_RREWIND:	mMENU_action(menu, MENU_TPREV);		return S_MENU;
+    		}
+    	}
     	switch(d1)
     	{
     	case KEY_RDOWN:
@@ -243,9 +260,22 @@ STATE UI_SF_menu( st_MSG * msgIN )
 		#endif
 		case KEY_BACK:	return(_menuStateEnd());
 		
+		// bobris: Song Map cursor; FF/REW must not reach the play state there
+		case KEY_HREWIND:
+		case KEY_RREWIND:
+		case KEY_HFORWARD:
+		case KEY_RFORWARD:
+			if(MENU_SONGMAP == curMenu)
+			{
+				if(KEY_RREWIND == d1) mMENU_action(menu, (MENUACTION)((int)MENU_JUMPUP | 1));
+				if(KEY_RFORWARD == d1) mMENU_action(menu, (MENUACTION)((int)MENU_JUMPDN | 1));
+				return S_MENU;
+			}
+			break;
+
 		#ifdef DJ_SUPPORT
 		case KEY_REWIND:
-			if(MENU_DJ == curMenu)
+			if((MENU_DJ == curMenu) || (MENU_SONGMAP == curMenu))
 			{
 				mMENU_action(menu, MENU_RWD);
 				return S_MENU;
@@ -253,7 +283,7 @@ STATE UI_SF_menu( st_MSG * msgIN )
 			break;
 				
 		case KEY_FORWARD:
-			if(MENU_DJ == curMenu)
+			if((MENU_DJ == curMenu) || (MENU_SONGMAP == curMenu))
 			{
 				mMENU_action(menu, MENU_FWD);
 				return S_MENU;
@@ -279,8 +309,9 @@ STATE UI_SF_menu( st_MSG * msgIN )
     		case TTXTSCROLL:
     			mMENU_action(menu, MENU_TXTSCROLL);
     			return S_MENU;
-    		case TGTUNER:	// bobris: the guitar tuner's next look
-    			if(MENU_GTUNER == curMenu) mMENU_action(menu, MENU_TIME_UPDT);
+    		case TGTUNER:	// bobris: the next look of the tuner, metronome, spectrum
+    			if((MENU_GTUNER == curMenu) || (MENU_METRO == curMenu) || (MENU_SPECTRUM == curMenu))
+    				mMENU_action(menu, MENU_TIME_UPDT);
     			return S_MENU;
     	
     	}

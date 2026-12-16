@@ -85,12 +85,15 @@ MENUFHDL	MENUFHDL_TABLE[] =
 			UI_MSF_stay,		// bobris: highlight.
 			UI_MSF_stay,		// bobris: play cache.
 			UI_MSF_stay,		// bobris: HiSi key.
-			UI_MSF_busSpeed,	// bobris: bus speed.
+			UI_MSF_tools,		// bobris: tools.
 			UI_MSF_stay,		// bobris: battery display.
 			UI_MSF_stay,		// bobris: charger (BAT_main re-reads the plug sense every 0.5 s).
 			UI_MSF_goup,		// bobris: battery cal (Select saves and goes back).
 			UI_MSF_stay,		// bobris: crossfeed (AXF_apply reads it every block).
-			UI_MSF_stay			// bobris: guitar tuner (MENU__gtuner.c does it all).
+			UI_MSF_stay,		// bobris: guitar tuner (MENU__gtuner.c does it all).
+			UI_MSF_stay,		// bobris: song map (MENU__songmap.c does it all).
+			UI_MSF_stay,		// bobris: metronome (MENU__metro.c does it all).
+			UI_MSF_stay			// bobris: spectrum (MENU__spectrum.c does it all).
 };
 
 // Menu creation handle definitions.
@@ -142,12 +145,15 @@ MENUHDL		MENUHDL_TABLE[] =
 			UI_MENU_highlight,
 			UI_MENU_playCache,
 			UI_MENU_hisiKey,
-			UI_MENU_busSpeed,
+			UI_MENU_tools,
 			UI_MENU_batDisplay,
 			UI_MENU_charger,
 			UI_MENU_batCal,
 			UI_MENU_crossfeed,
-			UI_MENU_gtuner
+			UI_MENU_gtuner,
+			UI_MENU_songmap,
+			UI_MENU_metro,
+			UI_MENU_spectrum
 };
 
 // Menu code index table.
@@ -199,12 +205,15 @@ int			MENUCODE_IDX[] =
 			BKPKSWAP_CODE,
 			BKPKSWAP_CODE,		// bobris: play cache.
 			BKPKSWAP_CODE,		// bobris: HiSi key.
-			BKPKSWAP_CODE,		// bobris: bus speed.
+			BKPKSWAP_CODE,		// bobris: tools.
 			BKPKSWAP_CODE,		// bobris: battery display.
 			BKPKSWAP_CODE,		// bobris: charger.
 			BKPKSWAP_CODE,		// bobris: battery cal.
 			BKPKSWAP_CODE,		// bobris: crossfeed.
-			BKPKSWAP_CODE		// bobris: guitar tuner.
+			BKPKSWAP_CODE,		// bobris: guitar tuner.
+			BKPKSWAP_CODE,		// bobris: song map.
+			BKPKSWAP_CODE,		// bobris: metronome.
+			BKPKSWAP_CODE		// bobris: spectrum.
 };
 
 // User interface globals.

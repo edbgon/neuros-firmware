@@ -339,7 +339,7 @@ typedef struct
 	int		highlight;		///< bobris: Now Playing top line, 1 = song title, 2 = artist (2.23).
 	int		playCache;		///< bobris: 1 = NAND play cache (2.23), 2 = read straight from the disk.
 	int		hisiKey;		///< bobris: 1 = one HiSi press records, 2 = off (a double press records).
-	int		busSpeed;		///< bobris: SRAM wait states, 1 = 14 (2.23), 2 = 12, 3 = 10, 4 = 8.
+	int		busSpeed;		///< bobris: unused since bobris9 (bus always Fastest); kept for the params layout.
 	int		batDisplay;		///< bobris: status bar battery, 1 = icon (2.23), 2 = voltage, 3 = percent.
 	int		charger;		///< bobris: 1 = detect the charger (2.23), 2 = ignore the plug sense.
 	int		calRaw1;		///< bobris: Battery Cal point 1: raw reading (V * 4096), 0 = unset.
@@ -498,7 +498,7 @@ extern USHORT swWdtEnabled;
 									asm(" RSBX INTM"); }
 #endif
 /// bobris: program-space bits of SWWSR (XPA and both program fields) for
-/// Xtra Gear > Bus Speed; 0x0038 is the 2.23 value. See SYS_setBusSpeed.
+/// bus speed; 0x0038 is the 2.23 value. See SYS_setBusSpeed.
 extern int SYS_swwsrProg;
 /*-- FUNCTION PROTOTYPES ----------------------------------------------------*/
 void 		SYS_main(void);
@@ -512,7 +512,7 @@ void		SYS_validateParams(void);
 void 		SYS_validateEqParams(void);	
 void		SYS_loadDefaultEq(void);
 void 		SYS_saveParams(void);
-void		SYS_setBusSpeed(void);
+void		SYS_setBusSpeed(int);
 void 		SYS_defaultParams(void);
 void		SYS_autoffEnable(void);
 void 		SYS_autoffDisable(void);
