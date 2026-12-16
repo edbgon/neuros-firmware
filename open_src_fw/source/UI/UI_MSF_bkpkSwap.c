@@ -339,6 +339,13 @@ void UI_MENU_spectrum ( void )
 	MENU_buf[0] = DP_SPECTRUM;
 }
 
+#pragma CODE_SECTION(UI_MENU_lyrics, ".bkpkswap_code")
+/// bobris: Lyrics screen (MENU__lyrics.c).
+void UI_MENU_lyrics ( void )
+{
+	MENU_buf[0] = DP_LYRICS;
+}
+
 #pragma CODE_SECTION(UI_MSF_tools, ".bkpkswap_code")
 /// bobris: Main menu > Tools: extra features that aren't settings.
 static UINT toolsActvItem = 1;

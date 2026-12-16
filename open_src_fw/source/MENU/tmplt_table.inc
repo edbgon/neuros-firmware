@@ -69,6 +69,7 @@ _TMPLT_TABLE:
 	.long _TMPLT_SONGMAP	; bobris
 	.long _TMPLT_METRO		; bobris
 	.long _TMPLT_SPECTRUM	; bobris
+	.long _TMPLT_LYRICS		; bobris
 	
 	.def _MSGBX_TABLE
 

@@ -62,6 +62,10 @@ _text_xim_browsealbum: .word	7				; bobris
 _text_xim_songmap: .word	5				; bobris
 							.pstring "Song Map"
 							.word		ENDL
+
+_text_xim_lyrics: .word	3				; bobris
+							.pstring "Lyrics"
+							.word		ENDL
 								
 _text_xim_shuffle:	.word		5
 							.pstring "Shuffle"
@@ -170,21 +174,13 @@ _TMPLT_XIMTXT:
 _XIM_PLAYER:
 	
 	.word 0								;	reserved
-	.word XIM_SIM_TXT | (10+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map)
+	.word XIM_SIM_TXT | (11+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map, Lyrics)
 	
 	; Stop play
 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
 	.word 0
 	.long _text_xim_stop						; pDspData
 	.long 0											; pActionData
-	
-	.if DJ_SUPPORT
-	; My DJ
-	.word XIM_ACT_DEV | XIM_DEV_DJ				; type | actionID
-	.word 0
-	.long _text_xim_dj							; pDspData
-	.long 0											; pActionData
-	.endif
 	
 	; shuffle.
 	.word XIM_ACT_DEV | XIM_DEV_SHUFFLE		; type | actionID
@@ -215,6 +211,12 @@ _XIM_PLAYER:
 	.long _text_xim_songmap						; pDspData
 	.long 0											; pActionData
 
+	; bobris: Lyrics of the playing track.
+	.word XIM_ACT_DEV | XIM_DEV_LYRICS		; type | actionID
+	.word 0
+	.long _text_xim_lyrics						; pDspData
+	.long 0											; pActionData
+
 	; eq.
 	.word XIM_ACT_DEV | XIM_DEV_EQ		; type | actionID
 	.word 0
@@ -228,6 +230,14 @@ _XIM_PLAYER:
 	.long _text_xim_FM_out						; pDspData
 	.long 0											; pActionData
 
+	.if DJ_SUPPORT
+	; My DJ
+	.word XIM_ACT_DEV | XIM_DEV_DJ				; type | actionID
+	.word 0
+	.long _text_xim_dj							; pDspData
+	.long 0											; pActionData
+	.endif
+	
 	; Delete.
 	.word XIM_ACT_DEV | XIM_DEV_DELETE		; type | actionID
 	.word 0
@@ -247,21 +257,13 @@ _XIM_PLAYER:
 _XIM_PLAYER_ADD2MYMIX:
 	
 	.word 0								;	reserved
-	.word XIM_SIM_TXT | (11+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map)
+	.word XIM_SIM_TXT | (12+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map, Lyrics)
 	
 	; Stop play
 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
 	.word 0
 	.long _text_xim_stop						; pDspData
 	.long 0											; pActionData
-	
-	.if DJ_SUPPORT
-	; My DJ
-	.word XIM_ACT_DEV | XIM_DEV_DJ				; type | actionID
-	.word 0
-	.long _text_xim_dj							; pDspData
-	.long 0											; pActionData
-	.endif
 	
 	; shuffle.
 	.word XIM_ACT_DEV | XIM_DEV_SHUFFLE		; type | actionID
@@ -290,6 +292,12 @@ _XIM_PLAYER_ADD2MYMIX:
 	.word XIM_ACT_DEV | XIM_DEV_SONGMAP		; type | actionID
 	.word 0
 	.long _text_xim_songmap						; pDspData
+	.long 0											; pActionData
+
+	; bobris: Lyrics of the playing track.
+	.word XIM_ACT_DEV | XIM_DEV_LYRICS		; type | actionID
+	.word 0
+	.long _text_xim_lyrics						; pDspData
 	.long 0											; pActionData
 
 	; eq.
@@ -311,6 +319,14 @@ _XIM_PLAYER_ADD2MYMIX:
 	.long _text_xim_add2mymix						; pDspData
 	.long 0	
 	
+	.if DJ_SUPPORT
+	; My DJ
+	.word XIM_ACT_DEV | XIM_DEV_DJ				; type | actionID
+	.word 0
+	.long _text_xim_dj							; pDspData
+	.long 0											; pActionData
+	.endif
+	
 	; Delete.
 	.word XIM_ACT_DEV | XIM_DEV_DELETE		; type | actionID
 	.word 0
@@ -329,7 +345,7 @@ _XIM_PLAYER_ADD2MYMIX:
 _XIM_PLAYERQ:
 	
 	.word 0								;	reserved
-	.word XIM_SIM_TXT | (11+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map)
+	.word XIM_SIM_TXT | (12+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map, Lyrics)
 	
 	; Stop play
 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
@@ -337,14 +353,6 @@ _XIM_PLAYERQ:
 	.long _text_xim_stop						; pDspData
 	.long 0											; pActionData
 	
-	.if DJ_SUPPORT
-	; My DJ
-	.word XIM_ACT_DEV | XIM_DEV_DJ				; type | actionID
-	.word 0
-	.long _text_xim_dj							; pDspData
-	.long 0											; pActionData
-	.endif
-
 	; shuffle.
 	.word XIM_ACT_DEV | XIM_DEV_SHUFFLE		; type | actionID
 	.word 0
@@ -372,6 +380,12 @@ _XIM_PLAYERQ:
 	.word XIM_ACT_DEV | XIM_DEV_SONGMAP		; type | actionID
 	.word 0
 	.long _text_xim_songmap						; pDspData
+	.long 0											; pActionData
+
+	; bobris: Lyrics of the playing track.
+	.word XIM_ACT_DEV | XIM_DEV_LYRICS		; type | actionID
+	.word 0
+	.long _text_xim_lyrics						; pDspData
 	.long 0											; pActionData
 
 	; eq.
@@ -393,6 +407,14 @@ _XIM_PLAYERQ:
 	.long _text_xim_add2mymix						; pDspData
 	.long 0		
 	
+	.if DJ_SUPPORT
+	; My DJ
+	.word XIM_ACT_DEV | XIM_DEV_DJ				; type | actionID
+	.word 0
+	.long _text_xim_dj							; pDspData
+	.long 0											; pActionData
+	.endif
+
 	; Remove.
 	.word XIM_ACT_DEV | XIM_DEV_REMOVE		; type | actionID
 	.word 0

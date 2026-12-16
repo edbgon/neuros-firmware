@@ -112,7 +112,8 @@ typedef enum
 	DP_GTUNER,	// bobris: Tools > Guitar Tuner
 	DP_SONGMAP,	// bobris: Now Playing > Song Map
 	DP_METRO,	// bobris: Tools > Metronome
-	DP_SPECTRUM	// bobris: Tools > Spectrum (keep last, see tmplt_table.inc)
+	DP_SPECTRUM,	// bobris: Tools > Spectrum
+	DP_LYRICS	// bobris: Now Playing > Lyrics (keep last, see tmplt_table.inc)
 } DISPPATTERN;
 
 ///

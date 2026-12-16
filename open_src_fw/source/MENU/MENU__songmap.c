@@ -53,8 +53,10 @@ extern void			smNoMap(void);
 
 /*-- STATIC DATA ------------------------------------------------------------*/
 static unsigned char	smMap[SM_COLS];	// loudness per column, 0 = none
-static unsigned short	smBuf[SM_SLOTWORDS];	// a whole slot (also the key's 64-word chunks)
-static File				smFile;
+// also used by the Lyrics screen (MENU__lyrics.c; never open at the same time),
+// on-chip room being short
+unsigned short			smBuf[SM_SLOTWORDS];	// a whole slot (also the key's 64-word chunks)
+File					smFile;
 static int				smHave;		// smMap is from songmap.dat
 static int				smCur;		// cursor column
 static int				smPlay;		// first column not yet played

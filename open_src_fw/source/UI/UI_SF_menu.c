@@ -309,8 +309,8 @@ STATE UI_SF_menu( st_MSG * msgIN )
     		case TTXTSCROLL:
     			mMENU_action(menu, MENU_TXTSCROLL);
     			return S_MENU;
-    		case TGTUNER:	// bobris: the next look of the tuner, metronome, spectrum
-    			if((MENU_GTUNER == curMenu) || (MENU_METRO == curMenu) || (MENU_SPECTRUM == curMenu))
+    		case TGTUNER:	// bobris: the next look of the tuner, metronome, spectrum, lyrics
+    			if((MENU_GTUNER == curMenu) || (MENU_METRO == curMenu) || (MENU_SPECTRUM == curMenu) || (MENU_LYRICS == curMenu))
     				mMENU_action(menu, MENU_TIME_UPDT);
     			return S_MENU;
     	

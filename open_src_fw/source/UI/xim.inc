@@ -53,6 +53,7 @@ XIM_DEV_MOVEDOWN		.set 33h	;move item down.
 XIM_DEV_BROWSEARTIST	.set 34h	;bobris: tracks by this artist.
 XIM_DEV_BROWSEALBUM		.set 35h	;bobris: tracks of this album.
 XIM_DEV_SONGMAP			.set 36h	;bobris: Song Map of this track.
+XIM_DEV_LYRICS			.set 37h	;bobris: Lyrics of this track.
 
 XIM_DEV_EXIT			.set 3FFFh	;exit current XIM.
 

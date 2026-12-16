@@ -25,7 +25,9 @@ the only thing to download yourself is TI's free C compiler.
   Album and Song Map: the whole song as a loudness picture, FF/REW or
   Up/Down move a cursor, Right jumps there (the maps come from a
   [neuros-db](https://github.com/edbgon/neuros-db) sync; without one the
-  screen still jumps, over a flat line).
+  screen still jumps, over a flat line) and Lyrics: synced lyrics as the
+  song plays, the current line marked, Up/Down shift the timing by 0.2 s
+  (lyrics from .lrc files, tags or LRCLIB, gathered by a neuros-db sync).
 - **Recording:** FLAC at 8, 44.1 and 48 kHz beside MP3 and WAV; new MP3
   encoder (64-160 kbps); cleaner mic recordings (the player's own 689 Hz
   whine and the mic circuit's hum removed, no click at the end).
@@ -81,7 +83,7 @@ behaviour. Coming from 2.29-bobris1: reset Battery Calibration (step below
 
 ## Installing
 
-The latest release is **2.29-bobris9** (zip on the GitHub releases page):
+The latest release is **2.29-bobris10** (zip on the GitHub releases page):
 fully open, tested on the player as one image. Building this source gives
 exactly the release's `woid.hex`.
 

@@ -226,6 +226,13 @@ SECTIONS
 				{
 					* (.spa_sram)
 				}
+				/* bobris: the Lyrics screen's line table and rows (UI task,
+				** only while it is open; music plays then, but none of the
+				** others here is in use). */
+				.lyr_sramdata
+				{
+					* (.lyr_sram)
+				}
 			}	
 		 }		 
 	} > SRAMDATA PAGE 2	
@@ -315,7 +322,7 @@ SECTIONS
 	.tmplt_recorder:	{} > PFLASH2 PAGE 0 	
 	.tmplt_msgbox:		{} > PFLASH2 PAGE 0 	
 	.tmplt_volume: 		{} > PFLASH2 PAGE 0 	
-	.tmplt_ximtxt: 		{} > PFLASH2 PAGE 0 	
+	.tmplt_ximtxt: 		{} > PFLASH3 PAGE 0 	/* bobris: PFLASH2 is full */
 	.tmplt_hisi:		{} > PFLASH2 PAGE 0 
 	.tmplt_bobris:		{} > PFLASH3 PAGE 0 	/* bobris: PFLASH0/2 are full */
 	.font_table:		{} > PFLASH3 PAGE 0	
@@ -333,7 +340,7 @@ SECTIONS
 	.tmplt_recorder:	{} > PFLASH2 PAGE 0 (NOLOAD)	
 	.tmplt_msgbox:		{} > PFLASH2 PAGE 0 (NOLOAD)	
 	.tmplt_volume: 		{} > PFLASH2 PAGE 0 (NOLOAD)	
-	.tmplt_ximtxt: 		{} > PFLASH2 PAGE 0 (NOLOAD)	
+	.tmplt_ximtxt: 		{} > PFLASH3 PAGE 0 (NOLOAD)	
 	.tmplt_hisi:		{} > PFLASH2 PAGE 0 (NOLOAD)	
 	.tmplt_bobris:		{} > PFLASH3 PAGE 0 (NOLOAD)	
 	.font_table:		{} > PFLASH3 PAGE 0	(NOLOAD)

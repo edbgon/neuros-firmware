@@ -821,6 +821,70 @@ _TMPLT_SONGMAP:
 	.word 0,	0
 	.long 0
 ;;------------------------------------------------------------------------------
+;; bobris: Now Playing > Lyrics (MENU__lyrics.c).
+	.align 2
+_text_lyrics:		.pstring "Lyrics"
+					.word ENDL
+	.def _lyKeys, _lyNone
+_lyKeys:			.pstring "Up/Down: timing"
+					.word ENDL
+_lyNone:			.pstring "No lyrics: sync with neuros-db"
+					.word ENDL
+
+	.def _TMPLT_LYRICS
+	.ref _MENU__createLyricsMenu
+	.ref _MENU__lyricsAction
+	.align 2
+_TMPLT_LYRICS:
+	.long	_MENU__createLyricsMenu
+	.long	_MENU__lyricsAction
+	.word 11, 10
+	.word 0, 0, 127, 113
+	; Title
+	.word 0, 	0, 	127, 	12
+	.word ALIGN_HCENT|ALIGN_TOP|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_MAIN14
+	.long _text_lyrics
+	; row 0
+	.word 4,	15,	127,	25
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; row 1
+	.word 4,	26,	127,	36
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; row 2
+	.word 4,	37,	127,	47
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; row 3
+	.word 4,	48,	127,	58
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; row 4
+	.word 4,	59,	127,	69
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; row 5
+	.word 4,	70,	127,	80
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; row 6
+	.word 4,	81,	127,	91
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; row 7
+	.word 4,	92,	127,	102
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; hint
+	.word 0,	103,	127,	113
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; bar beside the current line (drawn in MENU__lyrics.c)
+	.word 0,	15,	2,	102
+	.word 0,	0
+	.long 0
+;;------------------------------------------------------------------------------
 ;; bobris: Main menu > Tools (moved here from .tmplt_player2, which is full).
 	.align 2
 _VMENU_TOOLS:		.word 4, 0
