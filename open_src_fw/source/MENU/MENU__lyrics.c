@@ -253,7 +253,7 @@ static void _lyWrap(int line, int len, int max, int last)
 		wid = 0; brk = -1;
 		for(q = p; (q < len) && (q - p < LY_ROWCHARS); q++)
 		{
-			wid += LCD__charWidth((unsigned short)lyText[q]) + 1;
+			wid += LCD__charWidth((unsigned char)lyText[q]) + 1;
 			if(wid > LY_WIDTH + 1) break;
 			if(' ' == lyText[q]) brk = q;
 		}

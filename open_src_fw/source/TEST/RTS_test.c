@@ -189,6 +189,7 @@ static void testLib(void)
 	strcat(a, "Def");
 	if(strlen(a) != 6 || strncmp(a, "abcDeX", 5) != 0 || strncmp(a, "abcDeX", 6) <= 0) FAIL(14);
 	if(toupper('a') != 'A' || toupper('z') != 'Z' || toupper('A') != 'A' || toupper('{') != '{') FAIL(14);
+	if(toupper(0xE5) != 0xC5 || toupper(0xFE) != 0xDE || toupper(0xC5) != 0xC5 || toupper(0xF7) != 0xF7 || toupper(0xDF) != 0xDF || toupper(0xFF) != 0xFF) FAIL(14);
 
 	v = setjmp(jb);
 	if(v == 0) { dive(4); FAIL(15); }		// longjmp(jb, 0) returns 1

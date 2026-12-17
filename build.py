@@ -792,6 +792,14 @@ def check_templates(work=WORK):
         raise SystemExit(1)
     print("[ check ] menu strings: all terminated")
 
+    # bobris: the Latin-1 font includes are generated from FONT/latin1/*.txt
+    gen = os.path.join(work, "source", "FONT", "latin1", "gen_latin1.py")
+    if os.path.exists(gen):
+        r = subprocess.run([sys.executable, gen, "--check"], capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit("--- " + (r.stderr or r.stdout).strip())
+        print("[ check ] Latin-1 fonts: up to date")
+
 
 def alignment_problems(map_text):
     """Menu templates start with `.word count, 0` followed by `.long`

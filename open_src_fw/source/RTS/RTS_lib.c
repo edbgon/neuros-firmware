@@ -105,9 +105,13 @@ int strncmp(const char * a, const char * b, size_t n)
 }
 
 #pragma CODE_SECTION(toupper, ".sram3_resident")
+/* bobris: also the Latin-1 letters (0xE0..0xFE except 0xF7), for the
+   accented titles neuros-db writes; 0xDF and 0xFF have no capital here. */
 int toupper(int c)
 {
-	return (c >= 'a' && c <= 'z') ? c - ('a' - 'A') : c;
+	if(c >= 'a' && c <= 'z') return c - ('a' - 'A');
+	if(c >= 0xE0 && c <= 0xFE && c != 0xF7) return c - 0x20;
+	return c;
 }
 
 /*-- random numbers (RAND_MAX 32767) ----------------------------------------*/

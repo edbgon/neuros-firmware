@@ -235,6 +235,9 @@ typedef struct
 } st_DBNAV;
 
 /*-- GLOBAL DATA OBJECT REFERENCE -------------------------------------------*/
+/// Sort weight per character byte (DB__compare.c): letters fold case and
+/// accents, so equal weights = same letter group (bobris: FF/REW jumps).
+extern const unsigned char _char_sorting_table[256];
 extern const char    strDBBUPDIR[];
 extern const char    strDBDIR[];
 extern const char    strAUDIODIR[];

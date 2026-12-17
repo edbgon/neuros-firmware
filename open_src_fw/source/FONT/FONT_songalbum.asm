@@ -21,7 +21,7 @@
 
 FONT_SAT:
 							; FONT_SAT	Header
-		.word 0x007D		; table	length
+		.word 0x00FF		; table	length (bobris: Latin-1, was 0x007D)
 		.word 0x0000		; reserved
 
 ;FONT_SAT Font Address table start:
@@ -154,6 +154,7 @@ FONT_SAT:
 		.ulong	ascii_7B
 		.ulong	ascii_7C
 		.ulong	ascii_7D
+		.include "SongAlbum\latin1_tab.inc"	; bobris: 0x7E..0xFF
 
 ;Font bitmap data start:
 ;Space
@@ -257,6 +258,7 @@ FONT_SAT:
 		.include "SongAlbum\Special\ascii_7B_90.dat"
 		.include "SongAlbum\Special\ascii_7C_90.dat"
 		.include "SongAlbum\Special\ascii_7D_90.dat"
+		.include "SongAlbum\latin1_dat.inc"	; bobris: Latin-1 letters
 
 ;*****************************************************************************
 ;				Neuros Audio LLC. Confidential Proprietary

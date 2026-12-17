@@ -364,7 +364,7 @@ STATE UI_SF_dbmenu( st_MSG * msgIN )
 
 		case KEY_FORWARD:
 		{
-			unsigned char  curLeadCh = toupper(dbBUF[3]>>8);
+			unsigned char  curLeadCh = _char_sorting_table[dbBUF[3]>>8];
 			unsigned short curItem;
 			
 			mMENU_action(menu, MENU_2NEXT);
@@ -372,7 +372,7 @@ STATE UI_SF_dbmenu( st_MSG * msgIN )
 			curItem = DB_actvItem;
 			while(1)
 			{
-				if(toupper(dbBUF[3]>>8) != curLeadCh) break;
+				if(_char_sorting_table[dbBUF[3]>>8] != curLeadCh) break;
 				mMENU_action(menu, MENU_TNEXT);
 				mMENU_action(menu, MENU_TSELECT);
 				if(DB_actvItem == curItem) break;
@@ -383,7 +383,7 @@ STATE UI_SF_dbmenu( st_MSG * msgIN )
 
 		case KEY_REWIND:
 		{
-			unsigned char  curLeadCh = toupper(dbBUF[3]>>8);
+			unsigned char  curLeadCh = _char_sorting_table[dbBUF[3]>>8];
 			unsigned short curItem;
 			
 			mMENU_action(menu, MENU_2PREV);
@@ -391,7 +391,7 @@ STATE UI_SF_dbmenu( st_MSG * msgIN )
 			curItem = DB_actvItem;
 			while(1)
 			{
-				if(toupper(dbBUF[3]>>8) != curLeadCh) break;
+				if(_char_sorting_table[dbBUF[3]>>8] != curLeadCh) break;
 				mMENU_action(menu, MENU_TPREV);
 				mMENU_action(menu, MENU_TSELECT);
 				if(DB_actvItem == curItem) break;

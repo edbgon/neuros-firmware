@@ -41,7 +41,10 @@ the only thing to download yourself is TI's free C compiler.
   analyzer on the mic; headphone crossfeed (bs2b-style, Low or High) under
   Settings > Xtra Gear.
 - **Screen:** long Now Playing lines scroll; average bitrate shown;
-  battery as icon, voltage or percentage, with calibration.
+  battery as icon, voltage or percentage, with calibration; accented
+  letters (ÆØÅ, ÄÖÜ, é, ñ, ç, ß: all of Latin-1) in titles, lists and
+  lyrics, sorted with Æ Ø Å after Z (written by neuros-db 0.1.0-beta.6 or
+  later; sync again after updating).
 - **Fixes:** no freeze after a Linux eject; bugs from building with newer
   TI tools fixed (WMA right-channel crackle, battery reading, overlays,
   stack, clock register); the sound buffers can no longer get out of step
@@ -83,7 +86,7 @@ behaviour. Coming from 2.29-bobris1: reset Battery Calibration (step below
 
 ## Installing
 
-The latest release is **2.29-bobris10** (zip on the GitHub releases page):
+The latest release is **2.29-bobris11** (zip on the GitHub releases page):
 fully open, tested on the player as one image. Building this source gives
 exactly the release's `woid.hex`.
 
