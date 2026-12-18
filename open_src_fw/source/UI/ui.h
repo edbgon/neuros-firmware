@@ -167,6 +167,7 @@ typedef enum
 	MENU_METRO,			// bobris: Tools > Metronome.
 	MENU_SPECTRUM,		// bobris: Tools > Spectrum.
 	MENU_LYRICS,		// bobris: Now Playing > Lyrics.
+	MENU_COVER,			// bobris: Now Playing > Cover.
 	MENU_NULL			= 0x7FFF
 
 } MENU_STATE;
@@ -347,6 +348,7 @@ void			UI_MENU_songmap(void);
 void			UI_MENU_metro(void);
 void			UI_MENU_spectrum(void);
 void			UI_MENU_lyrics(void);
+void			UI_MENU_cover(void);
 void 			UI_MENU_diag_hdd(void);
 
 void 			UI_menuBrowse(MSG_DATA,MSG_DATA,MENU_STATE);

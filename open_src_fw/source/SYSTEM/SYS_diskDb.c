@@ -638,7 +638,7 @@ static void SYS_syncDbTask( void )
 	// Fetch disk free space, check EARs to PC.
 	UI_updateMembar();
 	
- 	if(!SYS_isPowerPlugged()) SYS_onOffLEDs(KBD_LED, LED_OFF);
+ 	if(!SYS_isPowerPlugged() && !SYS_lockLight) SYS_onOffLEDs(KBD_LED, LED_OFF);
     
     mMSG_send(sysMsgQ,SYS_MSG_ID, SPOWERUP_SEQUENCEDONE, DONTCARE, SYS_FOREVER);
     

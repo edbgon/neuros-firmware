@@ -48,7 +48,7 @@ extern void			gtRadio(void);
 static int		spOn;			// mic on, looking
 static int		spWait;			// looks while the codec was still busy
 static int		spHeld;			// picture held (Play)
-static int		spGain;			// dB, kept while the player is on
+static int		spGain = 0;		// dB, kept while the player is on (.bss is not zeroed)
 // UI task only: in external SRAM data with the analyzer's tables (on-chip
 // .bss is short)
 #pragma DATA_SECTION(spLevel, ".spa_sram")
@@ -214,6 +214,8 @@ void MENU__createSpectrumMenu(HMENU menu)
 
 	for(b = 0; b < SPA_BANDS; b++) spDisp[b] = spPeak[b] = spPeakT[b] = 0;
 	spHeld = 0;
+	// bobris: from 0 dB unless set to a step in range since power-on
+	if((spGain < 0) || (spGain > SP_GAIN_MAX) || (spGain % 6)) spGain = 0;
 	spOn = _spStart();
 	spWait = 0;
 	// music playing or paused: ask the play state to stop it (UI_PSF_play.c);

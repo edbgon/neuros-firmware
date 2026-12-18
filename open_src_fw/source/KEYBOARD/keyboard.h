@@ -55,6 +55,9 @@ extern "C" {
 // the hold starts (the original ramp: 80/2 counts).
 #define KSCROLL_RAMP_TIME	40
 #define KSCROLL_STEP(d2)	(((d2) > KDOWN_HOLD_TIME)? (((d2) - KDOWN_HOLD_TIME) / KSCROLL_RAMP_TIME) : 0)
+// bobris: largest step in the database lists: a jump of 2<<4 = 32 entries
+// every ~40 ms (was 2<<6 = 128, ~3200 entries a second: too fast to follow).
+#define KSCROLL_MAXSTEP		4
 #define KSELECT_HOLD_TIME	80
 
 #define KPLAY_PRESS_TIME	5

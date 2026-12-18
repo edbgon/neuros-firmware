@@ -120,6 +120,7 @@ void MENU_action(HMENU menu, MENUACTION actID)
 		case DP_METRO:		// bobris: the metronome stops the clicks
 		case DP_SPECTRUM:	// bobris: the analyzer switches the mic off
 		case DP_LYRICS:		// bobris: the lyrics stop their timer
+		case DP_COVER:		// bobris: the cover stops its timer
 			pTmplt->action(menu, actID);
 			break;
 		}

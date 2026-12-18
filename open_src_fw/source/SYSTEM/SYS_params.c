@@ -240,8 +240,9 @@ void SYS_validateParams(void)
 		sysParam.speed = NORMAL_SPEED;
 	
 	// bobris: new at the end of the block, so older EEPROM contents hold
-	// garbage here; anything but "ignored" means the switch works.
-	if( sysParam.lockSwitch != 2 )
+	// garbage here; anything but "ignored" (or bobris's "backlight") means
+	// the switch works.
+	if( (sysParam.lockSwitch != 2) && (sysParam.lockSwitch != 3) )
 		sysParam.lockSwitch = 1;
 	if( sysParam.scrollWrap != 2 )
 		sysParam.scrollWrap = 1;

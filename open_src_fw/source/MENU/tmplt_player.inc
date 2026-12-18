@@ -826,7 +826,7 @@ _TMPLT_SONGMAP:
 _text_lyrics:		.pstring "Lyrics"
 					.word ENDL
 	.def _lyKeys, _lyNone
-_lyKeys:			.pstring "Up/Down: timing"
+_lyKeys:			.pstring "Select: timing"
 					.word ENDL
 _lyNone:			.pstring "No lyrics: sync with neuros-db"
 					.word ENDL
@@ -980,6 +980,31 @@ _TMPLT_SPECTRUM:
 	.word 0,	0
 	.long 0
 	.sect ".tmplt_player2"
+
+;;------------------------------------------------------------------------------
+;; bobris: Now Playing > Cover (MENU__cover.c); here, PFLASH3 is full.
+	.align 2
+	.def _cvNone
+_cvNone:			.pstring "No cover: sync with neuros-db"
+					.word ENDL
+
+	.def _TMPLT_COVER
+	.ref _MENU__createCoverMenu
+	.ref _MENU__coverAction
+	.align 2
+_TMPLT_COVER:
+	.long	_MENU__createCoverMenu
+	.long	_MENU__coverAction
+	.word 2, 1
+	.word 0, 0, 127, 113
+	; message (no cover)
+	.word 0,	51,	127,	61
+	.word ALIGN_HCENT|ALIGN_VCENT|WRAP_OFF|FLD_PARTDSP, 	FLD_TXTFLD|FONT_TITLE10
+	.long 0
+	; picture, 112 x 112 (drawn in MENU__cover.c)
+	.word 8,	1,	119,	112
+	.word 0,	0
+	.long 0
 
 ;;------------------------------------------------------------------------------
 	.def _TMPLT_CONTRAST
@@ -1676,17 +1701,19 @@ _VMENU_CROSSFEED:	.word 4, 0
 					.long _text_xfHigh
 
 ;;------------------------------------------------------------------------------
-;; bobris: lock switch value menu template (1 = On, 2 = Off/ignored).
+;; bobris: lock switch value menu template (1 = On, 2 = Off/ignored;
+;; bobris: 3 = Backlight, the switch keeps the light on).
 ;;
 	.def _VMENU_LOCKSWITCH
 
 _text_lockSwitch:	.pstring "Lock Switch"
 					.word ENDL
 	.align 2	; bobris: .word,.word then .long must stay contiguous
-_VMENU_LOCKSWITCH:	.word 3, 0
+_VMENU_LOCKSWITCH:	.word 4, 0
 					.long _text_lockSwitch
 					.long _text_on
 					.long _text_off
+					.long _text_backlight
 
 ;;------------------------------------------------------------------------------
 ;; Backpack swap value menu template.  

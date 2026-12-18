@@ -147,12 +147,13 @@ void UI_MENU_bkpkSwapCtls ( void )
 
 #pragma CODE_SECTION(UI_MENU_lockSwitch, ".bkpkswap_code")
 ///
-/// bobris: sets up the lock switch value menu (On / Off). The selection is
+/// bobris: sets up the lock switch value menu (On / Off; bobris: Backlight,
+/// the switch keeps the light on and never locks). The selection is
 /// written straight into sysParam.lockSwitch, as with the other value menus.
 void UI_MENU_lockSwitch ( void )
 {
 	static UINT hiliteItem = 0;
-	if((hiliteItem < 1) || (hiliteItem > 2)) hiliteItem = (sysParam.lockSwitch == 2)? 2 : 1;
+	if((hiliteItem < 1) || (hiliteItem > 3)) hiliteItem = sysParam.lockSwitch;
 	UI_setupTextMenu(	(ULONG)VMENU_LOCKSWITCH, 
 						(UINT*)&sysParam.lockSwitch, 
 						(UINT*)&hiliteItem,
@@ -344,6 +345,13 @@ void UI_MENU_spectrum ( void )
 void UI_MENU_lyrics ( void )
 {
 	MENU_buf[0] = DP_LYRICS;
+}
+
+#pragma CODE_SECTION(UI_MENU_cover, ".bkpkswap_code")
+/// bobris: Cover screen (MENU__cover.c).
+void UI_MENU_cover ( void )
+{
+	MENU_buf[0] = DP_COVER;
 }
 
 #pragma CODE_SECTION(UI_MSF_tools, ".bkpkswap_code")

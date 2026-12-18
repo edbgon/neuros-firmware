@@ -66,6 +66,10 @@ _text_xim_songmap: .word	5				; bobris
 _text_xim_lyrics: .word	3				; bobris
 							.pstring "Lyrics"
 							.word		ENDL
+
+_text_xim_cover: .word	3				; bobris
+							.pstring "Cover"
+							.word		ENDL
 								
 _text_xim_shuffle:	.word		5
 							.pstring "Shuffle"
@@ -174,7 +178,7 @@ _TMPLT_XIMTXT:
 _XIM_PLAYER:
 	
 	.word 0								;	reserved
-	.word XIM_SIM_TXT | (11+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map, Lyrics)
+	.word XIM_SIM_TXT | (12+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map, Lyrics, Cover)
 	
 	; Stop play
 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
@@ -215,6 +219,12 @@ _XIM_PLAYER:
 	.word XIM_ACT_DEV | XIM_DEV_LYRICS		; type | actionID
 	.word 0
 	.long _text_xim_lyrics						; pDspData
+	.long 0											; pActionData
+
+	; bobris: album cover of the playing track.
+	.word XIM_ACT_DEV | XIM_DEV_COVER		; type | actionID
+	.word 0
+	.long _text_xim_cover						; pDspData
 	.long 0											; pActionData
 
 	; eq.
@@ -257,7 +267,7 @@ _XIM_PLAYER:
 _XIM_PLAYER_ADD2MYMIX:
 	
 	.word 0								;	reserved
-	.word XIM_SIM_TXT | (12+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map, Lyrics)
+	.word XIM_SIM_TXT | (13+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map, Lyrics, Cover)
 	
 	; Stop play
 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
@@ -298,6 +308,12 @@ _XIM_PLAYER_ADD2MYMIX:
 	.word XIM_ACT_DEV | XIM_DEV_LYRICS		; type | actionID
 	.word 0
 	.long _text_xim_lyrics						; pDspData
+	.long 0											; pActionData
+
+	; bobris: album cover of the playing track.
+	.word XIM_ACT_DEV | XIM_DEV_COVER		; type | actionID
+	.word 0
+	.long _text_xim_cover						; pDspData
 	.long 0											; pActionData
 
 	; eq.
@@ -345,7 +361,7 @@ _XIM_PLAYER_ADD2MYMIX:
 _XIM_PLAYERQ:
 	
 	.word 0								;	reserved
-	.word XIM_SIM_TXT | (12+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map, Lyrics)
+	.word XIM_SIM_TXT | (13+DJ_SUPPORT)	;  dspTmplt | itemNum (bobris: +Song Map, Lyrics, Cover)
 	
 	; Stop play
 	.word XIM_ACT_DEV | XIM_DEV_STOP_PLAY		; type | actionID
@@ -386,6 +402,12 @@ _XIM_PLAYERQ:
 	.word XIM_ACT_DEV | XIM_DEV_LYRICS		; type | actionID
 	.word 0
 	.long _text_xim_lyrics						; pDspData
+	.long 0											; pActionData
+
+	; bobris: album cover of the playing track.
+	.word XIM_ACT_DEV | XIM_DEV_COVER		; type | actionID
+	.word 0
+	.long _text_xim_cover						; pDspData
 	.long 0											; pActionData
 
 	; eq.

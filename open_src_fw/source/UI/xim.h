@@ -87,6 +87,7 @@ typedef enum {
 	XIM_DEV_BROWSEALBUM	= XIM_DEV_IDMASK | 0x035,	/* bobris: tracks of this track's album. */
 	XIM_DEV_SONGMAP		= XIM_DEV_IDMASK | 0x036,	/* bobris: Song Map of this track. */
 	XIM_DEV_LYRICS		= XIM_DEV_IDMASK | 0x037,	/* bobris: Lyrics of this track. */
+	XIM_DEV_COVER		= XIM_DEV_IDMASK | 0x038,	/* bobris: Album cover of this track. */
 		
 	XIM_DEV_EXIT		= XIM_DEV_IDMASK | 0x3FFF,	/* exit current XIM. */
 

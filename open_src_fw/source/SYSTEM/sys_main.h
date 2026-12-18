@@ -332,7 +332,7 @@ typedef struct
 	int		speed;			///< DJ playback speed.
 	/*****************************************************************/
 	long	memSync;		///< Disk space after pending sync.
-	int		lockSwitch;		///< bobris: 1 = lock switch works, 2 = ignored.
+	int		lockSwitch;		///< bobris: 1 = lock switch works, 2 = ignored, 3 = keeps the backlight on (bobris).
 	int		scrollWrap;		///< bobris: 1 = lists wrap around (2.23 behaviour), 2 = stop at ends.
 	int		fmStep;			///< bobris: FM tuning step, 1 = 100 kHz, 2 = 200 kHz (odd channels).
 	int		autoscanMute;	///< bobris: 1 = headphones muted during NeuroCast autoscan, 2 = not.
@@ -403,8 +403,12 @@ extern LCK_Obj 				LCK_diskdb;
 
 #define SYS_isMyFiOff()	(1 == sysParam.myfiMode)
 
-/// bobris: lock switch disabled in Settings (for a worn, flaky switch).
-#define SYS_isLockSwitchIgnored()	(2 == sysParam.lockSwitch)
+/// bobris: lock switch disabled in Settings (for a worn, flaky switch);
+/// bobris: also when it only keeps the backlight on (it never locks then).
+#define SYS_isLockSwitchIgnored()	(1 != sysParam.lockSwitch)
+/// bobris: Lock Switch = Backlight: in the lock position the light stays on.
+#define SYS_isLockSwitchLight()		(3 == sysParam.lockSwitch)
+extern int	SYS_lockLight;			///< bobris: the lock switch holds the backlight on now
 
 /// bobris "Xtra Gear" options (after the 2.26-os community firmware).
 #define SYS_isScrollWrapOff()		(2 == sysParam.scrollWrap)

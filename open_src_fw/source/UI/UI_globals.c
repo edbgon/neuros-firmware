@@ -94,7 +94,8 @@ MENUFHDL	MENUFHDL_TABLE[] =
 			UI_MSF_stay,		// bobris: song map (MENU__songmap.c does it all).
 			UI_MSF_stay,		// bobris: metronome (MENU__metro.c does it all).
 			UI_MSF_stay,		// bobris: spectrum (MENU__spectrum.c does it all).
-			UI_MSF_stay			// bobris: lyrics (MENU__lyrics.c does it all).
+			UI_MSF_stay,		// bobris: lyrics (MENU__lyrics.c does it all).
+			UI_MSF_stay			// bobris: cover (MENU__cover.c does it all).
 };
 
 // Menu creation handle definitions.
@@ -155,7 +156,8 @@ MENUHDL		MENUHDL_TABLE[] =
 			UI_MENU_songmap,
 			UI_MENU_metro,
 			UI_MENU_spectrum,
-			UI_MENU_lyrics
+			UI_MENU_lyrics,
+			UI_MENU_cover
 };
 
 // Menu code index table.
@@ -216,7 +218,8 @@ int			MENUCODE_IDX[] =
 			BKPKSWAP_CODE,		// bobris: song map.
 			BKPKSWAP_CODE,		// bobris: metronome.
 			BKPKSWAP_CODE,		// bobris: spectrum.
-			BKPKSWAP_CODE		// bobris: lyrics.
+			BKPKSWAP_CODE,		// bobris: lyrics.
+			BKPKSWAP_CODE		// bobris: cover.
 };
 
 // User interface globals.

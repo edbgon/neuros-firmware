@@ -22,10 +22,11 @@ C compiler.
 - **Browse Artist** and **Browse Album**: the playing song's artist or album.
 - **Song Map**: the whole song as a loudness graph; move the cursor and
   jump to any spot.
-- **Lyrics**: synced lyrics that follow the song. Up/Down adjusts the
-  timing.
+- **Lyrics**: synced lyrics that follow the song. Select, then Up/Down,
+  adjusts the timing.
+- **Cover**: the album cover.
 
-Song maps and lyrics are made by
+Song maps, lyrics and covers are made by
 [neuros-db](https://github.com/edbgon/neuros-db) when it syncs.
 
 **Recording**
@@ -42,8 +43,7 @@ Song maps and lyrics are made by
 - USB transfers 2-3 times faster, and quicker menus and browsing.
 - Long titles scroll on Now Playing.
 - Battery shown as an icon, voltage or percentage, with calibration.
-- Accented letters (å ø æ ä ö é ñ ü …) in titles, lists and lyrics. This
-  needs neuros-db 0.1.0-beta.6 or later; sync again after updating.
+- Accented letters (å ø æ ä ö é ñ ü …) in titles, lists and lyrics.
 - Headphone crossfeed.
 
 **From the official 2.28**
@@ -63,7 +63,7 @@ Song maps and lyrics are made by
 | Battery Display | icon, voltage or percentage |
 | Charger Switch | Ignore: for players that think a charger is plugged in when it isn't |
 | Battery Calibration | match the battery reading to a multimeter |
-| Lock Switch | Off ignores a worn hold switch |
+| Lock Switch | Off ignores a worn hold switch; Backlight turns the switch into a backlight-on switch instead of a lock |
 | Crossfeed | headphones: Off, Low or High; blends a little of each channel into the other ear, like listening to speakers |
 
 If the player acts up after an update, hold **Down** while switching it on
@@ -71,7 +71,7 @@ to start it with the original, slower memory settings.
 
 ## Installing
 
-The latest release is **2.29-bobris11**; download the zip from the GitHub
+The latest release is **2.29-bobris12**; download the zip from the GitHub
 releases page. Building this source gives exactly the same `woid.hex`.
 
 1. Copy `woid.hex` to `firmware/woid.hex` on the player.
@@ -82,7 +82,7 @@ If it won't start, hold **Play + Down** while switching on to flash
 
 The player only plays songs listed in its database, which is built on a
 computer with [neuros-db](https://github.com/edbgon/neuros-db) (Linux,
-Windows, macOS).
+Windows, macOS). Use neuros-db 0.1.0-beta.7 or later for album covers.
 
 ## Building (Linux)
 

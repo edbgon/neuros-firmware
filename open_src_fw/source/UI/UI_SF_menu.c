@@ -44,6 +44,8 @@
 #include "../audio/audio.h"
 #include "ui.h"
 
+extern int MENU__lyricsTiming(void);	// bobris: MENU__lyrics.c
+
 /*-- LOCAL DEFINITIONS ------------------------------------------------------*/
 static STATE _menuStateEnd(void);
 static STATE _menuHdl(st_MSG *);
@@ -206,6 +208,19 @@ STATE UI_SF_menu( st_MSG * msgIN )
     			case KEY_RREWIND:	mMENU_action(menu, MENU_TPREV);		return S_MENU;
     		}
     	}
+    	// bobris: Lyrics and Cover keep Now Playing's volume: Up/Down go to
+    	// the play state (it opens the volume window), on Lyrics unless
+    	// Select switched it to timing. FF/REW reach it below as from any menu.
+    	if(((MENU_LYRICS == curMenu) && !MENU__lyricsTiming()) || (MENU_COVER == curMenu))
+    	{
+    		switch(d1)
+    		{
+    			case KEY_UP:	case KEY_HUP:	case KEY_RUP:
+    			case KEY_DOWN:	case KEY_HDOWN:	case KEY_RDOWN:
+    				MSG_send(uiParentMsgQ, msgIN, SYS_FOREVER);
+    				return S_MENU;
+    		}
+    	}
     	switch(d1)
     	{
     	case KEY_RDOWN:
@@ -309,8 +324,8 @@ STATE UI_SF_menu( st_MSG * msgIN )
     		case TTXTSCROLL:
     			mMENU_action(menu, MENU_TXTSCROLL);
     			return S_MENU;
-    		case TGTUNER:	// bobris: the next look of the tuner, metronome, spectrum, lyrics
-    			if((MENU_GTUNER == curMenu) || (MENU_METRO == curMenu) || (MENU_SPECTRUM == curMenu) || (MENU_LYRICS == curMenu))
+    		case TGTUNER:	// bobris: the next look of the tuner, metronome, spectrum, lyrics, cover
+    			if((MENU_GTUNER == curMenu) || (MENU_METRO == curMenu) || (MENU_SPECTRUM == curMenu) || (MENU_LYRICS == curMenu) || (MENU_COVER == curMenu))
     				mMENU_action(menu, MENU_TIME_UPDT);
     			return S_MENU;
     	

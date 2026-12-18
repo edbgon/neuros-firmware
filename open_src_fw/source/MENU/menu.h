@@ -113,7 +113,8 @@ typedef enum
 	DP_SONGMAP,	// bobris: Now Playing > Song Map
 	DP_METRO,	// bobris: Tools > Metronome
 	DP_SPECTRUM,	// bobris: Tools > Spectrum
-	DP_LYRICS	// bobris: Now Playing > Lyrics (keep last, see tmplt_table.inc)
+	DP_LYRICS,	// bobris: Now Playing > Lyrics
+	DP_COVER	// bobris: Now Playing > Cover (keep last, see tmplt_table.inc)
 } DISPPATTERN;
 
 ///

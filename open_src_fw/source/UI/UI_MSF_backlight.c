@@ -43,7 +43,9 @@ STATE UI_MSF_backlight( st_MSG * msgIN )
 	MSG_ID      	id = msgIN->id;     
     MSG_DATA		d1 = msgIN->d1; 
 
-	if( (KBD_MSG_ID == id)&&(KEY_SELECT == d1) )
+	// bobris: not while the lock switch holds the light on (Lock Switch =
+	// Backlight); moving the switch back applies the new setting.
+	if( (KBD_MSG_ID == id)&&(KEY_SELECT == d1)&&(!SYS_lockLight) )
 	{
 		// Check to apply backlight control.
 		if(!SYS_isPowerPlugged())

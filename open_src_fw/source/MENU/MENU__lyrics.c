@@ -9,8 +9,12 @@
 ///
 /// Synced lyrics of the playing song: the line being sung (marked by a
 /// bar on the left), the one before and the ones after, word-wrapped.
-/// Up/Down shift the timing (0.2 s a press; kept until the player is
-/// switched off), Left (Back) closes.
+/// Up/Down set the volume and FF/REW skip and seek, as on Now Playing
+/// (UI_SF_menu.c passes them on). Select switches to timing: then Up/Down
+/// shift the lyrics (0.2 s a press; kept until the song changes) until
+/// Select again or 3 s without a press. Left (Back) closes. Nothing is
+/// drawn while a window (volume) covers the screen; it is drawn whole
+/// when it shows again.
 ///
 /// The lyrics are gathered on the PC by neuros-db (lyrics.rs) and kept in
 /// lyrics.dat in the root of the song's disk, found by the same file key
@@ -61,6 +65,7 @@ extern void			lyNone(void);
 #define LY_MAXPROBE		64
 #define LY_OFSSTEP		2		// tenths of a second a press
 #define LY_OFSMAX		100
+#define LY_TIMING		30		// looks (3 s) timing stays on after a press
 #define LY_WRAPS		16		// rows of one line kept while wrapping
 
 /*-- STATIC DATA ------------------------------------------------------------*/
@@ -103,7 +108,9 @@ static unsigned long	lySec;			// Audio.playtime at the last look
 static int				lyTenth;		// tenths since it changed
 static int				lyRowsUsed;
 static char				lyName[3 + 11];	// "C:/lyrics.dat"
-static int				lyOfs;			// timing shift, tenths (+ = sooner); on-chip: kept
+static int				lyOfs;			// timing shift, tenths (+ = sooner); 0 for each new song
+static int				lyTiming;		// > 0: Up/Down shift the timing (looks left)
+static int				lyCovered;		// a window lay over the screen at the last look
 
 /*-- FUNCTIONS --------------------------------------------------------------*/
 #pragma CODE_SECTION(_lyName, ".sram1_resident")
@@ -119,9 +126,10 @@ static int _lyName(const char * song)
 	return 1;
 }
 
-#pragma CODE_SECTION(_lyKey, ".sram1_resident")
-// FNV-1a over the song's first 256 words (zeros past its end), as songmap.
-static unsigned long _lyKey(const char * path)
+#pragma CODE_SECTION(MENU__songKey, ".sram1_resident")
+/// FNV-1a over the song's first 256 words (zeros past its end), as songmap;
+/// also the Cover screen's (MENU__cover.c). Uses smFile and smBuf.
+unsigned long MENU__songKey(const char * path)
 {
 	unsigned long	h = 0x811C9DC5UL;
 	int				i, j, eof = 0;
@@ -172,10 +180,13 @@ static void _lyLoad(void)
 
 	lyN = 0;
 	lyCur = -2;
+	// bobris: a new song starts with no timing shift (.bss is not zeroed
+	// at boot, so lyOfs held garbage, often shown as 10 s, before this)
+	if((lySize != Audio.file.size) || (lyClus != Audio.file.startClus)) lyOfs = 0;
 	lySize = Audio.file.size;
 	lyClus = Audio.file.startClus;
 	if((NULL == q) || (0 == lySize) || !_lyName(q->fname)) return;
-	key = _lyKey(q->fname);
+	key = MENU__songKey(q->fname);
 
 	if(NULL == FAT_bfopen(lyName, rb, &lyFile)) return;
 	if(FAT_fread(&lyFile, lyBuf, LY_HDRWORDS) != LY_HDRWORDS) goto done;
@@ -343,11 +354,18 @@ static void _lyHint(st_MENUTMPLT * pTmplt)
 	int		a = (lyOfs < 0)? -lyOfs : lyOfs;
 
 	if(0 == lyN) pTmplt->fld[LY_FLD_HINT].dptr = (ULONG)lyNone;
-	else if(0 == lyOfs) pTmplt->fld[LY_FLD_HINT].dptr = (ULONG)lyKeys;
+	else if((0 == lyOfs) && !lyTiming) pTmplt->fld[LY_FLD_HINT].dptr = (ULONG)lyKeys;
 	else
 	{
-		*p++ = 'T'; *p++ = 'i'; *p++ = 'm'; *p++ = 'i'; *p++ = 'n'; *p++ = 'g'; *p++ = ' ';
-		*p++ = (lyOfs > 0)? '+' : '-';
+		if(lyTiming)
+		{
+			*p++ = 'U'; *p++ = 'p'; *p++ = '/'; *p++ = 'D'; *p++ = 'o'; *p++ = 'w'; *p++ = 'n'; *p++ = ':'; *p++ = ' ';
+		}
+		else
+		{
+			*p++ = 'T'; *p++ = 'i'; *p++ = 'm'; *p++ = 'i'; *p++ = 'n'; *p++ = 'g'; *p++ = ' ';
+		}
+		if(lyOfs) *p++ = (lyOfs > 0)? '+' : '-';
 		if(a >= 100) *p++ = (char)('0' + a / 100);
 		*p++ = (char)('0' + (a / 10) % 10);
 		*p++ = '.';
@@ -418,10 +436,19 @@ void MENU__createLyricsMenu(HMENU menu)
 		pTmplt->fld[LY_FLD_ROW0 + r].dptr = (ULONG)lyRow[r];
 	}
 	lyN = 0;
+	lyTiming = 0;
+	lyCovered = 0;
 	pTmplt->fld[LY_FLD_HINT].dptr = (ULONG)lyKeys;
 	MENU__create(menu);
 	_lyAll(pTmplt);
 	TMR_create(TMR_GTUNER, LY_TICKS, TGTUNER, 0, AUTO_RELOAD);
+}
+
+#pragma CODE_SECTION(MENU__lyricsTiming, ".sram1_resident")
+/// Up/Down shift the timing now (else UI_SF_menu.c sends them on for the volume).
+int MENU__lyricsTiming(void)
+{
+	return lyTiming > 0;
 }
 
 #pragma CODE_SECTION(MENU__lyricsAction, ".sram1_resident")
@@ -432,9 +459,15 @@ void MENU__lyricsAction( HMENU menu, MENUACTION actID)
 	if((int)actID & 0x8000) return;		// list jumps: nothing to jump through
 	switch ( actID )
 	{
-		case MENU_2PREV:					// Up: lyrics sooner
-		case MENU_2NEXT:					// Down: later
+		case MENU_SELECT:					// timing on / off
 			if(0 == lyN) return;
+			lyTiming = lyTiming? 0 : LY_TIMING;
+			_lyHint(pTmplt);
+			return;
+		case MENU_2PREV:					// Up: lyrics sooner (timing only)
+		case MENU_2NEXT:					// Down: later
+			if((0 == lyN) || !lyTiming) return;
+			lyTiming = LY_TIMING;
 			lyOfs += (MENU_2PREV == actID)? LY_OFSSTEP : -LY_OFSSTEP;
 			if(lyOfs > LY_OFSMAX) lyOfs = LY_OFSMAX;
 			if(lyOfs < -LY_OFSMAX) lyOfs = -LY_OFSMAX;
@@ -443,15 +476,32 @@ void MENU__lyricsAction( HMENU menu, MENUACTION actID)
 			_lyLook(pTmplt, 0);
 			return;
 		case MENU_TIME_UPDT:
+			// a window (volume) over the screen: draw nothing; all again after
+			if(Menu.level != menu)
+			{
+				lyCovered = 1;
+				return;
+			}
+			if(lyTiming && (0 == --lyTiming)) _lyHint(pTmplt);
 			// next song: its lyrics
 			if((Audio.file.size != lySize) || (Audio.file.startClus != lyClus))
 			{
+				lyCovered = 0;
 				_lyAll(pTmplt);
+				return;
+			}
+			if(lyCovered)
+			{
+				lyCovered = 0;
+				_lyHint(pTmplt);
+				lyTenth--;					// the look below counts it again
+				_lyLook(pTmplt, 1);
 				return;
 			}
 			_lyLook(pTmplt, 0);
 			return;
 		case MENU_CLOSE:
+			lyTiming = 0;
 			TMR_delete(TMR_GTUNER);
 			return;
 		default:

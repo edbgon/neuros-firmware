@@ -85,6 +85,7 @@ static MSG_DATA	waitMsgData1 = 0x0ffff;
 static MSG_DATA waitMsgData2 = DONTCARE;
 static UINT		waitFlag;
 static BOOL		waitKEY_HISI = FALSE;
+int				SYS_lockLight = 0;	// bobris: the lock switch holds the backlight on (SLOCKLIGHT)
 static int 		hfState;
 
 /*-- GLOBAL DATA ------------------------------------------------------------*/
@@ -130,6 +131,23 @@ void SYS_main( void )
     	{
     		switch(d1)
     		{
+	    		case SLOCKLIGHT:	// bobris: the lock switch holds the light on
+	    		{
+	    			SYS_lockLight = d2;
+	    			if(d2)
+	    			{
+	    				TMR_delete(TMR_BACKLIGHT);
+	    				SYS_onOffLEDs(KBD_LED, LED_ON);
+	    			}
+	    			else if(1 == sysParam.backlight) SYS_onOffLEDs(KBD_LED, LED_OFF);
+	    			else if(!SYS_isPowerPlugged())
+	    			{
+	    				ULONG backlite[2] = {500, 1500};
+	    				TMR_create(TMR_BACKLIGHT, backlite[sysParam.backlight-2], 
+	    							TBACKLIGHTOFF, 0, NO_RELOAD);
+	    			}
+	    			continue;
+	    		}
 	    		case SAUDIOCTL:
 		   		{
 		   			switch(d2)
@@ -149,7 +167,7 @@ void SYS_main( void )
     	{
     		SYS_autoffReset();
     		_hfDetect(&msgIN);
-    		if( (sysParam.backlight != 1)&&(!SYS_isPowerPlugged()) )
+    		if( (sysParam.backlight != 1)&&(!SYS_isPowerPlugged())&&(!SYS_lockLight) )
     		{
     			ULONG backlite[2] = {500, 1500};
 				SYS_onOffLEDs(KBD_LED, LED_ON);
@@ -161,7 +179,7 @@ void SYS_main( void )
     	{
     		if(TBACKLIGHTOFF == d1) 
     		{
-    			SYS_onOffLEDs(KBD_LED, LED_OFF);
+    			if(!SYS_lockLight) SYS_onOffLEDs(KBD_LED, LED_OFF);	// bobris
     			continue;
     		}
     		else if(TMYFISHUTDOWN == d1)
@@ -402,7 +420,7 @@ KSTATE SYS_SF_idle( st_MSG * msgIN )
 	   		}
 	   		case SPOWER_UNPLUG:
 	   		{
-	   			SYS_onOffLEDs(KBD_LED, LED_OFF);
+	   			if(!SYS_lockLight) SYS_onOffLEDs(KBD_LED, LED_OFF);	// bobris
 	   			break;
 	   		}
 	   		case SHIDDENFEATURE:

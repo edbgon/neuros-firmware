@@ -347,7 +347,7 @@ STATE UI_SF_dbmenu( st_MSG * msgIN )
 		
     	case KEY_RDOWN:
     		ii = KSCROLL_STEP(d2);
-    		ii = (ii > 6)? 6 : ii;
+    		ii = (ii > KSCROLL_MAXSTEP)? KSCROLL_MAXSTEP : ii;
     		mMENU_action(menu, MENU_JUMPDN|(2<<ii));
     		return S_DBMENU;
 			
@@ -358,7 +358,7 @@ STATE UI_SF_dbmenu( st_MSG * msgIN )
 
     	case KEY_RUP:
     		ii = KSCROLL_STEP(d2);
-    		ii = (ii > 6)? 6 : ii;
+    		ii = (ii > KSCROLL_MAXSTEP)? KSCROLL_MAXSTEP : ii;
     		mMENU_action(menu, MENU_JUMPUP|(2<<ii));
     		return S_DBMENU;
 

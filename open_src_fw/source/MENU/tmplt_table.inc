@@ -70,6 +70,7 @@ _TMPLT_TABLE:
 	.long _TMPLT_METRO		; bobris
 	.long _TMPLT_SPECTRUM	; bobris
 	.long _TMPLT_LYRICS		; bobris
+	.long _TMPLT_COVER		; bobris
 	
 	.def _MSGBX_TABLE
 

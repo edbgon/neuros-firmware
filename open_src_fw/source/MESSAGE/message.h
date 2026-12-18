@@ -115,6 +115,7 @@ typedef enum
 	SDIAGNOSIS,			///< 999 bring up diagnosis menu.
 	SGAPLESSNEXT,		///< bobris: Ogg demux asks for the gapless successor.
 	SGAPLESSTRACK,		///< bobris: decoder has switched to the next track gaplessly.
+	SLOCKLIGHT,			///< bobris: lock switch moved, Lock Switch = Backlight (d2: 1 = lock position).
 	xxxxxxxxxxx
 } SYS_MSG;
 

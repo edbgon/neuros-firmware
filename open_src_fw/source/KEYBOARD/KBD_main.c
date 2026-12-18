@@ -70,6 +70,7 @@ static int readKeys(void);
 void KBD_main( void )
 {	
 	KEY_STATE	lockState = RELEASED;
+	int			light = 0, lightCount = 0;	// bobris: Lock Switch = Backlight
 	st_KEY * 	pK;
 	int			curKey = -1;
 	KEY_ID		actKey = KNULL;
@@ -80,7 +81,7 @@ void KBD_main( void )
 	
     // Initialize keyboard.
     KBD_init();
-	GEN_zeroOut((UINT16*)&keys[0], 14*sizeof(st_KEY));
+	GEN_zeroOut((UINT16*)&keys[0], sizeof(keys));	// bobris: was 14 entries, one past the end
 	msg.id = KBD_MSG_ID;
 
 	while(1)
@@ -107,6 +108,18 @@ void KBD_main( void )
 		}
 		
 		curKey = readKeys();		
+		// bobris: Lock Switch = Backlight: the switch never locks; its lock
+		// position (steady for two scans) holds the backlight on.
+		{
+			int lit = SYS_isLockSwitchLight() && (curKey & (1<<KLOCK));
+			if(lit == light) lightCount = 0;
+			else if((++lightCount >= 2) && 
+					mMSG_send(sysMsgQ, SYS_MSG_ID, SLOCKLIGHT, lit, 0))
+			{
+				light = lit;
+				lightCount = 0;
+			}
+		}
 		// bobris: with the lock switch disabled in Settings it always reads
 		// as released (a locked state still pending is released below).
 		if( (curKey & (1<<KLOCK)) && !SYS_isLockSwitchIgnored() )
